@@ -40,7 +40,7 @@ If you had the last bit of magic on Earth, would you keep it or give it away? Le
 - First upload: Private
 - Best time to publish: Friday or Saturday, 3 PM US Eastern
 - Audience ("Made for kids" yes/no): you must choose this yourself; it is a legal question about who the video is for
-- Thumbnail: thumb_D.jpg ("HIDE IT!"). Test it against A with "Test & compare" if YouTube Studio offers it
+- Thumbnail: thumb_F.jpg ("You were the last person on Earth"). Test it against A with "Test & compare" if YouTube Studio offers it
 
 ## Next two stories
 2. What If Your Boring Grandpa Was Secretly Training You to Save the World?

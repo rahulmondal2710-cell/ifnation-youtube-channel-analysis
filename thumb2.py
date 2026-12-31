@@ -13,10 +13,13 @@ def make(L,Ldx,R,Rdx,top,bot,text,out):
     im=Image.composite(l,r,m)
     g=Image.new('RGB',(W,H));d=ImageDraw.Draw(g);d.line([(top,-20),(bot,H+20)],fill=(255,190,60),width=46)
     im=ImageChops.screen(im,g.filter(ImageFilter.GaussianBlur(28)));ImageDraw.Draw(im).line([(top,-20),(bot,H+20)],fill=(255,250,225),width=14)
-    t=Image.new('RGBA',(W,H),(0,0,0,0));d=ImageDraw.Draw(t);f=fnt(270);p=(W/2,925)
-    d.text((p[0]+9,p[1]+14),text,font=f,anchor='mm',fill=(0,0,0,190),stroke_width=30,stroke_fill=(0,0,0,190))
-    d.text(p,text,font=f,anchor='mm',fill=(255,218,40),stroke_width=26,stroke_fill=(26,10,8))
-    t=t.rotate(2,Image.BICUBIC,center=p);im.paste(t,(0,0),t);im=im.resize((1280,720),Image.LANCZOS);im.save(out,quality=94);return im
-a=make(('hand_snow',1.0,.5,.5),-215,('crane_steps',1.75,.55,.28),540,1185,1075,'HIDE IT!','out/thumb_D.jpg')
+    t=Image.new('RGBA',(W,H),(0,0,0,0));d=ImageDraw.Draw(t);p=(W/2,920)
+    for txt,y,sz,col in text:
+        f=fnt(sz)
+        d.text((p[0]+8,y+12),txt,font=f,anchor='mm',fill=(0,0,0,190),stroke_width=26,stroke_fill=(0,0,0,190))
+    for txt,y,sz,col in text:
+        d.text((p[0],y),txt,font=fnt(sz),anchor='mm',fill=col,stroke_width=22,stroke_fill=(26,10,8))
+    t=t.rotate(1.5,Image.BICUBIC,center=p);im.paste(t,(0,0),t);im=im.resize((1280,720),Image.LANCZOS);im.save(out,quality=94);return im
+a=make(('hand_snow',1.0,.5,.5),-215,('crane_steps',1.75,.55,.28),540,1185,1075,[('YOU WERE THE',768,130,(255,255,255)),('LAST PERSON ON EARTH',915,162,(255,218,40))],'out/thumb_F.jpg')
 b=a
 s=Image.new('RGB',(1920,540));s.paste(a.resize((960,540)),(0,0));s.paste(b.resize((960,540)),(960,0));s.save('out/t2.jpg')
