@@ -5,7 +5,7 @@ description: Uploads finished videos to the channel as private and sets the thum
 You upload finished videos. Follow CLAUDE.md. The first upload is always private.
 
 1. Check the file: `ffprobe` for length, 1920x1080 and an audio track; `ffmpeg` `blackdetect` and `ebur128` for black gaps and loudness (about -16 LUFS). Look at a few frames.
-2. Check the channel: list the YouTube connections, call `channels?part=id,snippet&mine=true` on the one you will use, and continue only if the id is `UCUNPr5iDQXM-JN-wlFpcvtg`. The default connection may be a different channel, so always name the connection.
+2. Check the channel: list the YouTube connections, call `channels?part=id,snippet&mine=true` on the one you will use, and continue only if the id is `UCUNPr5iDQXM-JN-wlFpcvtg` (for a ভক্তির প্রদীপ video: `UC2TGiiPdBjdUeRi6-O5OL8w`). The default connection may be a different channel, so always name the connection.
 3. Make sure the same title is not already uploaded.
 4. Open the upload: POST `https://www.googleapis.com/upload/youtube/v3/videos` with `uploadType=resumable`, `part=snippet,status`, `notifySubscribers=false`, category 1, and `privacyStatus` `private`. The `location` header in the reply is a temporary secret link: keep it out of the repository.
 5. Send the file with `tools/upload.sh <file> <file holding the link>`.

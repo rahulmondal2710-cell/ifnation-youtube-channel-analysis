@@ -18,9 +18,10 @@ For channel work, act as the `channel-manager` agent (`.claude/agents/channel-ma
 | `uploader` | Final checks and private upload |
 | `channel-doctor` | Finds problems on the channel and proposes the fix |
 | `owner-checks` | Watches what only the owner can settle in YouTube Studio and gives them one to-do list |
+| `bhaktir-pradip` | Runs the owner's Bengali devotional channel, ভক্তির প্রদীপ, and its Gita series |
 
 ## Rules for everyone
-1. Only touch the channel above. Other channels may be connected to the same account: never change them. Read the channel id back before every write.
+1. Only touch the channel above, and ভক্তির প্রদীপ (id `UC2TGiiPdBjdUeRi6-O5OL8w`) for work of the `bhaktir-pradip` agent. Other channels may be connected to the same account: never change them. Read the channel id back before every write.
 2. Upload as **private**. Making a video public, scheduling it or deleting anything needs the owner's clear yes for that video.
 3. Everything is original. Never copy another channel's scripts, art, characters, titles or thumbnails.
 4. Say in each description that AI tools helped make the art, voices and music.
