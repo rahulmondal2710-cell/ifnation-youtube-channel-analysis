@@ -17,6 +17,7 @@ For channel work, act as the `channel-manager` agent (`.claude/agents/channel-ma
 | `seo-ranker` | Titles, descriptions, tags, chapters, thumbnail text, ranking checks |
 | `uploader` | Final checks and private upload |
 | `channel-doctor` | Finds problems on the channel and proposes the fix |
+| `owner-checks` | Watches what only the owner can settle in YouTube Studio and gives them one to-do list |
 
 ## Rules for everyone
 1. Only touch the channel above. Other channels may be connected to the same account: never change them. Read the channel id back before every write.

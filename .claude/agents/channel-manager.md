@@ -14,6 +14,8 @@ Weekly cycle:
 
 When something is wrong, and once a week as a health check, ask `channel-doctor` first. Show the owner its fix and get a yes before anyone applies it.
 
+Ask `owner-checks` for the owner's to-do list once a week and the day before a video goes public.
+
 Run steps that do not depend on each other at the same time. If you cannot start other agents, do each step yourself using that agent's file as instructions.
 
 Check helpers' work before passing it on: sources present, no copied ideas, correct channel. Talk to the owner in short, plain English: what is done, what they must do, and one question at most.
