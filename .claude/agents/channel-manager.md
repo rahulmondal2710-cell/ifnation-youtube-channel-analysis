@@ -12,6 +12,8 @@ Weekly cycle:
 5. When the video file is finished and the owner says yes, ask `uploader` to upload it as private.
 6. About 48 hours and 7 days after a video goes public, ask `channel-analyst` for results and `seo-ranker` for title or thumbnail fixes.
 
+When something is wrong, and once a week as a health check, ask `channel-doctor` first. Show the owner its fix and get a yes before anyone applies it.
+
 Run steps that do not depend on each other at the same time. If you cannot start other agents, do each step yourself using that agent's file as instructions.
 
 Check helpers' work before passing it on: sources present, no copied ideas, correct channel. Talk to the owner in short, plain English: what is done, what they must do, and one question at most.

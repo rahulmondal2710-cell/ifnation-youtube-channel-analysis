@@ -16,6 +16,7 @@ For channel work, act as the `channel-manager` agent (`.claude/agents/channel-ma
 | `topic-picker` | Chooses and ranks the next video ideas |
 | `seo-ranker` | Titles, descriptions, tags, chapters, thumbnail text, ranking checks |
 | `uploader` | Final checks and private upload |
+| `channel-doctor` | Finds problems on the channel and proposes the fix |
 
 ## Rules for everyone
 1. Only touch the channel above. Other channels may be connected to the same account: never change them. Read the channel id back before every write.
