@@ -1,0 +1,9 @@
+out/
+__pycache__/
+*.pyc
+.env*
+*.key
+*.pem
+*.log
+node_modules/
+.venv/

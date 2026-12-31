@@ -1,0 +1,193 @@
+10 town | burnt_toast@your mom works
+11 burnt_toast | float_toast@and the black
+12 float_toast | mom_kneel@your mom drops
+13 mom_kneel
+14 mom_kneel | tracker_blue@if you ever see
+15 mom_kneel
+16 mom_kneel
+17 chest_sun
+18 candles
+19 ceiling_dog
+20 mustache_photo
+21 dodgeball
+22 chest_sun | boring_class@and you're getting
+23 boring_class
+24 kid_benny
+25 kid_benny
+26 kid_benny
+27 kid_benny | couch_secret@for nine years
+28 smoke
+29 ambulances | walk_home@he walks home
+30 benny_asks
+31 benny_asks | hand_snow@and you're so tired
+32 hand_snow | street_snow_up@and you make
+33 street_snow_up | benny_cries@and benny
+34 benny_cries
+35 benny_cries | benny_asks@he puts
+36 wes_bed
+37 gray_car_night
+39 barn_walk
+40 barn_walk
+41 tractor | benny_upside@test three
+42 tractor | barn_cat@you can talk
+43 barn_cat | coins@you can't make money | slow_test@and you can't stop
+44 life_jackets
+45 life_jackets
+46 liftoff
+47 liftoff | fly_high@up until
+48 one_eye
+49 one_eye
+50 goose | headlights@and way down | fly_high@by the time
+51 town
+52 mom_tips | coffee_touch@so one thursday | trucker@the next morning
+53 diner_line | critic_hugs@a food critic | mom_pencil@and your mom
+54 mom_pencil
+55 mom_pencil
+56 tank_lunch
+57 tank_lunch
+58 sandwich
+59 sandwich
+60 tank_pushback
+61 wes_laugh
+62 riley_watch
+63 riley_watch
+64 hi_pop
+65 hi_pop
+66 hi_pop
+67 photo_slide | blur_photo@it's the bridge
+68 blur_photo
+69 riley_asks
+70 wes_nervous
+71 riley_asks
+72 winter_fair | carousel_old@and there's riley
+73 carousel_old
+74 carousel_old | rail_gold@so you lean
+75 carousel_lit | horse@a white horse
+76 riley_sleeve
+77 wes_laugh | doyle_mic@and that's when
+78 doyle_mic
+79 crane_enters
+80 crane_tables | tracker_blue@and as he walks
+81 tracker_blue
+82 grab_sleeve | crane_lean@he stops
+83 crane_lean
+84 tracker_blue
+86 bear_soup
+87 bear_soup | soup_chaos@two hundred | kitchen_door@you're out
+88 soup_chaos | twelve@and the front doors
+89 fence | carwash@you go through the car wash. | gray_car@there's a gray car at the stoplight
+90 gnomes
+91 walt_broom
+92 walt_broom
+93 trapdoor
+94 photo_room | laundry@a woman hanging | photo_room@a whole baseball
+95 walt_tells
+96 walt_tells | machine@they built
+97 polite | grandma_hands@and when they were done
+98 well | dishes@and when he climbed
+99 walt_tells
+100 walt_tells | dad_moon@then he takes
+101 dad_moon | lighthouse@so he turned
+102 lighthouse | machine@they thought | bridge@until a bus
+103 photos_float
+104 photos_float
+105 riley_ladder
+106 riley_ladder
+107 hands_up
+108 riley_photo
+109 riley_photo | grandma_hands@she always
+110 film
+111 film
+112 team
+113 thinking
+114 field_dead
+115 field_dead | thinking@you think about how principal
+116 phone
+118 empty_diner
+119 letter
+120 letter | crane@otherwise
+121 empty_diner
+122 barber | patterson@they sit with mrs
+123 curtain
+124 mailbox
+125 napkin
+126 wes_sad | bridge@all you can see is the bus
+127 wes_sad
+128 wes_sad
+129 napkin | shoulder@and you put
+130 shoulder
+131 shoulder
+132 ribbon | benny_empty@and then it's gone
+133 benny_empty
+134 benny_empty
+135 benny_gray
+136 benny_gray
+137 riley_door
+138 riley_door
+139 riley_door
+140 alone_barn | walt_sits@grandpa walt
+141 walt_sits
+142 walt_sits
+143 walt_sits
+144 dark_sun
+145 alone_barn
+146 benny_pj
+147 benny_pj
+148 note
+149 note
+150 benny_pj
+151 pour_back | hug@and he punches
+152 hug
+153 glow_hand
+155 stadium | cross@and underneath
+156 team
+157 tank_locker
+158 tank_locker
+159 tank_locker
+160 tank_locker | tank_hug@and gives him
+161 tank_hug
+162 tank_hug
+163 stairs
+164 door1
+165 door2
+166 door3
+167 guard
+168 peppermints
+169 peppermints
+170 door6
+171 cathedral | jar@and in every jar
+172 jar
+173 mom_chair
+174 mom_chair
+175 crane_steps
+176 crane_steps | machine_wakes@behind him
+177 crane_jar
+178 crane_slip
+179 crane_steps
+180 beam
+181 beam
+182 hand_chest
+183 burst
+184 crack | pour_out@and then it sounds
+185 stadium | field_gold@and the entire
+186 field_gold | stands@it goes into | tuba@the tuba | grandma_scarves@and riley's
+187 watch_dark | nose_light@and one little
+188 nose_light
+189 crane_cries
+190 crane_cries | soup_gift@so benny
+191 ordinary
+192 ordinary
+193 dad_stairs
+194 mom_runs
+195 dad_looks
+196 dad_looks
+197 ordinary
+198 flicker | family@because that's the math
+199 diner_line | pancakes@your mom's | walt_cloud@grandpa | ceiling_kid@tank's
+200 class_photo
+201 riley_booth
+202 benny_booth
+203 benny_booth | toast_up@and it lifts
+204 toast_up
+205 town_magic | wes_sunset@and now you're
+206 wes_reach | shelves@because the next
