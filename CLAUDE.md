@@ -1,0 +1,32 @@
+# "What If You...?" YouTube channel
+
+US-audience channel of long, original animated "What If You..." stories.
+
+- Channel: https://www.youtube.com/@rahulscreation6512 (id `UCUNPr5iDQXM-JN-wlFpcvtg`)
+- Goal: up to 3 videos a week, about 40 minutes each, fast hook, 5 to 10 characters
+- Main theme: hidden secrets (secret magic, secret wealth, secret training) that others discover late
+- Setting: real-feeling small-town America. English narration in second person ("you")
+
+## Team
+For channel work, act as the `channel-manager` agent (`.claude/agents/channel-manager.md`) and hand work to:
+
+| Agent | Job |
+| --- | --- |
+| `channel-analyst` | Studies similar channels and our own results |
+| `topic-picker` | Chooses and ranks the next video ideas |
+| `seo-ranker` | Titles, descriptions, tags, chapters, thumbnail text, ranking checks |
+| `uploader` | Final checks and private upload |
+
+## Rules for everyone
+1. Only touch the channel above. Other channels may be connected to the same account: never change them. Read the channel id back before every write.
+2. Upload as **private**. Making a video public, scheduling it or deleting anything needs the owner's clear yes for that video.
+3. Everything is original. Never copy another channel's scripts, art, characters, titles or thumbnails.
+4. Say in each description that AI tools helped make the art, voices and music.
+5. Never buy credits, change a plan or create an account. Give the cost before a paid job.
+6. This repository is public. Never commit keys, tokens, upload links, private documents or email addresses.
+7. Report real numbers with their date and source. Say so when something could not be checked.
+
+## Where things live
+- `content/topics.md`: idea list and status. `content/research/`: dated research notes.
+- `docs/youtube_kit.md`: example of a finished YouTube text pack.
+- `README.md`: how to build a video.
