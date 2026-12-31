@@ -25,6 +25,7 @@ For channel work, act as the `channel-manager` agent (`.claude/agents/channel-ma
 5. Never buy credits, change a plan or create an account. Give the cost before a paid job.
 6. This repository is public. Never commit keys, tokens, upload links, private documents or email addresses.
 7. Report real numbers with their date and source. Say so when something could not be checked.
+8. Every video asks viewers to like it, in the middle of the video: spoken by the narrator and shown on screen. In a long video do it two or three times, worded differently, never over a tense moment or a reveal.
 
 ## Where things live
 - `content/topics.md`: idea list and status. `content/research/`: dated research notes.
