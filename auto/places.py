@@ -1,7 +1,7 @@
 """The apps that the tool talks to: YouTube, a Facebook page, and any app with a web API. Standard library only."""
-import base64, hashlib, http.client, json, mimetypes, os, re, secrets, time, urllib.error, urllib.parse, urllib.request
+import base64, collections, hashlib, http.client, json, mimetypes, os, re, secrets, threading, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 GOOGLE = os.environ.get('AUTO_GOOGLE', 'https://www.googleapis.com')
@@ -13,9 +13,9 @@ SCOPES = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.
 
 class Later(Exception):
     """Something passing, such as no network. Try again."""
-    def __init__(self, text, minutes=None):
+    def __init__(self, text, minutes=None, arrived=True):
         super().__init__(text)
-        self.minutes = minutes
+        self.minutes, self.arrived = minutes, arrived  # arrived is False only when surely nothing was done there
 
 
 class Stop(Exception):
@@ -27,7 +27,31 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None  # YouTube answers 308 for "send more"; a token must never follow a redirect either
 
 
-opener = urllib.request.build_opener(NoRedirect)
+class NoDoor(OSError):
+    """There was no connection yet, so nothing was sent."""
+
+
+def careful(kind):
+    class Connection(kind):
+        def connect(self):
+            try:
+                super().connect()
+            except OSError as e:
+                raise NoDoor(str(e)) from e
+    return Connection
+
+
+class Http(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(careful(http.client.HTTPConnection), req)
+
+
+class Https(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(careful(http.client.HTTPSConnection), req)
+
+
+opener = urllib.request.build_opener(NoRedirect, Http, Https)
 
 
 def call(method, url, body=None, headers=None, timeout=120):
@@ -36,9 +60,86 @@ def call(method, url, body=None, headers=None, timeout=120):
         with opener.open(urllib.request.Request(url, body, headers or {}, method=method), timeout=timeout) as r:
             return r.status, r.headers, r.read()
     except urllib.error.HTTPError as e:
-        return e.code, e.headers, e.read()
+        try:
+            return e.code, e.headers, e.read()
+        except (OSError, http.client.HTTPException):
+            raise Later(f'{e.code}, and the answer was cut short', arrived=not 400 <= e.code < 500)
+    except (http.client.InvalidURL, ValueError):
+        raise Stop('The address is not valid.')  # it may hold a key, so it is not shown
     except (OSError, http.client.HTTPException) as e:
-        raise Later(f'No connection: {getattr(e, "reason", e)}')
+        why = getattr(e, 'reason', e)
+        raise Later(f'No connection: {why}', arrived=not isinstance(why, NoDoor))
+
+
+def send_once(mem, keep, method, url, body, heads, timeout=120, repeat=False):
+    """For whatever must not happen twice. A mark is written down first, and goes only when surely nothing arrived."""
+    def clear():
+        mem.pop('sending', None)
+        keep(mem)
+    look = 'It may have arrived already. Look there before sending it again.'
+    if mem.get('sending') and not repeat:
+        raise Stop('The connection broke. ' + look)
+    mem['sending'] = True
+    keep(mem)
+    try:
+        s, h, d = call(method, url, body, heads, timeout)
+    except Later as e:
+        if e.arrived and not repeat:
+            raise Stop(f'{e}. {look}')
+        clear()
+        raise
+    except Stop:
+        clear()
+        raise
+    if s < 300:
+        return d
+    if not 400 <= s < 500 and not repeat:
+        raise Stop(f'The answer was {s}. {look}')
+    clear()
+    explain(s, d)
+
+
+# ---- what an address does, read as loosely as a server may read it
+
+PUBLIC = ('facebook.com', 'fb.com', 'instagram.com', 'threads.net', 'threads.com', 'youtube.com', 'youtube.googleapis.com', 'x.com', 'twitter.com', 'tiktok.com', 'tiktokapis.com',
+          'linkedin.com', 'pinterest.com', 'reddit.com', 'tumblr.com', 'bsky.social', 'bsky.app', 'snapchat.com', 'vimeo.com', 'dailymotion.com', 'medium.com', 'wordpress.com', 'blogger.com')
+
+
+def plain(text):
+    while (new := urllib.parse.unquote(text)) != text:
+        text = new
+    return text.casefold()
+
+
+def parts(url):
+    """Host, path and query without capitals and percent signs."""
+    try:
+        u = urllib.parse.urlsplit(url)
+        return plain(u.hostname or '').rstrip('.'), plain(u.path), plain(u.query)
+    except ValueError:
+        return '', '', ''
+
+
+def public_place(url):
+    """A channel, a page, or an address that cannot be read for sure."""
+    host, path, _ = parts(url)
+    return (not re.fullmatch(r'[a-z0-9.-]+', host) or any(('.' + host).endswith('.' + h) for h in PUBLIC)
+            or (host.endswith('googleapis.com') and bool(re.search('youtube|blogger|batch', path))))
+
+
+def only_reads(method, url, p):
+    """Known to change nothing, so it may go without a yes and may be repeated."""
+    host, path, query = parts(url)
+    last = path.rstrip('/').rsplit('/', 1)[-1]
+    if host == 'api.notion.com' and method == 'POST':
+        return last in ('query', 'search')
+    if method not in ('GET', 'HEAD') or any(k in p for k in ('json', 'form', 'file')) or re.search(r'[?&;][^=&;]*method', f'{path}?{query}'):
+        return False  # Facebook and WordPress take ?method=post as a post
+    if host == 'api.telegram.org':  # Telegram and Slack also send on GET
+        return last.startswith('get')
+    if host == 'slack.com':
+        return bool(re.search(r'\.(list|info|history|replies|members|test|lookupbyemail|get\w*)$', last))
+    return not re.search('send|publish|create|delete|remove', last)
 
 
 def explain(status, data):
@@ -49,6 +150,7 @@ def explain(status, data):
         reason = '' if isinstance(err, str) else ((err.get('errors') or [{}])[0].get('reason') or '')
     except (ValueError, KeyError, TypeError, AttributeError):
         text, reason = data[:200].decode('utf-8', 'replace'), ''
+    reason = str(reason)
     text = f'{status} {reason} {text}'.strip()
     if reason in ('quotaExceeded', 'uploadLimitExceeded', 'dailyLimitExceeded'):
         raise Later("Today's limit is used up. " + text, 6 * 60)
@@ -63,13 +165,19 @@ def load(store, name):
     f = Path(store) / f'{name}.json'
     if not f.exists():
         raise Stop(f'"{name}" is not connected. Connect it on the tool\'s page.')
-    return json.loads(f.read_text('utf-8'))
+    try:
+        acc = json.loads(f.read_text('utf-8'))
+        if isinstance(acc, dict):
+            return acc
+    except ValueError:
+        pass
+    raise Stop(f'The saved sign-in "{name}" is broken. Connect it again.')
 
 
 def save(store, name, data):
     store = Path(store)
     store.mkdir(parents=True, exist_ok=True, mode=0o700)
-    tmp = store / f'{name}.tmp'
+    tmp = store / f'{name}.{secrets.token_hex(4)}.tmp'
     with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w', encoding='utf-8') as f:
         json.dump(data, f)
     os.replace(tmp, store / f'{name}.json')
@@ -87,12 +195,19 @@ def token_call(url, fields):
     return d
 
 
-def fresh(store, name, acc):
+turns = collections.defaultdict(threading.Lock)
+
+
+def fresh(store, name):
     """A short-lived key from the saved lasting one."""
-    t = token_call(acc.get('token_url') or TOKEN, {'client_id': acc['client_id'], 'client_secret': acc['client_secret'], 'refresh_token': acc['refresh_token'], 'grant_type': 'refresh_token'})
-    if t.get('refresh_token', acc['refresh_token']) != acc['refresh_token']:
-        save(store, name, {**acc, 'refresh_token': t['refresh_token']})
-    return t['access_token']
+    with turns[name]:  # some apps give a new lasting key each time, so one at a time
+        acc = load(store, name)
+        if not all(acc.get(k) for k in ('client_id', 'client_secret', 'refresh_token')):
+            raise Stop(f'The saved sign-in "{name}" is broken. Connect it again.')
+        t = token_call(acc.get('token_url') or TOKEN, {'client_id': acc['client_id'], 'client_secret': acc['client_secret'], 'refresh_token': acc['refresh_token'], 'grant_type': 'refresh_token'})
+        if t.get('refresh_token', acc['refresh_token']) != acc['refresh_token']:
+            save(store, name, {**acc, 'refresh_token': t['refresh_token']})
+        return t['access_token']
 
 
 def google_client(text):
@@ -109,6 +224,8 @@ def sign_in(c):
     got = {}
 
     class Back(BaseHTTPRequestHandler):
+        timeout = 10  # browsers open spare connections that say nothing
+
         def do_GET(self):
             q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(self.path).query))
             ok = secrets.compare_digest(q.get('state', '').encode(), state.encode())
@@ -123,10 +240,10 @@ def sign_in(c):
             pass
 
     try:  # Google takes any port; other apps want the address written down beforehand
-        srv = HTTPServer(('127.0.0.1', 8771 if c.get('auth_url') else 0), Back)
+        srv = ThreadingHTTPServer(('127.0.0.1', 8771 if c.get('auth_url') else 0), Back)
     except OSError:
         raise Stop('Another sign-in is still open. Finish it, or wait ten minutes.')
-    srv.timeout = 5
+    srv.timeout = 0.5
     back = f'http://127.0.0.1:{srv.server_port}/'
     url = (c.get('auth_url') or 'https://accounts.google.com/o/oauth2/v2/auth') + '?' + urllib.parse.urlencode({
         'client_id': c['client_id'], 'redirect_uri': back, 'response_type': 'code', 'scope': c['scopes'], 'access_type': 'offline', 'prompt': 'consent',
@@ -220,22 +337,29 @@ def multipart(fields, field, path):
     return body(), {'Content-Type': 'multipart/form-data; boundary=' + edge, 'Content-Length': str(len(head) + path.stat().st_size + len(tail))}
 
 
-def app_call(p, mem, keep, store):
-    """One request to a connected app. Its key goes only to the address that was connected."""
-    acc = load(store, p['account'])
+def app_request(acc, p):
+    """(method, address) of an app step."""
     if not acc.get('base'):
         raise Stop('This connection has its own step: youtube_upload or facebook_video.')
-    method, path = str(p.get('method', 'GET')).upper(), str(p.get('path', '')).lstrip('/')
-    if '..' in path or re.search(r'[\s\\#]', path):
+    path = str(p.get('path', '')).lstrip('/')
+    if '..' in plain(path) or re.search(r'[\s\\#]', path):
         raise Stop('The path is not valid.')
-    if mem.get('sending'):
-        raise Stop('The connection broke, so the app may have done this already. Look there before sending it again.')
     url = acc['base'] + path
     if p.get('query'):
         url += ('&' if '?' in url else '?') + urllib.parse.urlencode(p['query'])
+    return str(p.get('method', 'GET')).upper(), url
+
+
+def app_call(p, mem, keep, store, must_read=False):
+    """One request to a connected app. Its key goes only to the address that was connected."""
+    acc = load(store, p['account'])
+    method, url = app_request(acc, p)
+    reads = only_reads(method, url, p)
+    if must_read and not reads:
+        raise Stop('"when" may only read from an app, and this request is not known to be reading.')
     heads = dict(acc.get('headers', {}))
     if acc.get('refresh_token'):
-        heads['Authorization'] = 'Bearer ' + fresh(store, p['account'], acc)
+        heads['Authorization'] = 'Bearer ' + fresh(store, p['account'])
     body = None
     if p.get('file'):
         f = Path(p['file'])
@@ -246,22 +370,13 @@ def app_call(p, mem, keep, store):
     elif p.get('form'):
         body, heads['Content-Type'] = urllib.parse.urlencode(p['form']).encode(), 'application/x-www-form-urlencoded'
     elif 'json' in p:
-        body, heads['Content-Type'] = json.dumps(p['json'], ensure_ascii=False).encode(), 'application/json'
-    if method != 'GET':
-        mem['sending'] = True
-        keep(mem)
-    try:
-        s, _, d = call(method, url, body, heads, 1800 if p.get('file') else 120)
-    except Later as e:
-        if method == 'GET':
-            raise
-        raise Stop(f'{e}. The app may have done this already. Look there before sending it again.')
-    if s >= 300:
-        if method != 'GET' and s >= 500:
-            raise Stop(f'The app answered {s}. Look there before sending it again.')
-        mem.pop('sending', None)
-        keep(mem)
-        explain(s, d)
+        body, heads['Content-Type'] = json.dumps(p['json']).encode(), 'application/json'
+    if reads:
+        s, _, d = call(method, url, body, heads)
+        if s >= 300:
+            explain(s, d)
+    else:
+        d = send_once(mem, keep, method, url, body, heads, 1800 if p.get('file') else 120)
     try:
         out = json.loads(d) if d else {}
     except ValueError:
@@ -290,6 +405,9 @@ def check_video(p):
         if not isinstance(p.get(k), str) or not p[k].strip():
             bad.append(f'{k} is missing')
     title, text = str(p.get('title', '')), str(p.get('description', ''))
+    if re.search('[\ud800-\udfff]', json.dumps([title, text, p.get('tags')], ensure_ascii=False)):
+        bad.append('the title, description or tags have half an emoji or a broken letter')
+        title = text = ''
     if len(title) > 100 or '<' in title or '>' in title:
         bad.append('the title is over 100 letters or has < or >')
     if len(text.encode()) > 5000 or '<' in text or '>' in text:
@@ -325,18 +443,30 @@ def check_video(p):
 
 def youtube_upload(p, mem, keep, store):
     """mem is what an earlier try remembered; keep(mem) writes it down before anything risky."""
-    if 'id' not in mem:
-        if not mem.get('sent_all'):
-            check_video(p)
-        acc = load(store, p['account'])
-        token = fresh(store, p['account'], acc)
-        auth = {'Authorization': 'Bearer ' + token}
+    def enter():
+        token = fresh(store, p['account'])
         real, title = my_channel(token)
         if real != p['channel']:
             raise Stop(f'Wrong channel: this sign-in is for {title} ({real}). Nothing was sent.')
+        return {'Authorization': 'Bearer ' + token}
+
+    if 'id' not in mem:
+        if not mem.get('sent_all'):
+            check_video(p)
+        status = {'privacyStatus': p.get('privacy', 'private'), 'selfDeclaredMadeForKids': p['made_for_kids'], 'containsSyntheticMedia': p['realistic_ai']}
+        if p.get('publish_at'):
+            status['publishAt'] = datetime.fromisoformat(p['publish_at']).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        about = {'snippet': {'title': p['title'], 'description': p.get('description', ''), 'tags': p.get('tags') or [], 'categoryId': str(p.get('category', 24))}, 'status': status}
+        if p.get('language'):
+            about['snippet']['defaultAudioLanguage'] = about['snippet']['defaultLanguage'] = p['language']
+        about = json.dumps(about).encode()
+        mark = hashlib.sha256(about).hexdigest()
+        auth = enter()
         path, size = Path(p['video']), Path(p['video']).stat().st_size
         if mem.get('size') not in (None, size):
             raise Stop('The video file changed during the upload. Look at the channel before sending it again.')
+        if mem.get('about') != mark and not mem.get('sent_all'):
+            mem.pop('url', None)  # the title or text was corrected; a half upload never becomes a video
         pos = 0
         if 'url' in mem:
             s, h, d = call('PUT', mem['url'], b'', {**auth, 'Content-Range': f'bytes */{size}'})
@@ -350,19 +480,14 @@ def youtube_upload(p, mem, keep, store):
                 mem.pop('url')
             else:
                 explain(s, d)
-        if 'url' not in mem:
-            status = {'privacyStatus': p.get('privacy', 'private'), 'selfDeclaredMadeForKids': p['made_for_kids'], 'containsSyntheticMedia': p['realistic_ai']}
-            if p.get('publish_at'):
-                status['publishAt'] = datetime.fromisoformat(p['publish_at']).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-            body = {'snippet': {'title': p['title'], 'description': p.get('description', ''), 'tags': p.get('tags') or [], 'categoryId': str(p.get('category', 24))}, 'status': status}
-            if p.get('language'):
-                body['snippet']['defaultAudioLanguage'] = body['snippet']['defaultLanguage'] = p['language']
-            s, h, d = call('POST', GOOGLE + '/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', json.dumps(body).encode(),
+        if 'id' not in mem and 'url' not in mem:
+            s, h, d = call('POST', GOOGLE + '/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', about,
                            {**auth, 'Content-Type': 'application/json; charset=utf-8', 'X-Upload-Content-Length': str(size), 'X-Upload-Content-Type': 'video/*'})
             if s != 200 or not h.get('Location'):
                 explain(s, d)
-            mem.update(url=h['Location'], size=size)
+            mem.update(url=h['Location'], size=size, about=mark)
             keep(mem)
+        renewed = False
         with open(path, 'rb') as f:
             while 'id' not in mem:
                 f.seek(pos)
@@ -377,45 +502,36 @@ def youtube_upload(p, mem, keep, store):
                     new = int(h['Range'].split('-')[1]) + 1 if h.get('Range') else 0
                     if new <= pos:
                         raise Later('YouTube did not take the last piece.')
-                    pos = new
+                    pos, renewed = new, False
+                elif s == 401 and not renewed:  # the key lives for an hour; the same piece goes again with a new one
+                    auth, renewed = enter(), True
                 else:
                     explain(s, d)
         keep(mem)
     if p.get('thumbnail') and not mem.get('thumb'):
-        acc = load(store, p['account'])
-        token = fresh(store, p['account'], acc)
-        s, _, d = call('POST', GOOGLE + '/upload/youtube/v3/thumbnails/set?uploadType=media&videoId=' + urllib.parse.quote(mem['id']), Path(p['thumbnail']).read_bytes(),
-                       {'Authorization': 'Bearer ' + token, 'Content-Type': mimetypes.guess_type(p['thumbnail'])[0]})
-        if s != 200:
-            try:
+        try:
+            pic = Path(p['thumbnail'])
+            if not pic.is_file():
+                raise Stop('the picture is not there')
+            s, _, d = call('POST', GOOGLE + '/upload/youtube/v3/thumbnails/set?uploadType=media&videoId=' + urllib.parse.quote(mem['id']), pic.read_bytes(),
+                           {**enter(), 'Content-Type': mimetypes.guess_type(pic.name)[0] or 'image/jpeg'})
+            if s != 200:
                 explain(s, d)
-            except Stop as e:
-                raise Stop(f'The video is on YouTube ({mem["id"]}), but the thumbnail was refused: {e}')
+        except Stop as e:
+            raise Stop(f'The video is on YouTube ({mem["id"]}), but the thumbnail is not: {e}')
         mem['thumb'] = True
         keep(mem)
     return {'id': mem['id'], 'link': 'https://youtu.be/' + mem['id']}
 
 
 def facebook_video(p, mem, keep, store):
-    if mem.get('sending'):
-        raise Stop('The connection broke while the video was going to Facebook, so it may be there already. Look at the page before sending it again.')
     path = Path(p['video'])
     if not path.is_file() or not 0 < path.stat().st_size < 1 << 30:
         raise Stop('The video is not there, or is over 1 GB.')
+    if not isinstance(p.get('published', False), bool):
+        raise Stop('published must be true or false, without quotes.')
     acc = load(store, p['account'])
-    if acc['page'] != p.get('page'):
+    if not acc.get('token') or acc.get('page') != p.get('page'):
         raise Stop('Wrong page. Nothing was sent.')
     body, heads = multipart({'access_token': acc['token'], 'description': p.get('description', ''), 'title': p.get('title', ''), 'published': 'true' if p.get('published') else 'false'}, 'source', path)
-    mem['sending'] = True
-    keep(mem)
-    try:
-        s, _, d = call('POST', f'{META}/{p["page"]}/videos', body, heads, 1800)
-    except Later as e:
-        raise Stop(f'{e}. The video may be on the page already. Look there before sending it again.')
-    if s != 200:
-        if s < 500:  # refused, so it is not there
-            mem.pop('sending')
-            keep(mem)
-            explain(s, d)
-        raise Stop(f'Facebook answered {s}. Look at the page before sending the video again.')
-    return {'id': json.loads(d)['id']}
+    return {'id': json.loads(send_once(mem, keep, 'POST', f'{META}/{p["page"]}/videos', body, heads, 1800))['id']}

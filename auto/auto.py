@@ -5,7 +5,7 @@
   python3 auto.py check         look for mistakes in the flows
   python3 auto.py start FLOW    start a flow by hand
 """
-import argparse, hashlib, json, os, re, sqlite3, subprocess, sys, threading, time
+import argparse, errno, hashlib, json, os, re, secrets, shutil, sqlite3, subprocess, sys, threading, time
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -22,58 +22,107 @@ APPS = json.loads((HERE / 'apps.json').read_text('utf-8'))
 DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 
 
+def clean(text):
+    """Half an emoji, or a file name that is not text, cannot be written to the list as it is."""
+    return text.encode('utf-8', 'backslashreplace').decode()
+
+
+def digest(path):
+    with open(path, 'rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()
+
+
 # ---- steps. Each gets its settings, what an earlier try remembered, and keep() to write that down.
 
 def run_program(p, mem, keep):
     """A program with its arguments as a list. No shell, so a strange file name cannot do harm."""
     if not isinstance(p.get('args'), list) or not p['args']:
         raise Stop('args must be a list, such as ["ffmpeg", "-i", "a.mp4", "b.mp4"]')
+    args, seconds = [str(a) for a in p['args']], float(p.get('minutes', 60)) * 60
+    if mem.get('sending') and p.get('may_repeat') is not True:
+        raise Stop('The program was cut off midway. Look at what it has done before starting it afresh.')
+    mem['sending'] = True
+    keep(mem)
     try:
-        r = subprocess.run([str(a) for a in p['args']], capture_output=True, text=True, errors='replace', timeout=p.get('minutes', 60) * 60, cwd=p.get('in') or None)
-    except FileNotFoundError as e:
-        raise Stop(f'Not found: {e.filename}')
+        r = subprocess.run(args, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors='replace', timeout=seconds, cwd=p.get('in') or None)
     except subprocess.TimeoutExpired:
-        raise Stop('The program took too long.')
+        raise Stop('The program took too long and was ended.')
+    except (OSError, ValueError) as e:
+        mem.pop('sending')
+        keep(mem)
+        raise Stop(f'Not found: {e.filename}' if isinstance(e, FileNotFoundError) else f'The program could not start: {e}')
     if r.returncode:
+        mem.pop('sending')
+        keep(mem)
         raise Stop(f'The program ended with {r.returncode}: {r.stderr[-400:]}')
     return {'text': r.stdout[-2000:].strip()}
 
 
 def make_voice(p, mem, keep):
     args = [sys.executable, str(HERE.parent / 'voice' / 'voice.py'), 'say', '-f', p['script'], '-o', p['to']]
-    return {**run_program({'args': args + (['-v', p['voice']] if p.get('voice') else []), 'minutes': 600}, mem, keep), 'file': p['to']}
+    return {**run_program({'args': args + (['-v', p['voice']] if p.get('voice') else []), 'minutes': 600, 'may_repeat': True}, mem, keep), 'file': p['to']}
 
 
 def move_file(p, mem, keep):
+    """Never replaces a file, and can be cut off at any point. To another disk: copy, check, then remove."""
     a, b = Path(p['file']), Path(p['to'])
     b = b / a.name if b.is_dir() else b
-    if not a.exists() and mem.get('to') == str(b) and b.exists():
-        return {'file': str(b)}
+    ours = mem.get('to') == str(b)  # an earlier try was cut off
+    if not a.is_file():
+        if ours and b.is_file() and b.stat().st_size == mem.get('size'):
+            return {'file': str(b)}
+        raise Stop(f'The file is not there: {a}')
     if b.exists():
-        raise Stop(f'There is already a file at {b}. Nothing was replaced.')
-    mem['to'] = str(b)
-    keep(mem)
-    b.parent.mkdir(parents=True, exist_ok=True)
+        if ours and b.is_file() and digest(a) == digest(b):
+            a.unlink()  # the copy was ready, only this was left
+            return {'file': str(b)}
+        if not ours or b.stat().st_size:
+            raise Stop(f'There is already a file at {b}. Nothing was replaced.')
+    else:
+        mem.update(to=str(b), size=a.stat().st_size, part=mem.get('part') or f'.{secrets.token_hex(8)}.part')
+        keep(mem)
+        try:
+            b.parent.mkdir(parents=True, exist_ok=True)
+            if os.name != 'nt':
+                hold_name(b)
+        except OSError as e:
+            raise Stop(f'The file was not moved: {e}')
+    part = b.with_name(mem['part'])
     try:
-        os.rename(a, b)
+        try:
+            if os.name == 'nt' and b.exists():
+                b.unlink()  # our own empty file
+            os.rename(a, b)  # Windows refuses by itself when b exists; elsewhere b is now our own empty file
+        except OSError as e:
+            if e.errno != errno.EXDEV:
+                raise
+            shutil.copy2(a, part)
+            with open(part, 'rb+') as f:
+                os.fsync(f.fileno())
+            if digest(a) != digest(part):
+                raise OSError('The copy is not the same as the file.')
+            if not b.exists():
+                hold_name(b)
+            os.replace(part, b)
+            a.unlink()
     except OSError as e:
-        raise Stop(str(e))
+        part.unlink(missing_ok=True)
+        if mem['size'] and b.is_file() and not b.stat().st_size:
+            b.unlink()
+        raise Stop(f'The file was not moved: {e}')
     return {'file': str(b)}
+
+
+def hold_name(path):
+    """Takes a free name with an empty file; an error when somebody else has it."""
+    os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
 
 
 def send_message(p, mem, keep):
     """JSON to any service that takes a webhook."""
-    if not p.get('url', '').startswith('https://'):
+    if not str(p.get('url', '')).startswith('https://'):
         raise Stop('url must begin with https://')
-    if mem.get('sending') and not p.get('may_repeat'):
-        raise Stop('The connection broke, so the message may have arrived. It was not sent twice.')
-    mem['sending'] = True
-    keep(mem)
-    s, _, d = places.call('POST', p['url'], json.dumps(p.get('json', {}), ensure_ascii=False).encode(), {'Content-Type': 'application/json'})
-    if s >= 300:
-        mem.pop('sending')
-        keep(mem)
-        places.explain(s, d)
+    d = places.send_once(mem, keep, 'POST', p['url'], json.dumps(p.get('json', {})).encode(), {'Content-Type': 'application/json'}, repeat=p.get('may_repeat') is True)
     return {'text': d[:2000].decode('utf-8', 'replace')}
 
 
@@ -87,25 +136,31 @@ STEPS = {
 
 def must_ask(step, p):
     """What people will see always waits for the owner. A private upload may be set to go by itself."""
+    wants = step.get('ask') is not False
     if step['do'] == 'youtube_upload':
-        return p.get('privacy', 'private') != 'private' or bool(p.get('publish_at')) or step.get('ask', True)
+        return p.get('privacy', 'private') != 'private' or bool(p.get('publish_at')) or wants
     if step['do'] == 'facebook_video':
-        return bool(p.get('published')) or step.get('ask', True)
+        return bool(p.get('published')) or wants
     if step['do'] == 'app':
-        if str(p.get('method', 'GET')).upper() == 'GET':
-            return step.get('ask', False)
-        try:  # channels and pages have no way round the question
-            base = places.load(DATA / 'accounts', p['account']).get('base') or ''
-        except Stop:
-            base = ''
-        social = any(h in base for h in ('facebook.', 'instagram.', 'youtube.')) or ('googleapis.' in base and 'youtube' in base + str(p.get('path')))
-        return social or step.get('ask', True)
-    return step.get('ask', step['do'] == 'message')
+        method, url = places.app_request(places.load(DATA / 'accounts', p['account']), p)
+        if places.only_reads(method, url, p):
+            return bool(step.get('ask'))
+        return places.public_place(url) or wants  # channels and pages have no way round the question
+    if step['do'] == 'message':
+        return places.public_place(str(p.get('url', ''))) or wants
+    return bool(step.get('ask'))
 
 
 def describe(step, p):
-    """What the owner says yes to, in full."""
-    return step['do'] + '\n' + '\n'.join(f'{k}: {v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)}' for k, v in p.items())
+    """What the owner says yes to, in full. Another address, text or file makes another description, and so a new question."""
+    lines = [f'{k}: {v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)}' for k, v in p.items()]
+    if step['do'] == 'app':
+        lines.insert(0, 'to: ' + places.parts(places.load(DATA / 'accounts', p['account']).get('base') or '')[0])
+    for k in ('video', 'file', 'thumbnail'):
+        f = Path(str(p.get(k) or ''))
+        if p.get(k) and f.is_file():
+            lines.append(f'{k}: {f.stat().st_size} bytes, of {datetime.fromtimestamp(f.stat().st_mtime):%Y-%m-%d %H:%M:%S.%f}')
+    return clean(step['do'] + '\n' + '\n'.join(lines))
 
 
 def fill(value, ctx):
@@ -139,6 +194,8 @@ def flow_faults(f):
             bad.append('days must be from ' + ', '.join(DAYS))
         if 'app' in w and not (isinstance(w['app'], dict) and w['app'].get('account')):
             bad.append('app needs an account and a path')
+        if 'folder' in w and not (isinstance(w['folder'], str) and w['folder'] and isinstance(w.get('files', '*.mp4'), str) and w.get('files', '*.mp4')):
+            bad.append('folder and files must be text, such as "~/auto-upload" and "*.mp4"')
         if 'every_minutes' in w and not (isinstance(w['every_minutes'], int) and w['every_minutes'] > 0):
             bad.append('every_minutes must be a whole number above 0')
     if not isinstance(f.get('steps'), list) or not f['steps']:
@@ -156,31 +213,60 @@ def load_flows():
             f = json.loads(path.read_text('utf-8'))
             f = f if isinstance(f, dict) else {}
             faults = flow_faults(f)
-        except (ValueError, OSError) as e:
+        except Exception as e:  # a value of a wrong kind somewhere
             f, faults = {}, [f'cannot be read: {e}']
         out[path.stem] = {**f, 'faults': faults}
     return out
 
 
+def read_details(side):
+    try:
+        return json.loads(side.read_text('utf-8'))
+    except ValueError as e:
+        return {'_fault': f'{side.name} cannot be read: {e}'}
+
+
+def only_one():
+    """Holds the data folder for this program until it ends, however it ends. None when another copy has it."""
+    DATA.mkdir(parents=True, exist_ok=True, mode=0o700)
+    f = open(DATA / 'lock', 'a+b')
+    try:
+        if os.name == 'nt':
+            import msvcrt
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        return None
+    return f
+
+
 class Engine:
-    def __init__(self):
+    def __init__(self, takes_over=True):
         DATA.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.db = sqlite3.connect(DATA / 'auto.db', check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.lock = threading.RLock()
-        self.seen, self.sums, self.slots, self.trouble, self.joining = {}, {}, {}, {}, {}
+        self.seen, self.sums, self.asking, self.slots, self.trouble, self.joining, self.stuck = {}, {}, {}, {}, {}, {}, {}
         self.q('PRAGMA journal_mode=WAL')
         self.q('PRAGMA synchronous=FULL')
+        # ok holds the text that the owner said yes to
         self.q('''CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY, flow TEXT, key TEXT, steps TEXT, ctx TEXT, n INTEGER DEFAULT 0, state TEXT,
-                  mem TEXT DEFAULT '{}', tries INTEGER DEFAULT 0, next REAL DEFAULT 0, ok INTEGER DEFAULT 0, note TEXT DEFAULT '', made REAL, changed REAL, UNIQUE(flow, key))''')
+                  mem TEXT DEFAULT '{}', tries INTEGER DEFAULT 0, next REAL DEFAULT 0, ok TEXT DEFAULT '', note TEXT DEFAULT '', made REAL, changed REAL, UNIQUE(flow, key))''')
         # one row for each video in each place, whatever flow or file name it came with
-        self.q('CREATE TABLE IF NOT EXISTS sent(place TEXT, sum TEXT, run INTEGER, UNIQUE(place, sum))')
+        self.q('CREATE TABLE IF NOT EXISTS sent(place TEXT, sum TEXT, run INTEGER, step INTEGER, UNIQUE(place, sum))')
+        if 'step' not in [c['name'] for c in self.q('PRAGMA table_info(sent)')]:  # an older list
+            self.q('ALTER TABLE sent ADD COLUMN step INTEGER')
         self.q('CREATE TABLE IF NOT EXISTS known(flow TEXT, item TEXT, UNIQUE(flow, item))')  # things in apps that were seen before
-        self.q("UPDATE runs SET state='ready' WHERE state='working'")  # the computer went off in the middle
+        if takes_over:
+            self.q("UPDATE runs SET state='ready' WHERE state='working'")  # the computer went off in the middle
 
     def q(self, sql, *a):
         with self.lock:
-            return self.db.execute(sql, a).fetchall()
+            return self.db.execute(sql, [clean(x) if isinstance(x, str) else x for x in a]).fetchall()
 
     def note(self, run, **kw):
         kw['changed'] = time.time()
@@ -188,67 +274,86 @@ class Engine:
 
     def add(self, name, flow, key, ctx):
         self.q("INSERT OR IGNORE INTO runs(flow, key, steps, ctx, state, made, changed) VALUES(?,?,?,?,'ready',?,?)",
-               name, key, json.dumps(flow['steps']), json.dumps(ctx, ensure_ascii=False), time.time(), time.time())
+               name, key, json.dumps(flow['steps']), json.dumps(ctx), time.time(), time.time())
 
     def sum(self, path):
         st = path.stat()
         mark = (str(path), st.st_size, st.st_mtime_ns)
         if mark not in self.sums:
-            with open(path, 'rb') as f:
-                self.sums[mark] = hashlib.file_digest(f, 'sha256').hexdigest()
+            self.sums[mark] = digest(path)
         return self.sums[mark]
 
     def look(self, now=None):
-        """Start whatever is due."""
+        """Start whatever is due. One bad flow or file must not hold up the others."""
         now = now or datetime.now().astimezone()
+        lists = []
         for name, f in load_flows().items():
             if f['faults'] or not f.get('on'):
+                self.trouble.pop(name, None)
                 continue
             w, base = f['when'], {'today': f'{now:%Y-%m-%d}'}
-            if 'app' in w:
-                self.app_items(name, f, base, int(now.timestamp() // (w.get('every_minutes', 5) * 60)))
-            elif 'daily' in w:
-                # also when the computer was off at that minute, as long as it is still that day
-                if f'{now:%H:%M}' >= w['daily'] and DAYS[now.weekday()] in w.get('days', DAYS):
-                    self.add(name, f, base['today'], base)
-            elif 'every_minutes' in w:
-                self.add(name, f, 'slot ' + str(int(now.timestamp() // (w['every_minutes'] * 60))), base)
-            elif 'folder' in w:
-                folder = Path(w['folder']).expanduser()
-                for path in sorted(folder.glob(w.get('files', '*.mp4'))):
-                    try:
-                        self.file(name, f, path, base)
-                    except OSError:
-                        continue  # moved or locked just now; the next look sees it again
+            if 'app' in w:  # an app may be slow to answer, so each has its own thread
+                slot, t = int(now.timestamp() // (w.get('every_minutes', 5) * 60)), self.asking.get(name)
+                if self.slots.get(name) != slot and not (t and t.is_alive()):
+                    self.slots[name] = slot
+                    self.asking[name] = t = threading.Thread(target=self.app_items, args=(name, f, base), daemon=True)
+                    t.start()
+                    lists.append(t)
+                continue
+            bad = []
+            try:
+                if 'daily' in w:
+                    # also when the computer was off at that minute, as long as it is still that day
+                    if f'{now:%H:%M}' >= w['daily'] and DAYS[now.weekday()] in w.get('days', DAYS):
+                        self.add(name, f, base['today'], base)
+                elif 'every_minutes' in w:
+                    self.add(name, f, 'slot ' + str(int(now.timestamp() // (w['every_minutes'] * 60))), base)
+                elif 'folder' in w:
+                    for path in sorted(Path(w['folder']).expanduser().glob(w.get('files', '*.mp4'))):
+                        try:
+                            self.file(name, f, path, base)
+                        except FileNotFoundError:
+                            continue  # moved just now
+                        except Exception as e:
+                            bad.append(f'{path.name}: {e}')
+            except Exception as e:
+                bad.append(f'{type(e).__name__}: {e}')
+            self.tell(name, '; '.join(bad))
+        end = time.monotonic() + 2
+        for t in lists:
+            t.join(max(0, end - time.monotonic()))
 
-    def app_items(self, name, f, base, slot):
+    def tell(self, name, text, passing=False):
+        """Trouble of a flow goes on the page, and once to the phone."""
+        if text and text != self.trouble.get(name) and not passing:
+            self.alert(f'{name}: {text}')
+        if text:
+            self.trouble[name] = text
+        else:
+            self.trouble.pop(name, None)
+
+    def app_items(self, name, f, base):
         """A run for each new thing in an app. What was there at the first look is left alone."""
-        if self.slots.get(name) == slot:
-            return
-        self.slots[name] = slot
         w = f['when']
         try:
-            items = places.app_call(w['app'], {}, lambda m: None, DATA / 'accounts').get('answer')
+            items = places.app_call(w['app'], {}, lambda m: None, DATA / 'accounts', must_read=True).get('answer')
             for k in filter(None, str(w.get('list', '')).split('.')):
                 items = items[k]
             pairs = [(str(i[w.get('id', 'id')]), i) for i in items]
+            first = not self.q("SELECT 1 FROM known WHERE flow=? AND item=''", name)
+            for ident, item in pairs:
+                if not first and not self.q('SELECT 1 FROM known WHERE flow=? AND item=?', name, ident):
+                    self.add(name, f, 'item ' + ident, {**base, 'name': ident, 'item': item})
+                self.q('INSERT OR IGNORE INTO known VALUES(?,?)', name, ident)
+            if first:
+                self.q("INSERT OR IGNORE INTO known VALUES(?,'')", name)
+            self.tell(name, '')
         except Later as e:
-            self.trouble[name] = str(e)
-            return
-        except (Stop, KeyError, TypeError) as e:
-            text = str(e) if isinstance(e, Stop) else 'The answer of the app has no such list or id.'
-            if self.trouble.get(name) != text:
-                self.alert(f'{name}: {text}')
-            self.trouble[name] = text
-            return
-        self.trouble.pop(name, None)
-        first = not self.q("SELECT 1 FROM known WHERE flow=? AND item=''", name)
-        for ident, item in pairs:
-            if not first and not self.q('SELECT 1 FROM known WHERE flow=? AND item=?', name, ident):
-                self.add(name, f, 'item ' + ident, {**base, 'name': ident, 'item': item})
-            self.q('INSERT OR IGNORE INTO known VALUES(?,?)', name, ident)
-        if first:
-            self.q("INSERT OR IGNORE INTO known VALUES(?,'')", name)
+            self.tell(name, str(e), passing=True)
+        except (KeyError, TypeError):
+            self.tell(name, 'The answer of the app has no such list or id.')
+        except Exception as e:
+            self.tell(name, str(e))
 
     def file(self, name, f, path, base):
         side = path.with_suffix('.json')
@@ -263,91 +368,135 @@ class Engine:
             return
         key, meta = self.sum(path), {}
         if side.is_file():
-            try:
-                meta = json.loads(side.read_text('utf-8'))
-            except ValueError as e:
+            meta = read_details(side)
+            if isinstance(meta, dict) and '_fault' in meta:
                 key = f'bad details {key} {marks[-1][1]}'
-                meta = {'_fault': f'{side.name} cannot be read: {e}'}
-        self.add(name, f, key, {**base, 'file': str(path), 'name': path.stem, 'folder': str(path.parent), 'meta': meta, 'sum': key})
+        self.add(name, f, key, {**base, 'file': str(path), 'name': path.stem, 'folder': str(path.parent), 'meta': meta, 'sum': self.sum(path)})
 
     def work(self):
         """Do one step of every run that is ready."""
-        for r in self.q("SELECT * FROM runs WHERE state='ready' AND next<=? ORDER BY id", time.time()):
-            with self.lock:  # several workers: only one gets it
-                mine = self.db.execute("UPDATE runs SET state='working' WHERE id=? AND state='ready'", (r['id'],)).rowcount
-            if mine:
+        for rid in list(self.stuck):
+            self.unstick(rid)
+        for (rid,) in self.q("SELECT id FROM runs WHERE state='ready' AND next<=? ORDER BY id", time.time()):
+            with self.lock:  # several workers, and the list may be old: only one gets it, as it is now
+                if not self.db.execute("UPDATE runs SET state='working' WHERE id=? AND state='ready' AND next<=?", (rid, time.time())).rowcount:
+                    continue
+                r = self.q('SELECT * FROM runs WHERE id=?', rid)[0]
+            try:
                 self.step(r)
+            except Exception as e:
+                self.stuck[rid] = f'The result could not be written down: {type(e).__name__}: {e}'
+                self.unstick(rid)
+
+    def unstick(self, rid):
+        """A run never stays in "working". With a full disk this is tried again at every look."""
+        try:
+            self.note(rid, state='failed', note=self.stuck[rid])
+            self.stuck.pop(rid, None)
+        except (sqlite3.Error, KeyError):
+            pass
 
     def step(self, r):
-        rid, steps, ctx, mem = r['id'], json.loads(r['steps']), json.loads(r['ctx']), json.loads(r['mem'])
-        step = steps[r['n']]
-        place = None
+        rid, n, steps, ctx, mem = r['id'], r['n'], json.loads(r['steps']), json.loads(r['ctx']), json.loads(r['mem'])
+        step = steps[n]
+        upload = step['do'] in ('youtube_upload', 'facebook_video') and 'id' not in mem
         try:
             if isinstance(ctx.get('meta'), dict) and ctx['meta'].get('_fault'):
                 raise Stop(ctx['meta']['_fault'])
             p = fill({k: v for k, v in step.items() if k not in ('do', 'ask')}, ctx)
-            if step['do'] == 'youtube_upload' and not mem:
-                places.check_video(p)
-            if must_ask(step, p) and not r['ok']:
-                self.note(rid, state='asking', note=describe(step, p))
-                self.alert(f'Waiting for your yes: {r["flow"]}')
-                return
-            if step['do'] in ('youtube_upload', 'facebook_video'):
-                place, total = str(p.get('channel') or p.get('page')), self.sum(Path(p['video']))
+            if upload:
+                if step['do'] == 'youtube_upload' and not mem.get('sent_all'):
+                    places.check_video(p)
+                video = Path(str(p.get('video')))
+                if not video.is_file():
+                    raise Stop(f'The video is not there: {video}')
+                total = self.sum(video)
                 if ctx.get('sum') and p['video'] == ctx.get('file') and total != ctx['sum']:
-                    place = None
                     raise Stop('The video file was changed after it was found. Nothing was sent.')
-                self.q('INSERT OR IGNORE INTO sent VALUES(?,?,?)', place, total, rid)
-                if self.q('SELECT run FROM sent WHERE place=? AND sum=?', place, total)[0]['run'] != rid:
-                    place = None
+            if must_ask(step, p) and not mem.get('thumb'):
+                text = describe(step, p)
+                if not str(r['ok']).endswith(text):
+                    self.free(rid, n, mem)
+                    up = 'The video itself was sent already, with its earlier title and text. Only the thumbnail is still to come.\n' if 'id' in mem or mem.get('sent_all') else ''
+                    self.note(rid, state='asking', note=up + text)
+                    return self.alert(f'Waiting for your yes: {r["flow"]}')
+            if upload:
+                place = str(p.get('channel') or p.get('page'))
+                self.q('INSERT OR IGNORE INTO sent(place, sum, run, step) VALUES(?,?,?,?)', place, total, rid, n)
+                old = self.q('SELECT run, step FROM sent WHERE place=? AND sum=?', place, total)[0]
+                if old['run'] != rid or old['step'] not in (None, n):
                     raise Stop('This same video was already sent there. It was not sent twice.')
             self.note(rid, state='working', note=step['do'])
             out = STEPS[step['do']](p, mem, lambda m: self.note(rid, mem=json.dumps(m)))
         except Later as e:
             tries = r['tries'] + 1
             if tries > TRIES:
-                return self.fail(r, f'Gave up after {TRIES} tries. {e}')
+                return self.fail(r, mem, f'Gave up after {TRIES} tries. {e}')
             wait = e.minutes or min(60, 2 ** (tries - 1))
             return self.note(rid, state='ready', tries=tries, next=time.time() + wait * 60, note=f'Trying again in {wait} min. {e}')
         except Stop as e:
-            # nothing left this computer, so the video may be sent there another time
-            if place and not json.loads(self.q('SELECT mem FROM runs WHERE id=?', rid)[0]['mem']):
-                self.q('DELETE FROM sent WHERE place=? AND run=?', place, rid)
-            return self.fail(r, str(e))
+            return self.fail(r, mem, str(e))
         except Exception as e:
-            return self.fail(r, f'Unexpected: {type(e).__name__}: {e}')
-        ctx[str(r['n'] + 1)] = out
+            return self.fail(r, mem, f'Unexpected: {type(e).__name__}: {e}')
+        ctx[str(n + 1)] = out
         if step.get('name'):
             ctx[step['name']] = out
-        end = r['n'] + 1 == len(steps)
-        self.note(rid, n=r['n'] + 1, ctx=json.dumps(ctx, ensure_ascii=False), mem='{}', tries=0, next=0, ok=0, state='done' if end else 'ready', note=out.get('link') or out.get('id') or '')
+        self.note(rid, n=n + 1, ctx=json.dumps(ctx), mem='{}', tries=0, next=0, ok='', state='done' if n + 1 == len(steps) else 'ready', note=str(out.get('link') or out.get('id') or ''))
 
-    def fail(self, r, text):
+    def free(self, rid, n, mem):
+        """When the video surely did not get there, it may go there another time."""
+        if not any(mem.get(k) for k in ('sending', 'sent_all', 'id')):
+            self.q('DELETE FROM sent WHERE run=? AND step=?', rid, n)
+
+    def fail(self, r, mem, text):
+        self.free(r['id'], r['n'], mem)
         self.note(r['id'], state='failed', note=text)
         self.alert(f'Stopped: {r["flow"]}: {text}')
 
     def alert(self, text):
         """Optional: private/settings.json with {"alert_url": "https://ntfy.sh/your-secret-word"} sends it to a phone."""
+        def send():
+            try:
+                places.call('POST', url, clean(text).encode(), timeout=10)
+            except Exception:
+                pass
         try:
             url = json.loads((DATA / 'settings.json').read_text('utf-8'))['alert_url']
-            places.call('POST', url, text.encode(), timeout=10)
-        except (OSError, ValueError, KeyError, TypeError, Later):
-            pass
+        except (OSError, ValueError, KeyError, TypeError):
+            return
+        threading.Thread(target=send, daemon=True).start()
 
     def answer(self, rid, what):
         """The owner's buttons. Each works only in the state it belongs to, so a double tap does nothing."""
-        now = time.time()
-        sql = {'yes': "UPDATE runs SET state='ready', ok=1, next=0, changed=? WHERE id=? AND state='asking'",
-               'no': "UPDATE runs SET state='stopped', note='You said no', changed=? WHERE id=? AND state='asking'",
-               'again': "UPDATE runs SET state='ready', tries=0, next=0, changed=? WHERE id=? AND state IN ('failed','ready')",
-               # only after the owner has looked and seen that it is not there
-               'resend': "UPDATE runs SET state='ready', mem='{}', tries=0, next=0, changed=? WHERE id=? AND state='failed'"}[what]
+        fits = {'yes': ['asking'], 'no': ['asking'], 'again': ['failed', 'ready'], 'resend': ['failed'], 'skip': ['failed']}[what]
         with self.lock:
-            return self.db.execute(sql, (now, rid)).rowcount == 1
+            r = next(iter(self.q('SELECT * FROM runs WHERE id=?', rid)), None)
+            if not r or r['state'] not in fits:
+                return False
+            ctx, mem = json.loads(r['ctx']), json.loads(r['mem'])
+            # resend: only after the owner has looked and seen that it is not there. skip: the video is there, go on without the thumbnail
+            if (what == 'resend' and 'id' in mem) or (what == 'skip' and 'id' not in mem):
+                return False
+            if what == 'no':
+                self.free(rid, r['n'], mem)
+                self.note(rid, state='stopped', note='You said no')
+                return True
+            new = {'state': 'ready', 'next': 0, **({'ok': r['note']} if what == 'yes' else {'tries': 0})}
+            if what in ('resend', 'skip'):
+                new['mem'] = json.dumps({**mem, 'thumb': True} if what == 'skip' else {})
+            side = Path(ctx['file']).with_suffix('.json') if ctx.get('file') else None
+            if side and side.is_file() and what != 'skip':  # the owner may have corrected the details; what differs is asked again
+                try:
+                    ctx['meta'] = read_details(side)
+                except OSError as e:
+                    ctx['meta'] = {'_fault': f'{side.name} cannot be read: {e}'}
+                new['ctx'] = json.dumps(ctx)
+            self.note(rid, **new)
+            return True
 
     def listing(self):
         flows = {k: {'on': bool(f.get('on')), 'faults': f['faults'] + ([self.trouble[k]] if k in self.trouble else []), 'when': f.get('when')} for k, f in load_flows().items()}
-        runs = [{**{k: r[k] for k in ('id', 'flow', 'n', 'state', 'note', 'changed')}, 'all': len(json.loads(r['steps'])), 'name': json.loads(r['ctx']).get('name', '')}
+        runs = [{**{k: r[k] for k in ('id', 'flow', 'n', 'state', 'note', 'changed')}, 'all': len(json.loads(r['steps'])), 'name': json.loads(r['ctx']).get('name', ''), 'up': json.loads(r['mem']).get('id', '')}
                 for r in self.q("SELECT * FROM runs ORDER BY state IN ('asking','failed') DESC, id DESC LIMIT 100")]
         apps = []
         for p in sorted((DATA / 'accounts').glob('*.json')):
@@ -355,7 +504,7 @@ class Engine:
                 a = json.loads(p.read_text('utf-8'))
                 # never the keys
                 apps.append({'name': p.stem, 'kind': a['kind'], 'id': a.get('channel') or a.get('page') or '', 'at': '' if 'api.telegram.org' in (a.get('base') or '') else a.get('base') or '', 'title': a.get('title', '')})
-            except (ValueError, OSError, KeyError):
+            except (ValueError, OSError, KeyError, TypeError, AttributeError):
                 apps.append({'name': p.stem, 'kind': 'broken', 'id': '', 'at': '', 'title': ''})
         return {'flows': flows, 'runs': runs, 'beat': self.beat, 'accounts': apps, 'joining': self.joining,
                 'apps': {k: {'title': a['title'], 'ask': a['ask'], 'help': a.get('help', '')} for k, a in APPS.items()}}
@@ -403,9 +552,12 @@ PAGE = HERE / 'page.html'
 
 
 def web(engine, port):
+    """The page. The engine may also come later, as server.engine."""
     hosts = {f'127.0.0.1:{port}', f'localhost:{port}'}
 
     class Web(BaseHTTPRequestHandler):
+        timeout = 30
+
         def reply(self, code, kind, body):
             self.send_response(code)
             self.send_header('Content-Type', kind + '; charset=utf-8')
@@ -425,7 +577,7 @@ def web(engine, port):
                 if self.path == '/':
                     self.reply(200, 'text/html', PAGE.read_bytes())
                 elif self.path == '/list':
-                    self.reply(200, 'application/json', json.dumps(engine.listing(), ensure_ascii=False).encode())
+                    self.reply(200, 'application/json', json.dumps(self.server.engine.listing()).encode())
                 else:
                     self.reply(404, 'text/plain', b'Not found')
 
@@ -439,22 +591,24 @@ def web(engine, port):
             if self.path == '/connect':
                 try:
                     d = json.loads(body)
-                    out = {'open': engine.join(d if isinstance(d, dict) else {})}
-                except (Stop, Later, ValueError) as e:
+                    out = {'open': self.server.engine.join(d if isinstance(d, dict) else {})}
+                except Exception as e:
                     out = {'fault': str(e)}
-                return self.reply(200, 'application/json', json.dumps(out, ensure_ascii=False).encode())
-            m = re.fullmatch(r'/(yes|no|again|resend)/(\d+)', self.path)
+                return self.reply(200, 'application/json', json.dumps(out).encode())
+            m = re.fullmatch(r'/(yes|no|again|resend|skip)/(\d+)', self.path)
             if not m:
                 return self.reply(404, 'text/plain', b'Not found')
-            self.reply(200 if engine.answer(int(m[2]), m[1]) else 409, 'text/plain', b'')
+            self.reply(200 if self.server.engine.answer(int(m[2]), m[1]) else 409, 'text/plain', b'')
 
         def log_message(self, *a):
             pass
 
     class Server(ThreadingHTTPServer):
-        allow_reuse_address = os.name != 'nt'  # the port is also the lock against starting twice
+        allow_reuse_address = os.name != 'nt'  # no second copy on the same port
         daemon_threads = True
-    return Server(('127.0.0.1', port), Web)
+    srv = Server(('127.0.0.1', port), Web)
+    srv.engine = engine
+    return srv
 
 
 def main():
@@ -466,12 +620,13 @@ def main():
     a = ap.parse_args()
     if a.cmd == 'run':
         try:
-            lock = web(None, a.port)  # bind first: a second copy must stop before it touches the list
-            lock.server_close()
-            engine = Engine()
-            srv = web(engine, a.port)
+            srv = web(None, a.port)  # first, so that a second copy stops before it touches anything
         except OSError:
             sys.exit('It is already running, or another program uses this port.')
+        lock = only_one()  # noqa: F841  kept until the end
+        if not lock:
+            sys.exit(f'It is already running with the same list, in {DATA}.')
+        engine = srv.engine = Engine()
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         print(f'Running. Page: http://127.0.0.1:{a.port}  (Ctrl+C stops it)', flush=True)
         try:
@@ -490,11 +645,8 @@ def main():
             sys.exit('No such flow, or it has mistakes. Try: python3 auto.py check')
         if 'folder' in f['when']:
             sys.exit('This flow starts by itself when a file arrives.')
-        db = sqlite3.connect(DATA / 'auto.db')
         now = datetime.now().astimezone()
-        with db:
-            db.execute("INSERT INTO runs(flow, key, steps, ctx, state, made, changed) VALUES(?,?,?,?,'ready',?,?)",
-                       (a.flow, f'by hand {now.isoformat()}', json.dumps(f['steps']), json.dumps({'today': f'{now:%Y-%m-%d}'}), time.time(), time.time()))
+        Engine(takes_over=False).add(a.flow, f, f'by hand {now.isoformat()}', {'today': f'{now:%Y-%m-%d}'})
         print('Started. It runs in the program that you opened with: auto.py run')
 
 

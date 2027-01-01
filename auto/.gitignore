@@ -1,2 +1,4 @@
 private/
+flows/*
+!flows/*.example
 __pycache__/
