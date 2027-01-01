@@ -13,9 +13,9 @@ SHOTS = sys.argv.pop(1) if len(sys.argv) > 1 and os.path.isdir(sys.argv[1]) else
 SCRIPT = r'''
 const {chromium} = require('playwright'), assert = require('assert');
 (async () => {
-  const [url, shots] = process.argv.slice(2), b = await chromium.launch();
+  const [url, door, shots] = process.argv.slice(2), b = await chromium.launch();
   const c = await b.newContext({viewport: {width: 390, height: 800}}), faults = [], opened = [];
-  await c.route(u => !u.href.startsWith(url), r => { opened.push(r.request().url()); return r.fulfill({body: 'sign-in page'}); });  // nothing real is opened
+  await c.route(u => !u.href.startsWith(url) && u.protocol !== 'file:', r => { opened.push(r.request().url()); return r.fulfill({body: 'sign-in page'}); });  // nothing real is opened
   const p = await c.newPage();
   p.on('pageerror', e => faults.push(String(e)));
   p.setDefaultTimeout(9000);
@@ -24,6 +24,15 @@ const {chromium} = require('playwright'), assert = require('assert');
   const button = (r, x) => r.getByRole('button', {name: x});
   const wide = async () => assert((await p.evaluate(() => document.documentElement.scrollWidth)) <= 390, 'wider than the phone');
   const fill = async (app, name, f) => { await p.selectOption('#app', app); await p.fill('#name', name); for (const k in f) await p.fill('#f-' + k, f[k]); await p.click('#form button'); };
+  // without the link only the way in is shown; the link works, leaves nothing in the history, and no script can read the cookie
+  await p.goto(url);
+  assert((await p.textContent('body')).includes('start.bat'));
+  await p.goto(door);
+  await p.waitForURL(url);
+  assert.equal(await p.evaluate(() => document.cookie), '');
+  assert.equal((await c.cookies())[0].sameSite, 'Strict');
+  await p.goBack();
+  assert(!p.url().includes('once'), p.url());
   await p.goto(url);
 
   // asking: everything that will be sent is shown, and no other button
@@ -103,7 +112,7 @@ class InBrowser(t.Base):
                 self.e.work()
         threading.Thread(target=worker, daemon=True).start()
         try:
-            r = subprocess.run(['node', '-', f'http://127.0.0.1:{port}/', SHOTS], input=SCRIPT, capture_output=True, text=True, timeout=90, env={**os.environ, 'NODE_PATH': modules})
+            r = subprocess.run(['node', '-', f'http://127.0.0.1:{port}/', srv.invite().as_uri(), SHOTS], input=SCRIPT, capture_output=True, text=True, timeout=90, env={**os.environ, 'NODE_PATH': modules})
             self.assertIn('page fine', r.stdout, r.stderr)
         finally:
             stop.set()

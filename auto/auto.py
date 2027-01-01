@@ -5,13 +5,14 @@
   python3 auto.py check         look for mistakes in the flows
   python3 auto.py start FLOW    start a flow by hand
 """
-import argparse, collections, contextlib, errno, hashlib, json, os, re, secrets, shutil, sqlite3, subprocess, sys, threading, time, webbrowser
+import argparse, collections, contextlib, errno, hashlib, importlib, json, os, re, secrets, shutil, sqlite3, subprocess, sys, threading, time, urllib.parse, webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import meta
 import places
+from bangla import CANNOT, bengali, question
 from places import Later, Stop
 
 HERE = Path(__file__).resolve().parent
@@ -21,6 +22,8 @@ SETTLE = float(os.environ.get('AUTO_SETTLE', 60))   # a file must rest this long
 TRIES = 30                                          # with growing waits this is more than a day
 LONGEST = 7 * 3600                                  # no wait is longer; a later time comes from a wrong clock
 APPS = json.loads((HERE / 'apps.json').read_text('utf-8'))
+BUILT_IN = ('file', 'folder', 'name', 'today', 'sum', 'meta', 'item')  # what a start gives; no step may take these names
+MARK = re.compile(r'\{([\w.\u0900-\u0dff\u200c\u200d]+)\}')  # {meta.title}, also with the vowel signs of Indian languages
 DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 
 
@@ -29,9 +32,20 @@ def clean(text):
     return text.encode('utf-8', 'backslashreplace').decode()
 
 
+reading = {}  # thread: [file, bytes read, bytes in all, moment], so that the page can show that a large file is being read
+
+
 def digest(path):
+    h, me = hashlib.sha256(), threading.get_ident()
     with open(path, 'rb') as f:
-        return hashlib.file_digest(f, 'sha256').hexdigest()
+        try:
+            size = os.fstat(f.fileno()).st_size
+            while b := f.read(1 << 22):
+                h.update(b)
+                reading[me] = [Path(path).name, f.tell(), size, time.time()]
+        finally:
+            reading.pop(me, None)
+    return h.hexdigest()
 
 
 # ---- steps. Each gets its settings, what an earlier try remembered, and keep() to write that down.
@@ -147,9 +161,60 @@ STEPS = {
 }
 
 
+JOINED = {}  # name of a step: the module that it came from
+
+
+def join_steps(module):
+    """More kinds of steps, by the contract in PLAN.md: module.STEPS, and Stop, Later, Box and Wrong beside it."""
+    for name, s in module.STEPS.items():
+        if name == 'each' or STEPS.get(name, s) is not s:
+            raise ValueError(f'there are two steps called {name}')
+    STEPS.update(module.STEPS)
+    JOINED.update(dict.fromkeys(module.STEPS, module))
+
+
+def optional(name):
+    """A part that may be missing. A broken one is told on the page, and the rest still works."""
+    try:
+        return importlib.import_module(name)
+    except ModuleNotFoundError as e:
+        if e.name != name:
+            broken.append(f'{name}.py: {e}')
+    except Exception as e:
+        broken.append(f'{name}.py: {type(e).__name__}: {e}')
+
+
+broken = []
+build = optional('build')
+for part in filter(None, map(optional, ['logic'])):
+    try:
+        join_steps(part)
+    except Exception as e:
+        broken.append(f'{part.__name__}.py: {e}')
+
+
+def name_faults(steps):
+    bad, used = [], set()
+    for s in steps:
+        name = s.get('name') if isinstance(s, dict) else None
+        if name in (None, ''):
+            continue
+        if not isinstance(name, str) or '.' in name or not MARK.fullmatch('{' + name + '}') or name[0] == '_' or name.isdigit():
+            bad.append(f'the name {name!r} must be one word that is no number and does not begin with _')
+        elif name in BUILT_IN:
+            bad.append(f'the name "{name}" is used by the tool itself, choose another')
+        elif name in used:
+            bad.append(f'the name "{name}" stands twice')
+        else:
+            used.add(name)
+    return bad
+
+
 def step_faults(s):
     if not isinstance(s, dict) or s.get('do') not in STEPS:
         return [f'"do" must be one of {", ".join(STEPS)}']
+    if s['do'] in JOINED and hasattr(JOINED[s['do']], 'faults'):
+        return JOINED[s['do']].faults(s)
     odd = sorted(set(s) - {'do', 'name', 'ask', 'go_on'} - set(STEPS[s['do']].fields))
     return [f'not known: {", ".join(odd)}'] if odd else []
 
@@ -170,7 +235,7 @@ def must_ask(step, p):
         return places.public_place(url) or wants  # channels and pages have no way round the question
     if step['do'] == 'message':
         return places.public_place(str(p.get('url', ''))) or wants
-    return bool(step.get('ask'))
+    return bool(step.get('ask')) if STEPS[step['do']].out == 'own' else wants
 
 
 PATHS = ('video', 'thumbnail', 'file', 'script', 'to', 'in')
@@ -183,11 +248,36 @@ def guard(p):
             places.keep_out(str(v), DATA / 'accounts')
 
 
+def own_names(before, ctx):
+    """What stands in the owner's own files, or was made here. All else is text from outside: a message, an app, a program, and whatever was made of it."""
+    own = {'file', 'folder', 'today', 'sum', 'meta', *(ctx.get('_own') or ())} | (set() if 'item' in ctx else {'name'})
+    for i, s in enumerate(before, 1):
+        mine = {str(i), s.get('name') or str(i)} - set(BUILT_IN)
+        own = own | mine if s.get('do') in ('move', 'voice') else own - mine
+    return own
+
+
+def outside_marks(value, own):
+    return [m for m in MARK.finditer(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)) if m[1].split('.')[0] not in own]
+
+
 def from_outside(step, before, ctx):
-    """Does a path in this step come from a message, an app or a program? Then the owner looks at it first."""
-    own = {'file', 'folder', 'today', 'sum', 'meta'} | (set() if 'item' in ctx else {'name'})
-    own |= {x for i, s in enumerate(before, 1) if s['do'] in ('move', 'voice') for x in (str(i), s.get('name'))}
-    return any(m.split('.')[0] not in own for k in PATHS for m in re.findall(r'\{([\w.]+)\}', str(step.get(k) or '')))
+    """Does outside text stand in a path, a command or an address of this step? Then the owner looks at it first, whatever "ask" says."""
+    return any(outside_marks(step.get(k) or '', own_names(before, ctx)) for k in PATHS + ('args', 'url', 'path', 'query'))
+
+
+def address_faults(step, before, ctx):
+    """Outside text may be looked at and sent, but never decide where to, by whom or what is started. Not even with a yes."""
+    own, bad = own_names(before, ctx), []
+    for k in ('account', 'channel', 'page', 'instagram', 'method'):
+        if outside_marks(step.get(k) or '', own):
+            bad.append(f'{k} must stand in the flow itself, not come from outside')
+    url, args = step.get('url'), step.get('args')
+    if isinstance(url, str) and (m := outside_marks(url, own)) and not re.match(r'https://[^/?#\\]+[/?#]', url[:m[0].start()]):
+        bad.append('the address in url must stand in the flow itself, not come from outside')
+    if isinstance(args, str) and outside_marks(args, own) or isinstance(args, list) and args and outside_marks(args[0], own):
+        bad.append('the program in args must stand in the flow itself, not come from outside')
+    return bad
 
 
 def quote(text):
@@ -198,7 +288,7 @@ def quote(text):
 
 def describe(step, p):
     """What the owner says yes to, in full. Another address, text or file makes another description, and so a new question."""
-    lines = [f'{k}: {v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)}' for k, v in p.items()]
+    lines = [f'{k}: {v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, default=lambda x: "(missing)")}' for k, v in p.items()]
     if step['do'] == 'app':
         lines.insert(0, 'to: ' + places.parts(places.load(DATA / 'accounts', p['account']).get('base') or '')[0])
     for k in ('video', 'file', 'thumbnail'):
@@ -210,23 +300,25 @@ def describe(step, p):
     return places.hide(clean(step['do'] + '\n' + '\n'.join(map(quote, lines))))
 
 
-def fill(value, ctx):
-    """{file} or {meta.title}. A value that is only one such mark keeps its type."""
-    def look(path):
+def fill(value, ctx, missing=None):
+    """{file} or {meta.title}. A value that is only one such mark keeps its type. missing: stands for an unknown part of something known."""
+    def look(path, alone=False):
         v = ctx
         for k in path.split('.'):
             if not isinstance(v, dict) or k not in v:
+                if missing is not None and alone and path.split('.')[0] in ctx:
+                    return missing
                 raise Stop(f'Nothing is known as {{{path}}}')
             v = v[k]
         return v
     if isinstance(value, dict):
-        return {k: fill(v, ctx) for k, v in value.items()}
+        return {k: fill(v, ctx, missing) for k, v in value.items()}
     if isinstance(value, list):
-        return [fill(v, ctx) for v in value]
+        return [fill(v, ctx, missing) for v in value]
     if not isinstance(value, str):
         return value
-    only = re.fullmatch(r'\{([\w.]+)\}', value)
-    return look(only[1]) if only else re.sub(r'\{([\w.]+)\}', lambda m: str(look(m[1])), value)
+    only = MARK.fullmatch(value)
+    return look(only[1], True) if only else MARK.sub(lambda m: str(look(m[1])), value)
 
 
 def flow_faults(f):
@@ -248,14 +340,16 @@ def flow_faults(f):
     if not isinstance(f.get('steps'), list) or not f['steps']:
         bad.append('there are no steps')
     steps = f.get('steps') or []
+    bad += name_faults([y for s in steps for y in (s, *(s['steps'] if isinstance(s, dict) and isinstance(s.get('steps'), list) else []))])
+    ctx = {'item': {}} if isinstance(w, dict) and 'app' in w else {}
     for i, s in enumerate(steps, 1):
         if isinstance(s, dict) and s.get('do') == 'each':  # files must stay where they are while the parts are at work, so nothing follows
             if i != len(steps):
                 bad.append(f'step {i}: "each" must be the last step')
             inside = s.get('steps') if isinstance(s.get('steps'), list) else []
-            bad += [f'step {i}.{j}: {x}' for j, y in enumerate(inside, 1) for x in step_faults(y)] if inside else [f'step {i}: "each" needs steps of its own']
+            bad += [f'step {i}.{j}: {x}' for j, y in enumerate(inside, 1) for x in step_faults(y) or address_faults(y, steps[:i - 1], ctx) + (['"move" cannot stand inside "each", because the others still need the file'] if y['do'] == 'move' else [])] if inside else [f'step {i}: "each" needs steps of its own']
             continue
-        bad += [f'step {i}: {x}' for x in step_faults(s)]
+        bad += [f'step {i}: {x}' for x in step_faults(s) or address_faults(s, steps[:i - 1], ctx)]
         if isinstance(s, dict) and s.get('go_on') and any(isinstance(x, dict) and x.get('do') == 'move' for x in steps[i:]):
             bad.append(f'step {i}: with "go_on" no "move" may follow, because the file may still be needed')
     return bad
@@ -265,7 +359,7 @@ def load_flows():
     out = {}
     for path in sorted(FLOWS.glob('*.json')):
         try:
-            f = json.loads(path.read_text('utf-8'))
+            f = json.loads(path.read_text('utf-8-sig'))  # Notepad may write a mark in front
             f = f if isinstance(f, dict) else {}
             faults = flow_faults(f)
         except Exception as e:  # a value of a wrong kind somewhere
@@ -274,9 +368,15 @@ def load_flows():
     return out
 
 
+# a new list does not know what an earlier copy of the tool has sent
+OLD = """{}
+এই ভিডিওটা টুল চালু হওয়ার আগে থেকেই ফোল্ডারে ছিল। এটা আগে একবার পাঠানো হয়েছে কি না, টুল জানে না।
+আগে পাঠানো হয়ে থাকলে, বা মনে না থাকলে, "না" চাপুন। নতুন ভিডিও হলে "হ্যাঁ"। "হ্যাঁ" দিলে কাজটা শুরু হবে; সবাই দেখতে পাবে এমন কিছুর আগে আবার জিজ্ঞেস করা হবে।"""
+
+
 def read_details(side):
     try:
-        return json.loads(side.read_text('utf-8'))
+        return json.loads(side.read_text('utf-8-sig'))
     except ValueError as e:
         return {'_fault': f'{side.name} cannot be read: {e}'}
 
@@ -323,10 +423,11 @@ class Engine:
         self.db = sqlite3.connect(DATA / 'auto.db', check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.lock = threading.RLock()
-        self.warning = only_owner(DATA) if takes_over else ''
+        self.warning = ' '.join(filter(None, [only_owner(DATA) if takes_over else '', *broken]))
         self.seen, self.sums, self.asking, self.slots, self.trouble, self.joining, self.stuck = {}, {}, {}, {}, {}, {}, {}
         self.q('PRAGMA journal_mode=WAL')
         self.q('PRAGMA synchronous=FULL')
+        new = not self.q("SELECT 1 FROM sqlite_master WHERE name='runs'")
         # ok holds the text that the owner said yes to
         self.q('''CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY, flow TEXT, key TEXT, steps TEXT, ctx TEXT, n INTEGER DEFAULT 0, state TEXT,
                   mem TEXT DEFAULT '{}', tries INTEGER DEFAULT 0, next REAL DEFAULT 0, ok TEXT DEFAULT '', note TEXT DEFAULT '', made REAL, changed REAL, UNIQUE(flow, key))''')
@@ -335,6 +436,23 @@ class Engine:
         if 'step' not in [c['name'] for c in self.q('PRAGMA table_info(sent)')]:  # an older list
             self.q('ALTER TABLE sent ADD COLUMN step INTEGER')
         self.q('CREATE TABLE IF NOT EXISTS known(flow TEXT, item TEXT, UNIQUE(flow, item))')  # things in apps that were seen before
+        self.q('CREATE TABLE IF NOT EXISTS missed(flow TEXT PRIMARY KEY, made REAL)')
+        # what every file was when it was read, so that it is read only once; and when this list began
+        self.q('CREATE TABLE IF NOT EXISTS films(path TEXT, size INTEGER, time INTEGER, sum TEXT, UNIQUE(path, size, time))')
+        self.q('CREATE TABLE IF NOT EXISTS born(time INTEGER)')
+        if new:
+            mark = DATA / f'born.{secrets.token_hex(4)}.tmp'  # the clock of the disk, because it is compared with files
+            mark.touch()
+            self.q('INSERT INTO born VALUES(?)', mark.stat().st_mtime_ns)
+            mark.unlink()
+        self.born = max([r['time'] for r in self.q('SELECT time FROM born')], default=0)
+        self.hints, self.resting = {}, {}
+        for module in set(JOINED.values()):
+            if hasattr(module, 'prepare'):
+                try:
+                    module.prepare(self.db)
+                except Exception as e:  # its own steps will fail, the uploads must not
+                    self.warning += f' {module.__name__}.py: {e}'
         if takes_over:
             self.q("UPDATE runs SET state='ready' WHERE state='working'")  # the computer went off in the middle
 
@@ -363,20 +481,30 @@ class Engine:
     def part(self, r, i, step, ctx, state, note='', mem=None, next=0, ok=''):
         """One step of a run, with a run of its own, so that it can wait, fail and be tried again alone. Only once, however often this is done."""
         step, key, now = {k: v for k, v in step.items() if k != 'go_on'}, f'{r["key"]} part {i}', time.time()
+        ctx = {**ctx, '_own': sorted(own_names(json.loads(r['steps'])[:r['n']], ctx))}  # the new run does not know the earlier steps
         self.q('INSERT OR IGNORE INTO runs(flow, key, steps, ctx, state, mem, next, ok, note, made, changed) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
                r['flow'], key, json.dumps([step]), json.dumps(ctx), state, json.dumps(mem or {}), next, ok, places.hide(note), now, now)
         return self.q('SELECT id FROM runs WHERE flow=? AND key=?', r['flow'], key)[0]['id']
 
-    def add(self, name, flow, key, ctx):
-        self.q("INSERT OR IGNORE INTO runs(flow, key, steps, ctx, state, made, changed) VALUES(?,?,?,?,'ready',?,?)",
-               name, key, json.dumps(flow['steps']), json.dumps(ctx), time.time(), time.time())
+    def add(self, name, flow, key, ctx, ask=''):
+        """ask: a question before the first step."""
+        self.q('INSERT OR IGNORE INTO runs(flow, key, steps, ctx, state, note, made, changed) VALUES(?,?,?,?,?,?,?,?)',
+               name, key, json.dumps(flow['steps']), json.dumps(ctx), 'asking' if ask else 'ready', ask, time.time(), time.time())
 
     def sum(self, path):
         st = path.stat()
         mark = (str(path), st.st_size, st.st_mtime_ns)
         if mark not in self.sums:
-            self.sums[mark] = digest(path)
+            known = self.q('SELECT sum FROM films WHERE path=? AND size=? AND time=?', *mark)
+            self.sums[mark] = known[0]['sum'] if known else digest(path)
+            if not known and (path.stat().st_size, path.stat().st_mtime_ns) == mark[1:]:
+                self.q('INSERT OR IGNORE INTO films VALUES(?,?,?,?)', *mark, self.sums[mark])
         return self.sums[mark]
+
+    def known_film(self, path):
+        """Was this file read before? Nothing is read for the answer."""
+        st = path.stat()
+        return next((r['sum'] for r in self.q('SELECT sum FROM films WHERE path=? AND size=? AND time=?', str(path), st.st_size, st.st_mtime_ns)), None)
 
     def look(self, now=None):
         """Start whatever is due. One bad flow or file must not hold up the others."""
@@ -395,7 +523,7 @@ class Engine:
                     t.start()
                     lists.append(t)
                 continue
-            bad = []
+            bad, lacking = [], []
             try:
                 if 'daily' in w:
                     # also when the computer was off at that minute, as long as it is still that day
@@ -404,16 +532,24 @@ class Engine:
                 elif 'every_minutes' in w:
                     self.add(name, f, 'slot ' + str(int(now.timestamp() // (w['every_minutes'] * 60))), base)
                 elif 'folder' in w:
-                    for path in sorted(Path(w['folder']).expanduser().glob(w.get('files', '*.mp4'))):
+                    home, resting = Path(w['folder']).expanduser(), []
+                    if not home.is_dir():
+                        bad.append(f'the folder is not there: {home}')
+                    for path in sorted(home.glob(w.get('files', '*.mp4'))):
                         try:
-                            self.file(name, f, path, base)
+                            said = self.file(name, f, path, base)
+                            if said == 'resting':
+                                resting.append(path.name)
+                            elif said:
+                                lacking.append(said)
                         except FileNotFoundError:
                             continue  # moved just now
                         except Exception as e:
                             bad.append(f'{path.name}: {e}')
+                    self.resting[name] = resting
             except Exception as e:
                 bad.append(f'{type(e).__name__}: {e}')
-            self.tell(name, '; '.join(bad))
+            self.tell(name, '; '.join(bad + lacking[:3]), passing=not bad)  # a film often comes before its details, so that is no alarm
         end = time.monotonic() + 2
         for t in lists:
             t.join(max(0, end - time.monotonic()))
@@ -432,7 +568,8 @@ class Engine:
         """A run for each new thing in an app. What was there at the first look is left alone."""
         w = f['when']
         try:
-            items = places.app_call(w['app'], {}, lambda m: None, DATA / 'accounts', must_read=True).get('answer')
+            got = places.app_call(w['app'], {}, lambda m: None, DATA / 'accounts', must_read=True)
+            items, more = got.get('answer'), got.get('more')
             for k in filter(None, str(w.get('list', '')).split('.')):
                 items = items[k]
             pairs = [(str(i[w.get('id', 'id')]), i) for i in items]
@@ -440,6 +577,12 @@ class Engine:
             mark = hashlib.sha256(json.dumps([where, w['app'].get('json'), w.get('list'), w.get('id')], sort_keys=True).encode()).hexdigest()[:16]
             kept = f'{name} {mark}'  # another list in the same flow starts afresh
             first = not self.q("SELECT 1 FROM known WHERE flow=? AND item=''", kept)
+            seen = bool(self.q("SELECT 1 FROM known WHERE flow=? AND item!='' LIMIT 1", kept))
+            old = any(self.q('SELECT 1 FROM known WHERE flow=? AND item=?', kept, ident) for ident, _ in pairs)
+            if pairs and not first and not old and (more or more is None and seen):  # only the first page of results is read
+                self.q('INSERT OR REPLACE INTO missed VALUES(?,?)', name, time.time())
+                self.alert(f'{name}: more new things at once than one look can read. Some may have been missed.')
+            self.hints[name] = bool(more)
             for ident, item in pairs:
                 if not first and not self.q('SELECT 1 FROM known WHERE flow=? AND item=?', kept, ident):
                     self.add(name, f, f'item {mark} {ident}', {**base, 'name': ident, 'item': item})
@@ -455,22 +598,30 @@ class Engine:
             self.tell(name, str(e))
 
     def file(self, name, f, path, base):
+        """Starts a run for a film that has come to rest. Returns "resting", or what is missing."""
         side = path.with_suffix('.json')
-        if not path.is_file() or (f['when'].get('needs_details', True) and not side.is_file()):
+        if not path.is_file():
             return
         marks = tuple((p.stat().st_size, p.stat().st_mtime_ns) for p in (path, side) if p.is_file())
         old = self.seen.get((name, path))
         if not old or old[0] != marks:
-            self.seen[(name, path)] = (marks, time.monotonic())
-            return
-        if time.monotonic() - old[1] < SETTLE:
-            return
+            self.seen[(name, path)] = old = (marks, time.monotonic())
+        if old[1] + SETTLE > time.monotonic():
+            return None if self.known_film(path) else 'resting'
+        if f['when'].get('needs_details', True) and not side.is_file():
+            if (known := self.known_film(path)) and self.q('SELECT 1 FROM runs WHERE flow=? AND key=?', name, known):
+                return
+            near = [x.name for x in (path.with_suffix('.json.txt'), path.with_name(path.name + '.json'), path.with_suffix('.txt')) if x.is_file()]
+            return f'{path.name}: {near[0]} must be renamed {side.name}' if near else f'{path.name}: the details are missing, {side.name}'
         key, meta = self.sum(path), {}
         if side.is_file():
             meta = read_details(side)
             if isinstance(meta, dict) and '_fault' in meta:
                 key = f'bad details {key} {marks[-1][1]}'
-        self.add(name, f, key, {**base, 'file': str(path), 'name': path.stem, 'folder': str(path.parent), 'meta': meta, 'sum': self.sum(path)})
+        st = path.stat()
+        here_before = not key.startswith('bad ') and max(st.st_mtime_ns, st.st_ctime_ns) < self.born
+        self.add(name, f, key, {**base, 'file': str(path), 'name': path.stem, 'folder': str(path.parent), 'meta': meta, 'sum': self.sum(path)},
+                 ask=OLD.format(quote(path.name)) if here_before else '')
 
     def work(self):
         """Do one step of every run that is ready."""
@@ -505,7 +656,7 @@ class Engine:
                 raise Stop(ctx['meta']['_fault'])
             if step['do'] == 'each':
                 return self.share(r, step, ctx)
-            p = self.filled(step, ctx)
+            p = self.filled(step, ctx, steps[:n])
             if upload:
                 if not mem.get('sent_all') and not mem.get('sending'):
                     STEPS[step['do']].check(p)
@@ -521,6 +672,8 @@ class Engine:
                     self.free(rid, n, mem)
                     mem.clear()  # never half of one film and half of another
                 mem['film'] = total
+            elif p.get('file') and p['file'] == ctx.get('file') and ctx.get('sum') and step['do'] == 'app':
+                mem['film'] = ctx['sum']
             if (must_ask(step, p) or from_outside(step, steps[:n], ctx)) and not mem.get('thumb') and not looking:
                 text = describe(step, p)
                 if not str(r['ok']).endswith(text):
@@ -536,6 +689,8 @@ class Engine:
                 if old['run'] != rid or old['step'] not in (None, n):
                     raise Stop('This same video was already sent there. It was not sent twice.')
             self.note(rid, state='working', note=step['do'])
+            if step['do'] in JOINED:
+                return self.joined(r, step, p, ctx, mem)
             out = STEPS[step['do']].run(p, mem, lambda m: self.note(rid, mem=json.dumps(m)))
         except Later as e:
             tries = r['tries'] + 1
@@ -546,20 +701,59 @@ class Engine:
                 return self.leave(r, step, ctx, mem, 'ready', f'Trying again by itself. {e}', time.time() + wait * 60)
             return self.note(rid, state='ready', tries=tries, next=time.time() + wait * 60, note=f'Trying again in {wait} min. {e}')
         except Exception as e:
-            text = str(e) if isinstance(e, Stop) else f'Unexpected: {type(e).__name__}: {e}'
-            if step.get('go_on') is True:
+            unread = isinstance(ctx.get('meta'), dict) and ctx['meta'].get('_fault')  # of the whole run, so it stays one run with one button
+            clear = (Stop, getattr(JOINED.get(step['do']), 'Wrong', Stop))
+            text = str(e) if isinstance(e, clear) else f'Unexpected: {type(e).__name__}: {e}'
+            if step.get('go_on') is True and not unread:
                 self.free(rid, n, mem)
                 self.leave(r, step, ctx, mem, 'failed', text)
                 return self.alert(f'Stopped: {r["flow"]}: {text}')
             return self.fail(r, mem, text)
+        self.finish(r, step, ctx, out)
+
+    def joined(self, r, step, p, ctx, mem):
+        """A step of another module. run(p, ctx, box) gives a dict of results, or Stop(reason), or Later(until, note)."""
+        s, module, rid = STEPS[step['do']], JOINED[step['do']], r['id']
+        if not getattr(s, 'repeat', True):
+            if mem.get('sending'):
+                raise Stop('This step was cut off midway. Look at what it has done before starting it afresh.')
+            self.note(rid, mem=json.dumps({**mem, 'sending': True}))
+        # what a shared step does, and that it is done, are written down together or not at all
+        with self.together() if getattr(s, 'shared', False) else contextlib.nullcontext():
+            now = time.time()
+            box = module.Box(mem, f'{rid}-{r["made"]}', r['n'], now, self.db if getattr(s, 'shared', False) else None)
+            out = s.run(p, ctx, box)
+            if isinstance(out, module.Stop):
+                self.note(rid, state='stopped', note=out.reason)
+            elif isinstance(out, module.Later):  # no try is counted. A far time is looked at on the way, so it never looks like a wrong clock
+                self.note(rid, state='ready', mem=json.dumps(box.mem), next=min(max(float(out.until), now + 1), now + LONGEST - 60), note=out.note)
+            else:
+                self.finish(r, step, ctx, out)
+
+    def finish(self, r, step, ctx, out):
+        rid, n, steps = r['id'], r['n'], json.loads(r['steps'])
         ctx[str(n + 1)] = out
-        if step.get('name'):
+        if step.get('name') and step['name'] not in BUILT_IN and step['name'] != '_own':
             ctx[step['name']] = out
         self.note(rid, n=n + 1, ctx=json.dumps(ctx), mem='{}', tries=0, next=0, ok='', state='done' if n + 1 == len(steps) else 'ready', note=str(out.get('link') or out.get('id') or ''))
 
-    def filled(self, step, ctx):
-        p = fill({k: v for k, v in step.items() if k not in ('do', 'ask', 'go_on')}, ctx)
+    def filled(self, step, ctx, before=()):
+        if bad := address_faults(step, before, ctx):
+            raise Stop('; '.join(bad))
+        given, own = {k: v for k, v in step.items() if k not in ('do', 'ask', 'go_on')}, own_names(before, ctx)
+        for k in ('url', 'path'):  # outside text stays one piece of the address; it cannot add a folder, a question mark or ".."
+            if isinstance(given.get(k), str):
+                for m in reversed(outside_marks(given[k], own)):
+                    given[k] = given[k][:m.start()] + urllib.parse.quote(str(fill(m[0], ctx)), safe='') + given[k][m.end():]
+        p = self.beside(fill(given, ctx, getattr(JOINED.get(step['do']), 'MISSING', None) if getattr(STEPS[step['do']], 'missing', False) else None), ctx)
         guard(p)
+        return p
+
+    def beside(self, p, ctx):
+        """A thumbnail may be named without its folder: then it lies beside the video."""
+        if isinstance(p.get('thumbnail'), str) and p['thumbnail'].strip():
+            pic = Path(p['thumbnail'].strip()).expanduser()
+            p['thumbnail'] = str(pic if pic.is_absolute() or not ctx.get('folder') else Path(ctx['folder']) / pic)
         return p
 
     def leave(self, r, step, ctx, mem, state, text, next=0):
@@ -583,13 +777,15 @@ class Engine:
         for i, s in enumerate(step['steps'], 1):
             text = fault = ''
             try:
-                p = self.filled(s, ctx)
+                p = self.filled(s, ctx, json.loads(r['steps'])[:r['n']])
                 STEPS[s['do']].check(p)
+                if s['do'] in places.PLACES:
+                    places.right_place(s['do'], p, DATA / 'accounts')
                 text = describe(s, p)
             except Stop as e:
                 fault = str(e)
             parts.append((i, s, text, fault))
-            shown.append(f'\n{i}. ' + (text or f'{s["do"]}\n' + quote(f'CANNOT GO YET, correct it first or send it separately later: {fault}')))
+            shown.append(f'\n{i}. ' + (text or f'{s["do"]}\n' + quote(CANNOT + fault)))
         if all(x[3] for x in parts):
             raise Stop('; '.join(f'{s["do"]}: {fault}' for _, s, _, fault in parts))
         text = places.hide(clean('\n'.join(shown)))
@@ -619,7 +815,7 @@ class Engine:
             except Exception:
                 pass
         try:
-            url = json.loads((DATA / 'settings.json').read_text('utf-8'))['alert_url']
+            url = json.loads((DATA / 'settings.json').read_text('utf-8-sig'))['alert_url']
         except (OSError, ValueError, KeyError, TypeError):
             return
         threading.Thread(target=send, daemon=True).start()
@@ -630,6 +826,27 @@ class Engine:
             return bool(ctx.get('file')) and (not ctx.get('sum') or self.sum(Path(ctx['file'])) == ctx['sum'])
         except OSError:
             return False
+
+    def corrected(self, r, mem):
+        """The steps of a run with the accounts and numbers that stand in the flow now. None when nothing was corrected, or when something was sent."""
+        flow = load_flows().get(r['flow'])
+        if not flow or flow['faults'] or any(mem.get(k) for k in ('sending', 'sent_all', 'id')):
+            return
+        steps, now = json.loads(r['steps']), flow['steps']
+        if m := re.search(r' part (\d+)(?:\.(\d+))?$', r['key']):  # a part of another run
+            now = now[int(m[1]) - 1:int(m[1])]
+            now = now[0].get('steps', [])[int(m[2]) - 1:int(m[2])] if m[2] and now else now
+        if len(steps) != len(now):
+            return
+
+        def renew(old, new):
+            if old['do'] != new['do']:
+                return old
+            if old['do'] == 'each':
+                return {**old, 'steps': [renew(a, b) for a, b in zip(old['steps'], new['steps'])]} if len(old['steps']) == len(new['steps']) else old
+            return {**old, **{k: new[k] for k in ('account', 'channel', 'page', 'instagram') if k in old and k in new}}
+        out = steps[:r['n']] + [renew(a, b) for a, b in zip(steps[r['n']:], now[r['n']:])]
+        return out if out != steps else None
 
     def answer(self, rid, what, shown=None):
         """The owner's buttons. Each works only in the state it belongs to, and only for the text that the page showed."""
@@ -646,11 +863,14 @@ class Engine:
                 return False
             if what == 'no':
                 self.free(rid, r['n'], mem)
-                self.note(rid, state='stopped', note='You said no')
+                self.note(rid, state='stopped', note='আপনি না বলেছেন')
                 return True
             new = {'state': 'ready', 'next': 0, **({'ok': r['note']} if what == 'yes' else {'tries': 0})}
             if what in ('resend', 'skip'):
-                new['mem'] = json.dumps({**mem, 'thumb': True} if what == 'skip' else {})
+                tried = [*(mem.get('before') or []), *([mem['container']] if mem.get('container') else [])]  # Instagram is asked about these first
+                new['mem'] = json.dumps({**mem, 'thumb': True} if what == 'skip' else {'before': tried, 'film': mem.get('film')} if tried else {})
+            if what == 'again' and r['state'] == 'failed' and (steps := self.corrected(r, mem)):
+                new['steps'] = json.dumps(steps)
             side = Path(ctx['file']).with_suffix('.json') if same else None  # a newer film with the same name has other details
             if side and side.is_file() and what != 'skip':  # the owner may have corrected the details; what differs is asked again
                 try:
@@ -658,7 +878,7 @@ class Engine:
                 except OSError as e:
                     ctx['meta'] = {'_fault': f'{side.name} cannot be read: {e}'}
                 new['ctx'] = json.dumps(ctx)
-                if r['key'].startswith('bad details ') and not (isinstance(ctx['meta'], dict) and '_fault' in ctx['meta']):  # one run for each video
+                if r['key'].startswith('bad details ') and ' part ' not in r['key'] and not (isinstance(ctx['meta'], dict) and '_fault' in ctx['meta']):  # one run for each video
                     if self.q('SELECT 1 FROM runs WHERE flow=? AND key=?', r['flow'], ctx['sum']):
                         self.note(rid, state='stopped', note='The corrected details have a run of their own already.')
                         return True
@@ -667,11 +887,15 @@ class Engine:
             return True
 
     def listing(self):
-        flows = {k: {'on': bool(f.get('on')), 'faults': f['faults'] + ([self.trouble[k]] if k in self.trouble else []), 'when': f.get('when')} for k, f in load_flows().items()}
+        missed = {r['flow']: r['made'] for r in self.q('SELECT * FROM missed WHERE made>?', time.time() - 7 * 86400)}
+        flows = {k: {'on': bool(f.get('on')), 'faults': f['faults'] + ([self.trouble[k]] if k in self.trouble else []), 'when': f.get('when'), 'title': str(f.get('title') or ''),
+                     'missed': missed.get(k, 0), 'pages': self.hints.get(k, False), 'notes': self.notes(f), 'resting': self.resting.get(k, [])[:3]} for k, f in load_flows().items()}
+        for f in flows.values():
+            f['say'] = [bengali(x) for x in f['faults']]
         runs = []
         for r in self.q("SELECT * FROM runs WHERE state='asking' ORDER BY id DESC") + self.q("SELECT * FROM runs WHERE state!='asking' ORDER BY state='failed' DESC, id DESC LIMIT 100"):
             steps = json.loads(r['steps'])
-            runs.append({**{k: r[k] for k in ('id', 'flow', 'n', 'state', 'note', 'changed')}, 'all': len(steps), 'do': steps[min(r['n'], len(steps) - 1)].get('do', ''),
+            runs.append({'say': bengali(r['note']) if r['state'] in ('failed', 'ready', 'stopped') else question(r['note']), **{k: r[k] for k in ('id', 'flow', 'n', 'state', 'note', 'changed')}, 'all': len(steps), 'do': steps[min(r['n'], len(steps) - 1)].get('do', ''),
                          'name': json.loads(r['ctx']).get('name', ''), 'up': json.loads(r['mem']).get('id', '')})
         apps = []
         for p in sorted((DATA / 'accounts').glob('*.json')):
@@ -681,8 +905,39 @@ class Engine:
                 apps.append({'name': p.stem, 'kind': a['kind'], 'id': a.get('channel') or a.get('page') or a.get('instagram') or '', 'at': '' if 'api.telegram.org' in (a.get('base') or '') else a.get('base') or '', 'title': a.get('title', '')})
             except (ValueError, OSError, KeyError, TypeError, AttributeError):
                 apps.append({'name': p.stem, 'kind': 'broken', 'id': '', 'at': '', 'title': ''})
-        return {'flows': flows, 'runs': runs, 'beat': self.beat, 'warning': self.warning, 'accounts': apps, 'joining': self.joining,
-                'apps': {k: {'title': a['title'], 'ask': a['ask'], 'help': a.get('help', '')} for k, a in APPS.items()}}
+        busy = [list(x) for x in list(reading.values())]
+        try:
+            tables = self.tables()
+        except sqlite3.Error:
+            tables = []
+        return {'flows': flows, 'runs': runs, 'tables': tables, 'beat': max([self.beat, *(x[3] for x in busy)]), 'reading': [{'name': x[0], 'percent': int(100 * x[1] / max(x[2], 1))} for x in busy if x[2] > 1 << 26], 'warning': self.warning, 'warned': bengali(self.warning), 'builder': bool(build and Path(build.PAGE).is_file()), 'accounts': apps, 'joining': self.joining, 'joined': {k: v if v in ('done', 'waiting') else bengali(v) for k, v in list(self.joining.items())},
+                'apps': {k: {'title': a['title'], 'ask': a['ask'], 'help': a.get('help', ''), 'tried': a.get('tried', False)} for k, a in APPS.items()}}
+
+    def tables(self):
+        """The owner's own tables, of the part that keeps them."""
+        if not any(hasattr(m, 'csv_bytes') for m in JOINED.values()):
+            return []
+        return [dict(r) for r in self.q('SELECT n.name, count(r.id) AS rows FROM table_names n LEFT JOIN table_rows r ON r.name=n.name GROUP BY n.name ORDER BY n.name')]
+
+    def csv(self, name):
+        """A table for a spreadsheet, or None when there is no such table."""
+        part = next((m for m in JOINED.values() if hasattr(m, 'csv_bytes')), None)
+        with self.lock:
+            try:
+                return part and part.csv_bytes(self.db, name)
+            except part.Wrong:
+                return None
+
+    def notes(self, f):
+        """What is wrong with the numbers of a flow, before the first film comes."""
+        out = []
+        for s in (x for y in (f.get('steps') or [] if not f['faults'] else []) for x in (y.get('steps') or [y])):
+            if s.get('do') in places.PLACES and not MARK.search(f'{s.get("account")}{s.get(places.PLACES[s["do"]][0])}'):
+                try:
+                    places.right_place(s['do'], s, DATA / 'accounts')
+                except Stop as e:
+                    out.append(bengali(str(e)))
+        return list(dict.fromkeys(out))
 
     def join(self, d):
         """Connect an app from the page. Returns the sign-in page to open, or nothing."""
@@ -724,17 +979,27 @@ class Engine:
 
 
 PAGE = HERE / 'page.html'
+CLOSED = '''<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>আমার অটোমেশন</title>
+<body style="max-width:620px;margin:40px auto;padding:0 16px;font:17px/1.6 system-ui,'Noto Sans Bengali',sans-serif"><h1>পাতাটা বন্ধ আছে</h1>
+<p>নিরাপত্তার জন্য এই পাতা শুধু টুলের নিজের লিঙ্ক থেকে খোলে।</p><p>Windows-এ <b>start.bat</b>-এ আবার দুবার ক্লিক করুন। Mac বা Linux-এ টার্মিনালে <b>sh start.sh</b> লিখুন। টুল আগে থেকে চালু থাকলেও অসুবিধা নেই, শুধু পাতাটা খুলবে।</p></html>'''.encode()
+
+
+def go_to(address):
+    """A page that leads on without leaving an entry in the history."""
+    return f'<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>...</title><script>location.replace({json.dumps(address)})</script>'
 
 
 def web(engine, port):
-    """The page. The engine may also come later, as server.engine."""
+    """The page. The engine may also come later, as server.engine. Only a browser with the cookie sees anything; see invite()."""
     key = secrets.token_urlsafe(32)  # new at each start, written only into the page; whoever presses a button must have read the page
+    ticket, once, gate = secrets.token_urlsafe(32), [None], threading.Lock()
+    cookie = f'auto{port}'  # cookies do not tell ports apart
     hosts = {f'127.0.0.1:{port}', f'localhost:{port}'}
 
     class Web(BaseHTTPRequestHandler):
         timeout = 30
 
-        def reply(self, code, kind, body):
+        def reply(self, code, kind, body, more=()):
             self.send_response(code)
             self.send_header('Content-Type', kind + '; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
@@ -742,6 +1007,8 @@ def web(engine, port):
             self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Referrer-Policy', 'no-referrer')
+            for h in more:
+                self.send_header(*h)
             self.end_headers()
             self.wfile.write(body)
 
@@ -751,9 +1018,53 @@ def web(engine, port):
                 return True
             self.reply(403, 'text/plain', b'No')
 
+        def known(self):
+            """Has this browser come in by a link of the tool?"""
+            given = [c.partition('=')[2] for c in self.headers.get('Cookie', '').split('; ') if c.partition('=')[0] == cookie]
+            return any([secrets.compare_digest(g.encode('utf-8', 'replace'), ticket.encode()) for g in given])
+
+        def enter(self):
+            """The one-time link. It is used up at once, and the file gets a new one."""
+            given = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query)).get('once', '')
+            with gate:
+                fits = bool(once[0]) and secrets.compare_digest(given.encode('utf-8', 'replace'), once[0].encode())
+                if fits:
+                    once[0] = None
+            if not fits:
+                return self.reply(403, 'text/html', CLOSED)
+            self.reply(200, 'text/html', go_to('/').encode(), [('Set-Cookie', f'{cookie}={ticket}; HttpOnly; SameSite=Strict; Path=/')])
+            try:
+                self.server.invite()
+            except OSError as e:
+                print('The next link could not be written:', e, flush=True)
+
+        def built(self, body=b''):
+            """Whatever belongs to the builder page, when there is one."""
+            path = self.path.split('?')[0]
+            if not build or path != '/build' and not path.startswith('/build/'):
+                return False
+            try:
+                out = build.handle(sys.modules[__name__], self.server.engine, self.command, path, body, key)
+            except Exception as e:
+                out = 500, 'text/plain', places.hide(f'{type(e).__name__}: {e}').encode()
+            if out:
+                self.reply(*out)
+            return bool(out)
+
         def do_GET(self):
             if self.ours():
-                if self.path == '/':
+                if self.path.startswith('/open?'):
+                    self.enter()
+                elif not self.known():
+                    self.reply(200 if self.path == '/' else 403, 'text/html', CLOSED)
+                elif self.built():
+                    pass
+                elif self.path.startswith('/table/') and self.server.engine:
+                    data = self.server.engine.csv(urllib.parse.unquote(self.path[7:]))
+                    if data is None:
+                        return self.reply(404, 'text/plain', b'Not found')
+                    self.reply(200, 'text/csv', data, [('Content-Disposition', 'attachment; filename="table.csv"')])
+                elif self.path == '/':
                     self.reply(200, 'text/html', PAGE.read_bytes().replace(b'__KEY__', key.encode()))
                 elif self.path == '/list':
                     self.reply(200, 'application/json', json.dumps(self.server.engine.listing()).encode())
@@ -763,7 +1074,7 @@ def web(engine, port):
         def do_POST(self):
             if not self.ours():
                 return
-            if not secrets.compare_digest(self.headers.get('X-Auto-Key', '').encode('utf-8', 'replace'), key.encode()):
+            if not self.known() or not secrets.compare_digest(self.headers.get('X-Auto-Key', '').encode('utf-8', 'replace'), key.encode()):
                 return self.reply(403, 'text/plain', b'No')
             size = self.headers.get('Content-Length', '0')  # a question comes back in full, so it may be longer than a sign-in
             if self.headers.get('Content-Type') != 'application/json' or not (size.isascii() and size.isdecimal() and len(size) < 9) or int(size) > (65536 if self.path == '/connect' else 1 << 20):
@@ -774,8 +1085,10 @@ def web(engine, port):
                     d = json.loads(body)
                     out = {'open': self.server.engine.join(d if isinstance(d, dict) else {})}
                 except Exception as e:
-                    out = {'fault': places.hide(str(e))}
+                    out = {'fault': places.hide(str(e)), 'say': bengali(places.hide(str(e)))}
                 return self.reply(200, 'application/json', json.dumps(out).encode())
+            if self.built(body):
+                return
             m = re.fullmatch(r'/(yes|no|again|resend|skip)/(\d+)', self.path)
             if not m:
                 return self.reply(404, 'text/plain', b'Not found')
@@ -793,7 +1106,20 @@ def web(engine, port):
         allow_reuse_address = os.name != 'nt'  # no second copy on the same port
         daemon_threads = True
     srv = Server(('127.0.0.1', port), Web)
-    srv.engine, srv.key = engine, key
+
+    def invite():
+        """Writes private/open.html, which opens the page once. Only the owner can read that folder, and no address with a secret stands in a command line,
+        a log or the history of the browser."""
+        link = secrets.token_urlsafe(32)
+        file = DATA / 'open.html'
+        tmp = DATA / f'open.{secrets.token_hex(4)}.tmp'
+        with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w', encoding='utf-8') as f:
+            f.write(go_to(f'http://127.0.0.1:{srv.server_port}/open?once={link}'))
+        with gate:
+            once[0] = link
+        os.replace(tmp, file)
+        return file
+    srv.engine, srv.key, srv.cookie, srv.invite = engine, key, f'{cookie}={ticket}', invite
     return srv
 
 
@@ -810,17 +1136,19 @@ def main():
         try:
             srv = web(None, a.port)  # first, so that a second copy stops before it touches anything
         except OSError:
-            if a.open:
-                webbrowser.open(f'http://127.0.0.1:{a.port}/')
+            if a.open and (DATA / 'open.html').is_file():
+                webbrowser.open((DATA / 'open.html').as_uri())
+                sys.exit('It is already running. The page opens in the browser.')
             sys.exit('It is already running, or another program uses this port.')
         lock = only_one()  # noqa: F841  kept until the end
         if not lock:
             sys.exit(f'It is already running with the same list, in {DATA}.')
         engine = srv.engine = Engine()
         threading.Thread(target=srv.serve_forever, daemon=True).start()
-        print(f'Running. Page: http://127.0.0.1:{a.port}  (Ctrl+C stops it)', engine.warning, flush=True)
+        door = srv.invite()
+        print(f'Running. To see the page, open this file: {door}  (Ctrl+C stops it)', engine.warning, flush=True)
         if a.open:
-            webbrowser.open(f'http://127.0.0.1:{a.port}/')
+            webbrowser.open(door.as_uri())
         try:
             engine.forever()
         except KeyboardInterrupt:

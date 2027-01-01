@@ -1,0 +1,181 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'nonce-__NONCE__';style-src 'nonce-__NONCE__';connect-src 'self';base-uri 'none';form-action 'none'">
+<meta name="auto-key" content="__KEY__"><title>নতুন কাজ বানান</title>
+<style nonce="__NONCE__">
+:root{color-scheme:light dark;--bg:#f4f6f3;--card:#fff;--ink:#17211b;--mute:#566259;--line:#d5dcd6;--edge:#78857c;--go:#1d6b45;--soft:#e6f0ea;--bad:#a3271f;--badsoft:#fbeceb;--warn:#7a4b00;--warnsoft:#fbf1dd}
+@media(prefers-color-scheme:dark){:root{--bg:#141a16;--card:#1d2520;--ink:#e9efea;--mute:#a5b1a9;--line:#354039;--edge:#7c8a81;--go:#7fd0a5;--soft:#22332a;--bad:#ff9d93;--badsoft:#3a2422;--warn:#f0c479;--warnsoft:#352c1b}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:860px;padding:20px 16px 72px;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,"Noto Sans Bengali",sans-serif;overflow-wrap:anywhere}
+h1{font-size:26px;line-height:1.3;margin:4px 0 0}h2{font-size:21px;line-height:1.35;margin:28px 0 4px}h3{font-size:18px;line-height:1.4;margin:0}p{margin:4px 0}
+a{color:var(--go)}.mute{color:var(--mute)}.bad{color:var(--bad)}.small{font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:12px 0}.card.fault{border-color:var(--bad)}
+.grid{display:grid;grid-auto-flow:dense;gap:12px;margin:12px 0}@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}.grid .card{margin:0}
+button{font:inherit;font-weight:600;line-height:1.4;min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--go);background:none;color:var(--go);cursor:pointer}
+button.main{background:var(--go);color:var(--bg)}button.plain{border-color:var(--edge);color:var(--ink)}button:disabled{opacity:.55;cursor:default}
+button.pick{display:block;width:100%;text-align:left;background:var(--card);border-color:var(--edge);color:var(--ink);padding:14px 16px}button.pick:hover:enabled,button.chip:hover{border-color:var(--go);background:var(--soft)}button.pick[aria-pressed=true]{border:2px solid var(--go);padding:13px 15px;background:var(--soft)}
+button.pick span{display:block;font-weight:400;font-size:15px;color:var(--mute)}button.pick:disabled{opacity:1;border-style:dashed}button.pick:disabled b{color:var(--mute)}
+button.chip{min-height:44px;padding:6px 14px;border-radius:22px;font-weight:500;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ends{justify-content:space-between;margin-top:24px}
+label,legend{font-weight:600}.field{margin:18px 0 0;border:0;padding:0;min-width:0}legend{padding:0}
+input:not([type=radio],[type=checkbox]),select,textarea{display:block;width:100%;min-height:44px;font:inherit;padding:9px 10px;margin-top:4px;border:1px solid var(--edge);border-radius:6px;background:var(--bg);color:var(--ink)}textarea{min-height:112px;resize:vertical}
+input[type=number],input[type=time]{max-width:180px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:9px 0;min-height:44px;font-weight:400;cursor:pointer}.tick input{flex:none;width:22px;height:22px;margin:3px 0 0;accent-color:var(--go)}
+.tick.card{padding:12px 16px}fieldset.card{min-width:0}fieldset.card legend{float:left;width:100%;margin-bottom:6px}fieldset.card legend+*{clear:both}.grid .wide{grid-column:1/-1}
+.days{display:flex;flex-wrap:wrap;gap:0 18px}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}h2:focus,h1:focus{outline:none}
+ol.way{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:0;margin:18px 0 0}ol.way button{display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;border:0;border-top:4px solid var(--line);border-radius:0;padding:8px 2px;color:var(--mute);font-size:15px;font-weight:500;text-align:left}
+ol.way button.past{border-color:var(--go)}ol.way button[aria-current]{border-color:var(--go);color:var(--ink);font-weight:700}ol.way b{display:block}
+.head{display:flex;gap:12px;align-items:flex-start}.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--go);font-weight:700;text-align:center;line-height:30px}.head>div{min-width:0;flex:1}
+.tag{display:inline-block;font-size:15px;font-weight:600;padding:2px 10px;border-radius:4px;margin:6px 6px 0 0;background:var(--soft);color:var(--go)}.tag.warn{background:var(--warnsoft);color:var(--warn)}.tag.off{background:var(--bg);color:var(--mute)}
+dl{margin:10px 0 0}dt{color:var(--mute);font-size:15px;margin-top:8px}dd{margin:0;white-space:pre-wrap}@media(min-width:640px){dl{display:grid;grid-template-columns:200px 1fr;gap:6px 16px}dt{margin:0}}
+.note{border-radius:6px;padding:12px 14px;margin:12px 0}.note.bad{background:var(--badsoft)}.note.warn{background:var(--warnsoft);color:var(--warn)}.note.good{background:var(--soft);color:var(--go)}
+.list{max-height:320px;overflow:auto;margin:8px 0;border-top:1px solid var(--line)}.list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);font-weight:400}
+summary{cursor:pointer;font-weight:600;min-height:44px;padding:9px 0;color:var(--go)}section details{margin-top:14px}
+ul{padding-left:22px;margin:6px 0}
+</style>
+<header><p class="small"><a href="/">আমার অটোমেশন</a></p><h1 id="top" tabindex="-1">কাজ বানান</h1><p id="live" role="status"></p></header><main id="main"></main>
+<script nonce="__NONCE__">
+'use strict';
+const $=i=>document.getElementById(i),M=$('main'),KEY=document.querySelector('meta[name=auto-key]').content;
+const el=(t,a,...kids)=>{const e=document.createElement(t);for(const k in a||{}){const v=a[k];if(k.startsWith('on'))e[k]=v;else if(k==='class')e.className=v;else if(k in e&&k!=='list'&&typeof v!=='string')e[k]=v;else e.setAttribute(k,v)}e.append(...kids.flat(9).filter(x=>x!=null&&x!==false));return e};
+const fill=(box,...kids)=>box.replaceChildren(...kids.flat(9).filter(x=>x!=null&&x!==false&&x!==''));
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),STAGES=['কখন','কী করবে','ঘর মেলানো','পরীক্ষা','চালু'];
+const DAYS=[['mon','সোম'],['tue','মঙ্গল'],['wed','বুধ'],['thu','বৃহস্পতি'],['fri','শুক্র'],['sat','শনি'],['sun','রবি']];
+let D,draft,stage=0,dirty=false,wrong=null,busy=false;
+
+async function ask(job,body){let r;try{r=await fetch('/build/'+job,{method:'POST',headers:{'Content-Type':'application/json','X-Auto-Key':KEY},body:JSON.stringify(body||{})})}catch(e){return{fault:'টুলটা সাড়া দিচ্ছে না। কালো জানালাটা খোলা আছে কি না দেখুন।'}}
+ if(r.status===403)return{fault:'টুলটা নতুন করে চালু হয়েছে। এই পাতাটা আবার খুলুন।'};try{return{...await r.json(),changed:r.status===409}}catch(e){return{fault:'উত্তরটা পড়া গেল না। আবার চেষ্টা করুন।'}}}
+const say=(t,bad)=>{$('live').textContent=t||'';$('live').className=t?'note '+(bad?'bad':'good'):''};
+const once=f=>async e=>{if(busy)return;busy=true;const b=e&&e.currentTarget;if(b)b.disabled=true;try{await f()}finally{busy=false;if(b)b.disabled=false}};
+const btn=(t,f,c,a)=>el('button',{type:'button',class:c||'',onclick:f,...a},t);
+addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+const touch=()=>{dirty=true};
+
+// ---- first view
+async function home(text,bad){const d=await ask('list');if(d.fault){say(d.fault,true);return}D=d;draft=null;dirty=false;stage=0;$('top').textContent='কাজ বানান';say(text,bad);
+ const list=d.flows.map(f=>el('div',{class:'card'},el('h3',{},f.title),el('span',{class:'tag'+(f.on?'':' off')},f.on?'চালু':'বন্ধ'),...f.faults.map(x=>el('p',{class:'bad'},x)),
+  el('div',{class:'bar'},btn('খুলুন',once(()=>open(f.id)),'plain',{'aria-label':'খুলুন: '+f.title}),f.faults.length?null:f.on?btn('বন্ধ করুন',once(()=>off(f.id)),'plain',{'aria-label':'বন্ধ করুন: '+f.title}):btn('চালু করুন',once(()=>open(f.id,5)),'',{'aria-label':'চালু করুন: '+f.title}),
+   f.on&&f.button?btn('এখনই চালান',(t=>once(async()=>{const r=await ask('go',{id:f.id,rev:f.rev,token:t});await home(r.fault||'শুরু হয়েছে। প্রথম পাতায় দেখুন কী হচ্ছে।',!!r.fault)}))(token()),'main'):null,
+   f.rev?btn('কপি করুন',(t=>once(async()=>{const r=await ask('copy',{id:f.id,rev:f.rev,token:t});await home(r.fault||'কপি হয়েছে। কপিটা বন্ধ আছে।',!!r.fault)}))(token()),'plain',{'aria-label':'কপি করুন: '+f.title}):null,
+   f.rev&&!f.on?btn('মুছুন',once(async()=>{if(!confirm(`"${f.title}" কাজটা তালিকা থেকে মুছব?`))return;const r=await ask('remove',{id:f.id,rev:f.rev});await home(r.fault||'মোছা হয়েছে। একটা কপি private/removed-flows ফোল্ডারে রাখা আছে।'+(r.busy?` ${bn(r.busy)}টা শুরু হওয়া কাজ প্রথম পাতায় রয়ে গেছে।`:''),!!r.fault)}),'plain',{'aria-label':'মুছুন: '+f.title}):null)));
+ fill(M,el('h2',{},'তৈরি ছক থেকে শুরু করুন'),el('div',{class:'grid'},d.templates.map(t=>el('button',{type:'button',class:'pick',onclick:()=>begin(t)},el('b',{},t.title),el('span',{},t.about))),el('button',{type:'button',class:'pick',onclick:()=>begin(null)},el('b',{},'খালি থেকে নিজে বানাব'),el('span',{},'শুরু আর ধাপ একটা একটা করে বাছুন।'))),
+  el('h2',{},'আমার কাজগুলো'),...(list.length?list:[el('p',{class:'mute'},'এখনও কোনো কাজ বানানো হয়নি।')]))}
+async function off(id){const r=await ask('off',{id});await home(r.fault||'বন্ধ করা হয়েছে।'+(r.busy?` ${bn(r.busy)}টা কাজ আগেই শুরু হয়ে গেছে। ওগুলো প্রথম পাতায় আছে।`:''),!!r.fault)}
+const E=s=>D.steps.find(x=>x.id===s.kind),ST=()=>D.starts.find(x=>x.id===draft.start.kind);
+const fits=f=>D.accounts.filter(a=>a.apps.some(x=>f.apps.includes(x)));
+function defaults(fields,more){const v={};for(const f of fields){if(f.default!==undefined)v[f.id]=structuredClone(f.default);if(f.type==='account'&&fits(f).length===1)v[f.id]=fits(f)[0].name;if(f.type==='folder'&&D.folder)v[f.id]=D.folder}return{...v,...structuredClone(more||{})}}
+const fresh=(kind,more)=>{const e=D.steps.find(x=>x.id===kind);return{kind,uid:'n'+token().slice(0,12),values:defaults(e.fields,more),ask:e.ask,go_on:false,together:false}};
+function setStart(kind){draft.start={kind,values:defaults(D.starts.find(x=>x.id===kind).fields)}}
+function begin(t){draft={title:t?t.title:'',token:token(),start:{},steps:[]};if(t){setStart(t.start);draft.steps=t.steps.filter(k=>D.steps.some(s=>s.id===k)).map(k=>fresh(k,t.values[k]));if(t.together)draft.steps.forEach(s=>s.together=true)}touch();go(1)}
+async function open(id,to){const r=await ask('open',{id});if(r.fault)return home(r.fault,true);if(!r.draft){dirty=false;say('');$('top').textContent=r.title;fill(M,el('div',{class:'note bad'},el('p',{},'এই কাজের ফাইলে ভুল আছে, তাই এখানে খোলা গেল না। ফাইলটা যেমন ছিল তেমনই আছে।'),...r.faults.map(x=>el('p',{},x))),old(r),btn('ফিরে যান',()=>home(),'plain'));return}
+ draft=r.draft;draft.versions=r.versions;draft.wasOn=r.on;draft.saved=true;dirty=false;go(to||1)}
+function old(r){if(!r.versions||!r.versions.length)return null;return el('details',{class:'card'},el('summary',{},'আগের লেখা ফিরিয়ে আনুন'),el('p',{class:'mute small'},'ফিরিয়ে আনলে কাজটা বন্ধ অবস্থায় আসে। এখনকার লেখাটাও রাখা থাকে।'),...r.versions.map((v,i)=>el('div',{class:'bar'},btn(`${new Date(v.at*1000).toLocaleString('bn-IN')}${i?'':' (সবচেয়ে নতুন)'}`,once(async()=>{if(dirty&&!confirm('এখন যা বদলেছেন তা সেভ হয়নি। তবু আগেরটা আনব?'))return;const x=await ask('undo',{id:r.id,rev:r.rev,version:v.id});if(x.fault)return say(x.fault,true);await open(x.id);say('আগের লেখা ফিরে এসেছে। কাজটা এখন বন্ধ।')}),'plain'))))}
+
+// ---- the five stages
+function go(n){stage=n;say('');draw();$('h').focus();scrollTo(0,0)}
+function draw(){$('top').textContent=draft.title||'নতুন কাজ';const nav=el('ol',{class:'way','aria-label':'ধাপ'},STAGES.map((t,i)=>{const b=btn('',()=>move(i+1),i+1<stage?'past':'');b.append(el('b',{},bn(i+1)),t);if(i+1===stage)b.setAttribute('aria-current','step');return el('li',{},b)}));
+ const body=[null,one,two,three,four,five][stage]();fill(M,nav,...body)}
+
+function move(n){if(n===stage)return;if(n===5&&(dirty||!draft.saved))n=4;if(n>1&&!draft.start.kind&&!draft.start.kept){go(1);say('আগে বলুন কাজটা কখন শুরু হবে।',true);return}if(n>2&&!draft.steps.length){go(2);say('অন্তত একটা ধাপ বাছুন।',true);return}go(n)}
+function ends(back,next,label){return el('div',{class:'bar ends'},back?btn('পেছনে',back,'plain'):btn('সব কাজ',()=>{if(!dirty||confirm('যা লিখেছেন তা সেভ হয়নি। তবু বেরিয়ে যাব?'))home()},'plain'),next?btn(label||'পরের ধাপ',next,'main',{id:'next'}):null)}
+const head=(t,x)=>[el('h2',{id:'h',tabindex:'-1'},t),x?el('p',{class:'mute'},x):null];
+function bars(){const r=[];if(draft.wasOn)r.push(el('p',{class:'note warn'},'কাজটা এখন চালু আছে। বদল সেভ করলে এটা বন্ধ হবে, তারপর আবার চালু করবেন।'));if(draft.extra&&draft.extra.length)r.push(el('p',{class:'note warn'},'ফাইলে হাতে লেখা আরও কিছু আছে: '+draft.extra.join(', ')+'। সেটা যেমন আছে তেমনই থাকবে।'));return r}
+
+function one(){const s=draft.start,t=el('input',{id:'f-title',value:draft.title,maxlength:'80',autocomplete:'off',oninput:e=>{draft.title=e.target.value;$('top').textContent=draft.title||'নতুন কাজ';touch()}});
+ const box=el('div',{});if(s.kept)box.append(el('div',{class:'card'},el('h3',{},'হাতে লেখা শুরু'),el('p',{class:'mute'},'এই শুরুটা ফাইলে হাতে লেখা। এখানে বদলানো যায় না, আর হারাবেও না।')));
+ else if(s.locked)box.append(lockedCard(ST().title));
+ else{box.append(el('div',{class:'grid'},D.starts.map(x=>[el('button',{type:'button',class:'pick','aria-pressed':String(x.id===s.kind),onclick:()=>{if(x.id!==s.kind){setStart(x.id);touch();draw();M.querySelector('[aria-pressed=true]').focus()}}},el('b',{},x.title),x.about?el('span',{},x.about):null),x.id===s.kind&&x.fields.length?el('div',{class:'card wide'},...x.fields.map(f=>field(f,s.values,'start',0))):null])))}
+ return[...bars(),el('div',{class:'field'},el('label',{for:'f-title'},'কাজটার নাম'),t,fault('start','title')||fault(null,'title')),...head('কখন শুরু হবে?'),box,old(draft),ends(null,()=>move(2))]}
+const lockedCard=t=>el('div',{class:'card'},el('h3',{},t),el('p',{class:'mute'},'এর পরে একটা প্রোগ্রাম চলে, তাই এটা শুধু ফাইলেই বদলানো যায়।'));
+
+function needs(e,at){const s=draft.start;if(s.kept||!e.needs)return'';if(draft.steps.slice(0,at).some(x=>!x.kept&&E(x).moves))return'ফাইল সরানোর পরে এটা করা যায় না';const k=s.kind==='folder'?s.values.files:'',v=k==='*.mp4'||k==='*.mov';return e.needs==='video'&&!v?'শুরুতে "ফোল্ডারে নতুন ভিডিও" লাগবে':e.needs==='text'&&k!=='*.txt'?'শুরুতে ফোল্ডারে নতুন লেখা (txt) লাগবে':e.needs==='file'&&!k?'শুরুতে একটা ফোল্ডার লাগবে':''}
+const canGroup=s=>!s.kept&&!s.locked&&E(s).group;
+function tail(){let i=draft.steps.length;while(i&&canGroup(draft.steps[i-1]))i--;return i}
+function settle(){const first=draft.steps.findIndex(s=>s.together);if(first<0)return'';if(first>=tail()&&draft.steps.length-first>1){draft.steps.forEach((s,i)=>{if(i>=first)s.together=true});return''}draft.steps.forEach(s=>s.together=false);return'এখন ধাপগুলো আর একসঙ্গে যাবে না, একটার পর একটা যাবে। '}
+function stepName(s){return s.kept?(s.what==='program'?'প্রোগ্রাম (হাতে লেখা)':'হাতে লেখা ধাপ: '+s.what):E(s).title}
+function two(){const n=draft.steps.length,t=tail(),on=draft.steps.some(s=>s.together);
+ const swap=(i,j,id)=>{[draft.steps[i],draft.steps[j]]=[draft.steps[j],draft.steps[i]];touch();const m=settle();draw();say(m);($(id+j)&&!$(id+j).disabled?$(id+j):$('h')).focus()};
+ const cards=draft.steps.map((s,i)=>el('div',{class:'card step'},el('div',{class:'head'},el('span',{class:'num'},bn(i+1)),el('div',{},el('h3',{},stepName(s)),el('p',{class:'mute small'},s.kept?'ফাইলে হাতে লেখা। এখানে শুধু দেখা যায়, হারাবে না।':s.locked?'পরে একটা প্রোগ্রাম চলে, তাই এখানে বদলানো যায় না।':E(s).about),s.kept&&s.parts&&s.parts.length?el('p',{class:'mute small'},'এতে আছে: '+s.parts.join(', ')):null,
+  s.locked?null:el('div',{class:'bar'},btn('উপরে',()=>swap(i,i-1,'up'),'plain',{id:'up'+i,disabled:!i||!!draft.steps[i-1].locked,'aria-label':'উপরে তুলুন: '+stepName(s)}),btn('নিচে',()=>swap(i,i+1,'down'),'plain',{id:'down'+i,disabled:i===n-1,'aria-label':'নিচে নামান: '+stepName(s)}),s.kept?null:btn('বাদ দিন',()=>{draft.steps.splice(i,1);touch();const m=settle();draw();say(m+'ধাপটা বাদ গেছে।');$('h').focus()},'plain',{'aria-label':'বাদ দিন: '+stepName(s)}))))));
+ const group=n-t>1||on?el('label',{class:'tick card'},el('input',{type:'checkbox',id:'together',checked:on,onchange:e=>{draft.steps.forEach((s,i)=>{s.together=e.target.checked&&i>=t});touch();draw();$('together').focus()}}),el('span',{},el('b',{},`শেষের ${bn(on?draft.steps.filter(s=>s.together).length:n-t)}টা একসঙ্গে পাঠান`),el('br'),el('span',{class:'mute small'},'একটাই হ্যাঁ লাগবে। একটা আটকালেও বাকিগুলো যাবে।'))):null;
+ return[...head('কী কী করবে?','উপর থেকে নিচে, একটার পর একটা চলবে।'),...cards,group,el('h2',{},n?'আরও একটা ধাপ যোগ করুন':'প্রথম ধাপটা বাছুন'),n>=30?el('p',{class:'mute'},'৩০টা ধাপ হয়ে গেছে, আর যোগ করা যায় না।'):el('div',{class:'grid'},D.steps.map(e=>{const no=needs(e,n);return el('button',{type:'button',class:'pick',disabled:!!no,onclick:()=>{draft.steps.push(fresh(e.id));touch();const m=settle();draw();say(m+'যোগ হয়েছে: '+e.title);$('h').focus()}},el('b',{},e.title),el('span',{},no||e.about))})),ends(()=>move(1),()=>move(3))]}
+
+// ---- texts with marks: the page shows ⟦ভিডিওর নাম⟧, the draft holds {chip}
+function marks(at){const s=draft.start,x=s.kept?null:ST(),out=[];const put=(l,c)=>out.push({label:l,chip:c});
+ if(x){for(const k in x.chips)put(k==='name'&&s.values.files==='*.txt'?'ফাইলের নাম':x.chips[k],{chip:k});if(s.values.details===true)for(const k in x.details||{})put(x.details[k],{chip:k})}
+ for(const k in D.chips)put(D.chips[k],{chip:k});
+ draft.steps.slice(0,at).forEach((p,i)=>{if(p.kept||p.together||p.go_on)return;const r=E(p).results;for(const k in r)put(`${r[k]} (ধাপ ${bn(i+1)})`,{chip:k,step:p.uid})});return out}
+function names(at,parts){const list=marks(at);for(const p of parts)if(typeof p==='object'&&!list.some(m=>same(m.chip,p))){let l='';for(const x of D.starts)l=l||(x.chips[p.chip]||(x.details||{})[p.chip]||'');const i=draft.steps.findIndex(s=>s.uid===p.step);if(i>=0&&!draft.steps[i].kept)l=`${E(draft.steps[i]).results[p.chip]||p.chip} (ধাপ ${bn(i+1)})`;list.push({label:(l||p.chip)+(draft.start.kept?'':' – এখন পাওয়া যায় না'),chip:p,gone:true})}return list}
+const write=(parts,list)=>parts.map(p=>typeof p==='string'?p:'⟦'+list.find(m=>same(m.chip,p)).label+'⟧').join('');
+const readText=(t,list)=>t.split(/(⟦[^⟦⟧]*⟧)/).filter(Boolean).map(x=>{const m=x[0]==='⟦'&&list.find(m=>'⟦'+m.label+'⟧'===x);return m?m.chip:x});
+function textField(f,v,id,at){const parts=v[f.id]||[],list=names(at,parts),box=el(f.type==='long'?'textarea':'input',{id,autocomplete:'off'});box.value=write(parts,list);
+ const keep=()=>{v[f.id]=readText(box.value,list);touch()};box.oninput=keep;
+ box.onkeydown=e=>{if((e.key!=='Backspace'&&e.key!=='Delete')||box.selectionStart!==box.selectionEnd)return;const c=box.selectionStart,m=e.key==='Backspace'?/⟦[^⟦⟧]*⟧$/.exec(box.value.slice(0,c)):/^⟦[^⟦⟧]*⟧/.exec(box.value.slice(c));if(m){e.preventDefault();box.setRangeText('',e.key==='Backspace'?c-m[0].length:c,e.key==='Backspace'?c:c+m[0].length,'end');keep()}};
+ let used=false;box.addEventListener('focus',()=>{used=true});
+ return[box,el('div',{class:'bar',role:'group','aria-label':f.label+': যা বসানো যায়'},list.filter(m=>!m.gone).map(m=>btn('+ '+m.label,()=>{let a=used?box.selectionStart:box.value.length,b=used?box.selectionEnd:a;const open=box.value.lastIndexOf('⟦',a-1),shut=box.value.indexOf('⟧',open);if(open>=0&&shut>=a&&a>open)a=b=shut+1;box.setRangeText('⟦'+m.label+'⟧',a,b,'end');keep();box.focus()},'chip')))]}
+
+// ---- fields
+const fault=(s,f)=>wrong&&(wrong.step||null)===(s||null)&&wrong.field===f?el('p',{class:'bad',id:'wrong'},wrong.fault):null;
+const fid=(w,f)=>'f-'+w.replace(/\W/g,'_')+'-'+f.id;
+function field(f,v,who,at){const id=fid(who,f),help=f.help?el('p',{class:'mute small',id:id+'-h'},f.help):null,bad=fault(who,f.id),label=el('label',{for:id},f.label+(f.required?'':' (না দিলেও চলে)'));
+ const set=x=>{v[f.id]=x;touch()},again=()=>{const a=document.activeElement&&document.activeElement.id;draw();if(a&&$(a))$(a).focus()},wrap=(...k)=>el('div',{class:'field'},label,...k,help,bad);
+ if(f.type==='text'||f.type==='long')return wrap(...textField(f,v,id,at));
+ if(f.type==='choice'){const list=f.options.filter(o=>o.length<3||draft.start.values&&draft.start.values.details===true||same(o[0],v[f.id]));
+  if(list.length<4)return el('fieldset',{class:'field'},el('legend',{},f.label),help,...list.map((o,i)=>el('label',{class:'tick'},el('input',{type:'radio',name:id,id:i?id+'-'+i:id,checked:same(o[0],v[f.id]),onchange:()=>{set(o[0]);if(who==='start'||f.id==='privacy'||f.id==='published')again()}}),el('span',{},o[1]))),bad);
+  const s=el('select',{id,onchange:()=>set(list[s.selectedIndex][0])},list.map(o=>el('option',{},o[1])));s.selectedIndex=list.findIndex(o=>same(o[0],v[f.id]));return wrap(s)}
+ if(f.type==='account'){const list=fits(f),now=v[f.id];if(!list.length&&!now)return el('div',{class:'field'},el('b',{},f.label),el('div',{class:'note warn',id,tabindex:'-1'},'এখনও জোড়া হয়নি। ',el('a',{href:'/#form',target:'_blank',rel:'noopener'},'প্রথম পাতায় গিয়ে জুড়ুন'),', তারপর এখানে ফিরে নিচের বোতাম চাপুন।',el('div',{class:'bar'},btn('আবার দেখুন',once(async()=>{const d=await ask('list');if(d.fault)return say(d.fault,true);D=d;const l=fits(f);if(l.length===1)set(l[0].name);again()}),'plain'))),bad);
+  const s=el('select',{id,onchange:()=>set(s.value)},el('option',{value:''},'বেছে নিন'),list.map(a=>el('option',{value:a.name},a.title?`${a.title} (${a.name})`:a.name)),now&&!list.some(a=>a.name===now)?el('option',{value:now},now+' (এখন জোড়া নেই)'):null);s.value=now||'';return wrap(s)}
+ if(f.type==='code')return wrap(el('input',{id,autocomplete:'off',spellcheck:false,value:v[f.id]||'',oninput:e=>set(e.target.value)}));
+ if(f.type==='number')return wrap(el('input',{id,type:'number',inputmode:'numeric',min:String(f.min),max:String(f.max),value:String(v[f.id]??''),oninput:e=>set(e.target.value===''?null:Number(e.target.value))}));
+ if(f.type==='time')return wrap(el('input',{id,type:'time',value:v[f.id]||'',oninput:e=>set(e.target.value)}));
+ if(f.type==='days')return el('fieldset',{class:'field'},el('legend',{},f.label),el('div',{class:'days'},DAYS.map(([k,t],i)=>el('label',{class:'tick'},el('input',{type:'checkbox',id:i?id+'-'+i:id,checked:(v[f.id]||[]).includes(k),onchange:e=>set(DAYS.map(x=>x[0]).filter(x=>x===k?e.target.checked:(v[f.id]||[]).includes(x)))}),el('span',{},t)))),bad);
+ if(f.type==='tags'){const file=v[f.id]==='{meta.tags}',box=el('input',{id,autocomplete:'off',disabled:file,value:Array.isArray(v[f.id])?v[f.id].join(', '):'',oninput:e=>set(e.target.value.split(/[,،]/).map(x=>x.trim()).filter(Boolean))});return wrap(box,(draft.start.values||{}).details===true||file?el('label',{class:'tick'},el('input',{type:'checkbox',id:id+'-d',checked:file,onchange:e=>{set(e.target.checked?'{meta.tags}':[]);again()}}),el('span',{},'তথ্যের ফাইলে যা আছে')):null)}
+ if(f.type==='folder'){return el('div',{class:'field'},el('b',{},f.label),picker(id,v[f.id],p=>{set(p);again()}),help,bad)}
+ if(f.type==='place'){const x=v[f.id]||{beside:'done'},beside='beside'in x;return el('fieldset',{class:'field'},el('legend',{},f.label),el('label',{class:'tick'},el('input',{type:'radio',name:id,id,checked:beside,onchange:()=>{set({beside:'done'});again()}}),el('span',{},'একই ফোল্ডারের ভেতরে, এই নামের ফোল্ডারে')),beside?el('input',{id:id+'-n','aria-label':'ভেতরের ফোল্ডারের নাম',value:x.beside,maxlength:'40',autocomplete:'off',oninput:e=>set({beside:e.target.value})}):null,
+  el('label',{class:'tick'},el('input',{type:'radio',name:id,id:id+'-o',checked:!beside,onchange:()=>{set({folder:''});again()}}),el('span',{},'অন্য একটা ফোল্ডারে')),beside?null:picker(id+'-p',x.folder,p=>{set({folder:p});again()}),bad)}
+ if(f.type==='secret_url'){const x=v[f.id];if(x&&x.kept)return el('div',{class:'field'},el('b',{},f.label),el('p',{},`${x.host}-এর ঠিকানা সেভ করা আছে। বাকিটা গোপন, তাই দেখানো হয় না।`),btn('নতুন ঠিকানা দিন',()=>{set('');draw();$(id).focus()},'plain',{id}),bad);return wrap(el('input',{id,type:'text',inputmode:'url',spellcheck:false,autocomplete:'off',value:x||'',oninput:e=>set(e.target.value)}))}
+ throw Error('no such field: '+f.type)}
+function picker(id,now,done){const box=el('div',{}),b=btn(now?'অন্য ফোল্ডার বাছুন':'ফোল্ডার বাছুন',()=>show(now||''),'plain',{id});
+ async function show(path){let r=await ask('folders',{path});if(r.fault&&path)r=await ask('folders',{});if(r.fault){fill(box,el('p',{class:'bad'},r.fault));return}
+  fill(box,el('div',{class:'card'},el('p',{},el('b',{},r.path)),r.up||r.others.length||r.disks.length?el('div',{class:'bar'},r.up?btn('উপরের ফোল্ডার',()=>show(r.up),'plain'):null,r.others.map(o=>btn(o,()=>show(o),'plain')),r.disks.map(o=>btn('আর এক ডিস্ক: '+o,async()=>{if(!confirm(`${o} ডিস্কের ফোল্ডার কাজে ব্যবহার করতে দেবেন? টুল শুধু আপনার বাছা ফোল্ডারেই হাত দেয়।`))return;const a=await ask('allow',{disk:o});if(a.fault)fill(box,el('p',{class:'bad'},a.fault));else show(a.path)},'plain'))):null,r.inside.length?el('div',{class:'list'},r.inside.map(x=>btn(x.name,()=>show(x.path)))):el('p',{class:'mute'},'এর ভেতরে আর ফোল্ডার নেই।'),el('div',{class:'bar'},btn('এই ফোল্ডারটাই নিন',()=>done(r.path),'main'),btn('থাক',()=>{box.replaceChildren();b.focus()},'plain'))));box.querySelector('button').focus()}
+ return el('div',{},el('p',{},now||'এখনও বাছা হয়নি'),b,box)}
+
+const extra=f=>!f.required&&f.type!=='text'&&f.type!=='long';
+function three(){const cards=draft.steps.map((s,i)=>{if(s.kept||s.locked)return el('div',{class:'card step'},el('div',{class:'head'},el('span',{class:'num'},bn(i+1)),el('div',{},el('h3',{},stepName(s)),el('p',{class:'mute'},'এখানে বদলানো যায় না।'))));
+  const e=E(s),v=s.values,forced=e.always||v.privacy&&v.privacy!=='private'||v.published===true;
+  return el('section',{class:'card step'+(wrong&&wrong.step===s.uid?' fault':''),'aria-label':stepName(s)},el('div',{class:'head'},el('span',{class:'num'},bn(i+1)),el('div',{},el('h3',{},e.title))),wrong&&wrong.step===s.uid&&!wrong.field?el('p',{class:'bad',id:'wrong'},wrong.fault):null,...e.fields.filter(f=>!extra(f)).map(f=>field(f,v,s.uid,i)),e.fields.some(extra)?el('details',{id:'more-'+s.uid.replace(/\W/g,'_'),open:!!(s.more||wrong&&wrong.step===s.uid&&e.fields.some(f=>extra(f)&&f.id===wrong.field)),ontoggle:x=>{s.more=x.target.open}},el('summary',{},'আরও কিছু ঠিক করতে চাইলে'),...e.fields.filter(extra).map(f=>field(f,v,s.uid,i))):null,
+   s.together?el('p',{class:'mute small'},'শেষের ধাপগুলোর সঙ্গে একটাই হ্যাঁ লাগবে।'):forced?el('p',{class:'mute small'},'এটা অন্যরা দেখবে, তাই পাঠানোর আগে সবসময় আপনাকে জিজ্ঞাসা করা হবে।'):el('label',{class:'tick'},el('input',{type:'checkbox',checked:s.ask,onchange:x=>{s.ask=x.target.checked;touch()}}),el('span',{},'করার আগে আমাকে জিজ্ঞাসা করো')),
+   e.go_on&&!s.together&&i<draft.steps.length-1?el('label',{class:'tick'},el('input',{type:'checkbox',checked:s.go_on,onchange:x=>{s.go_on=x.target.checked;touch();draw()}}),el('span',{},'এটা আটকালেও পরের ধাপগুলো এগোক')):null)});
+ return[...head('ঘরগুলো মেলান','লেখার নিচের বোতাম চাপলে ভিডিওর নামের মতো তথ্য ঘরে বসে যায়।'),...cards,ends(()=>move(2),()=>move(4),'পরীক্ষা করুন')]}
+
+function broken(){for(const s of draft.steps)if(!s.kept&&!s.locked)for(const f of E(s).fields)if((f.type==='text'||f.type==='long')&&(s.values[f.id]||[]).some(p=>typeof p==='string'&&/[⟦⟧]/.test(p)))return{fault:f.label+': ⟦ ⟧ চিহ্নের একটা লেখা ভেঙে গেছে। সেটা মুছে বোতাম থেকে আবার বসান।',step:s.uid,field:f.id}}
+const clean=()=>({id:draft.id,rev:draft.rev,token:draft.token,title:draft.title,start:draft.start,steps:draft.steps.map(({more,...s})=>s)});
+function toFault(r){wrong=r;const n=r.field==='title'||r.step==='start'?1:r.step?3:2;go(n);say(r.fault,true);const i=$('wrong'),f=i&&i.closest('.field,.card');const t=f&&f.querySelector('input,select,textarea,button');if(t)t.focus();if(f)f.scrollIntoView({block:'center'})}
+function faultBox(r){return el('div',{class:'note bad'},el('p',{},r.fault),r.changed?el('div',{class:'bar'},draft.id?btn('এখনকার লেখাটা খুলুন',once(async()=>{if(confirm('এখানে যা লিখেছেন তা বাদ যাবে। খুলব?'))await open(draft.id)}),''):btn('সব কাজ দেখুন',()=>home(),'')):el('div',{class:'bar'},btn('ঠিক করতে যান',()=>toFault(r),'')))}
+function four(){const box=el('div',{'aria-live':'polite'},el('p',{class:'mute'},'দেখা হচ্ছে…')),end=el('div',{},ends(()=>move(3)));
+ (async()=>{wrong=null;const r=broken()||await ask('test',{draft:clean()});if(r.fault){fill(box,faultBox(r));return}
+  fill(box,el('p',{class:'note good'},r.real?'ফোল্ডারের আসল ফাইল দিয়ে দেখানো হল: '+r.real:r.sample?'নমুনা দিয়ে দেখানো হল: '+r.sample:'নমুনা দিয়ে দেখানো হল','। এখন কিছুই পাঠানো বা লেখা হয়নি।'),...r.steps.map((s,i)=>el('div',{class:'card result'},el('div',{class:'head'},el('span',{class:'num'},bn(i+1)),el('div',{},el('h3',{},s.title),s.public?el('span',{class:'tag warn'},s.public):null,el('span',{class:'tag'+(s.asks?'':' off')},s.grouped?'সবগুলোর জন্য একটাই হ্যাঁ':s.asks?'আগে আপনার হ্যাঁ চাইবে':'নিজে নিজে হবে'))),
+   ...s.faults.map(x=>el('p',{class:'note bad'},x)),s.kept?el('p',{class:'mute'},'এটা হাতে লেখা, তাই কী পাঠাবে তা এখানে দেখানো যায় না।'):null,s.rows.length?el('dl',{},s.to?[el('dt',{},'কোথায়'),el('dd',{},s.to)]:null,s.rows.flatMap(([k,v])=>[el('dt',{},k),el('dd',{},v)])):null)),draft.steps.some(s=>s.go_on||s.together)?el('p',{class:'mute'},'একটা আটকালেও বাকিগুলো এগোবে।'):null);
+  fill(end,el('p',{class:'mute'},'সেভ করলে কাজটা বন্ধ অবস্থায় থাকে। চালু করবেন পরের ধাপে।'),el('div',{class:'bar ends'},btn('পেছনে',()=>move(3),'plain'),btn('সেভ করুন',once(async()=>{const x=await ask('save',{draft:clean()});if(x.fault){box.prepend(faultBox(x));box.firstChild.scrollIntoView();return}const d=await ask('open',{id:x.id});if(d.fault)return say(d.fault,true);draft={...d.draft,versions:d.versions,wasOn:d.on,saved:true};dirty=false;go(5);say('সেভ হয়েছে। কাজটা এখনও বন্ধ।')}),'main',{id:'save'})))})();
+ return[...head('পাঠানোর আগে দেখে নিন','নিচে ঠিক যা যাবে, আর যেখানে যাবে।'),box,end]}
+
+function five(){const box=el('div',{},el('p',{class:'mute'},'দেখা হচ্ছে…'));
+ if(draft.wasOn){fill(box,el('div',{class:'card'},el('h3',{},'কাজটা এখন চালু আছে।'),el('div',{class:'bar'},btn('বন্ধ করুন',once(()=>off(draft.id)),''))));return[...head('চালু'),box,ends(()=>move(4))]}
+ const load=async text=>{const p=await ask('plan',{id:draft.id,rev:draft.rev});if(p.fault){fill(box,faultBox({...p,step:null}));return}
+  const pick={old:'leave',today:'tomorrow'},radio=(name,opts)=>opts.map(([k,t],i)=>el('label',{class:'tick'},el('input',{type:'radio',name,checked:!i,onchange:()=>{pick[name]=k}}),el('span',{},t)));
+  const pub=p.steps.filter(s=>s.public),yes=p.steps.filter(s=>s.asks),self=p.steps.filter(s=>!s.asks),li=(l,f)=>el('ul',{},l.map(s=>el('li',{},f(s)))),bad=p.steps.filter(s=>s.faults.length);
+  fill(box,...(text?[el('p',{class:'note bad'},text)]:[]),...p.stops.map(x=>el('p',{class:'note bad'},x)),
+   p.new_folder?el('p',{class:'card'},'এই ফোল্ডারটা এখনও নেই, চালু করলে বানানো হবে: '+p.new_folder):'',
+   p.count?el('fieldset',{class:'card'},el('legend',{},`ফোল্ডারে এখনই ${bn(p.count)}টা ফাইল আছে`),li(p.files,x=>x),p.count>p.files.length?el('p',{class:'mute'},`আরও ${bn(p.count-p.files.length)}টা।`):null,...radio('old',[['leave','এগুলো থাক, শুধু এর পরে আসা নতুন ফাইল নাও'],['send','এগুলোও নাও']])):'',
+   p.missed?el('fieldset',{class:'card'},el('legend',{},'কাজটা বন্ধ থাকার সময়ে নতুন কিছু এসে থাকতে পারে'),...radio('old',[['leave','সেগুলো বাদ, শুধু এর পরে আসা নতুনগুলো নাও'],['send','সেগুলোও নাও']])):'',
+   p.today?el('fieldset',{class:'card'},el('legend',{},`আজকের সময় (${bn(p.first)}) পেরিয়ে গেছে`),...radio('today',[['tomorrow','আজ থাক, পরের দিন থেকে শুরু করো'],['today','আজকেরটাও এখনই করো']])):'',
+   p.first==='every'?el('p',{class:'card'},'চালু করলে প্রথমবারের কাজটা সঙ্গে সঙ্গেই শুরু হবে।'):p.first==='app'&&!p.missed?el('p',{class:'card'},'এখন যা আছে তা ধরা হবে না, শুধু এর পরে আসা নতুনগুলো।'):'',
+   el('div',{class:'card'},el('h3',{},'অন্যরা কী দেখতে পাবে'),pub.length?li(pub,s=>`${s.title}: ${s.public}`):el('p',{},'কিছু না। সব শুধু আপনার কাছেই থাকবে, বা যাকে পাঠাচ্ছেন তার কাছে।')),
+   el('div',{class:'card'},el('h3',{},'কখন আপনার হ্যাঁ চাইবে'),yes.length?[yes.some(s=>s.grouped)?el('p',{},'একসঙ্গে পাঠানোর ধাপগুলোর জন্য একটাই হ্যাঁ।'):null,li(yes,s=>s.title)]:el('p',{},'কোনো ধাপে না।'),self.length?[el('p',{class:'mute'},'এগুলো নিজে নিজে হবে, জিজ্ঞাসা না করে:'),li(self,s=>s.title)]:null),
+   bad.length?el('div',{class:'note warn'},el('p',{},el('b',{},'পরীক্ষায় যা ঠিক মেলেনি')),li(bad,s=>`${s.title}: ${s.faults.join(' ')}`)):'',
+   el('div',{class:'bar ends'},btn('পেছনে',()=>move(4),'plain'),btn('চালু করুন',once(async()=>{say(p.count?'ফাইলগুলো মিলিয়ে দেখা হচ্ছে। বড় ফাইল থাকলে কয়েক মিনিট লাগতে পারে।':'');const r=await ask('on',{id:draft.id,rev:draft.rev,mark:p.mark,...pick});if(r.fault){say('');await load(r.fault);return}await home('কাজটা চালু হয়েছে।'+(r.left&&p.count?` আগের ${bn(r.left)}টা ফাইল বাদ রাখা হয়েছে।`:''))}),'main',{id:'on',disabled:!!p.stops.length})))};
+ load();return[...head('চালু করার আগে'),box]}
+const start=new URLSearchParams(location.hash.slice(1)).get('id');
+home().then(()=>{if(start)open(start)});
+</script></html>

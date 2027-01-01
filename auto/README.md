@@ -2,10 +2,10 @@
 
 Our own small Zapier, free, on your own computer. It watches folders, the clock and connected apps, and does the steps of each flow. Python 3.11 or newer, nothing else to install.
 
-**First time:** install Python 3.11 or newer from https://www.python.org/downloads/ (Windows: tick "Add python.exe to PATH"). Copy the whole `auto` folder into your own user folder, not to a USB stick, a shared folder or a folder that OneDrive or Google Drive copies, because the keys will lie inside it. Then double-click `start.bat` on Windows, or type `sh start.sh` in a terminal on Mac or Linux. The page opens by itself. Keep the black window open: closing it stops the tool. How to get the keys: `SETUP_BN.md`. **Not tried on a real Windows or Mac computer yet.**
+**First time:** install Python 3.11 or newer from https://www.python.org/downloads/ (Windows: tick "Add python.exe to PATH"). Copy the whole `auto` folder into your own user folder, not to a USB stick, a shared folder or a folder that OneDrive or Google Drive copies, because the keys will lie inside it. Then double-click `start.bat` on Windows, or type `sh start.sh` in a terminal on Mac or Linux. The page opens by itself. Closed it? Start the same file again; the tool goes on and only the page opens. Keep the black window open: closing it stops the tool. How to get the keys: `SETUP_BN.md`. **Not tried on a real Windows or Mac computer yet.**
 
 ```bash
-python3 auto/auto.py run      # then open http://127.0.0.1:8770
+python3 auto/auto.py run --open   # also opens the page
 python3 auto/auto.py check    # mistakes in the flows
 python3 auto/test_auto.py     # tests against stand-in servers; test_page.py does the page in a browser
 ```
@@ -32,10 +32,10 @@ Git ignores your flows, because webhook addresses in them are secret. To begin, 
 | `{"folder": "~/auto-upload", "files": "*.mp4"}` | a file that has rested for a minute, with its details beside it as `same-name.json` (or `"needs_details": false`) |
 | `{"daily": "07:00", "days": ["mon", "fri"]}` | also later that day if the computer was off |
 | `{"every_minutes": 30}` | |
-| `{"app": {"account": "my-notes", "path": "..."}, "list": "results", "id": "id", "every_minutes": 5}` | each new thing in an app; what is there at the first look is left alone. Only requests known to be reading: GET to an app that the tool knows, or a Notion query or search. For another app that surely only reads, put `"reads": true` beside the path |
+| `{"app": {"account": "my-notes", "path": "..."}, "list": "results", "id": "id", "every_minutes": 5}` | each new thing in an app; what is there at the first look is left alone. Only the first page of results is read, so let the newest come first; when too much came at once, the page says so. Only requests known to be reading: GET to an app that the tool knows, or a Notion query or search. For another app that surely only reads, put `"reads": true` beside the path |
 | `{"button": true}` | `auto.py start FLOW` |
 
-Steps: `youtube_upload`, `facebook_video`, `instagram_reel`, `each`, `app`, `message` (webhook), `voice`, `move`, `program`. `{file}`, `{name}`, `{folder}`, `{today}`, `{meta.title}`, `{item...}` and earlier results such as `{yt.link}` can be used in any setting.
+Steps: `youtube_upload`, `facebook_video`, `instagram_reel`, `each`, `app`, `message` (webhook), `voice`, `move`, `program`. `{file}`, `{name}`, `{folder}`, `{today}`, `{meta.title}`, `{item...}` and earlier results such as `{yt.link}` can be used in any setting. A step's `"name"` may not be `file`, `folder`, `name`, `today`, `sum`, `meta`, `item`, a number, or a name that stands twice.
 
 ```json
 {"do": "app", "account": "my-bot", "method": "POST", "path": "sendMessage", "json": {"chat_id": "123", "text": "Done: {yt.link}"}}
@@ -56,9 +56,11 @@ YouTube gets it first, privately and without a question (set `"ask": true` there
 
 ## It asks before others can see something
 
-- **Always waits for your yes:** public, unlisted or planned videos, every Instagram reel, a step whose file path came from a message, an app or a program, and every `app` or `message` step to YouTube, Facebook, Instagram, Threads, X, TikTok, LinkedIn, Pinterest and similar places, unless it is known to be only reading.
+- **Always waits for your yes:** public, unlisted or planned videos, every Instagram reel, a step in which text from a message, an app or a program stands in a path, `args`, `url`, `path` or `query`, and every `app` or `message` step to YouTube, Facebook, Instagram, Threads, X, TikTok, LinkedIn, Pinterest and similar places, unless it is known to be only reading.
 - **Waits unless the step says `"ask": false`:** private uploads, messages and changes in other apps, also those that send on GET, such as Telegram.
-- **Does not wait unless `"ask": true`:** reading from a known app (a GET to any other address counts as sending), `program`, `voice`, `move`.
+- **Does not wait unless `"ask": true`:** reading from a known app (a GET to any other address counts as sending), `filter` and the like, `program`, `voice`, `move`.
+
+Text from outside never decides the account, the channel, the method, the server of a `url` or which program is started: such a flow is refused.
 
 The page shows what will be sent. If the text, the address or a file in it changes after your yes, it asks again. A yes counts only for the text that your page was showing.
 
@@ -76,14 +78,30 @@ The page shows what will be sent. If the text, the address or a file in it chang
 
 ## Security: what is closed, and what is not
 
-- The page listens only on this computer, refuses other websites, and wants a secret with every button press. The secret is new at each start and stands only in the page.
+- The page listens only on this computer, refuses other websites, and wants a secret with every button press. The secret is new at each start and stands only in the page. The page opens only in a browser that came in through `private/open.html`, a file that only you can read. Its link works once and is not left in the history. Everyone else sees only how to open it.
 - The folder with the keys is closed to other users: `chmod` on Mac and Linux, `icacls` on Windows. No step may read or send a file from it, also not through links or "..".
 - Keys are blacked out in faults, questions and messages. They go only to the address they belong to, never along a redirect.
-- **Not stopped:** a program that runs under your own user name can read the page, its secret and the key files. Another user of the same computer can open the page while the tool runs, and press its buttons. An administrator can read everything. The keys are not encrypted on the disk. A `program` step can do whatever you can. On a USB stick without file rights (FAT, exFAT) the folder cannot be closed. So use it only on your own computer with a password, and keep the disk encrypted.
+- **Not stopped:** a program that runs under your own user name can read the page, its secret and the key files. Whoever sits at your open browser can press the buttons. The cookie of the page is also sent to other programs on this same address (127.0.0.1) if you open their pages in the same browser while the tool runs; never open such a page of another user. An administrator can read everything. The keys are not encrypted on the disk. A `program` step can do whatever you can. On a USB stick without file rights (FAT, exFAT) the folder cannot be closed. So use it only on your own computer with a password, and keep the disk encrypted.
+
+## Making flows on the page
+
+"নিজের কাজ বানান বা বদলান" opens the builder (`build.py`, `build.html`, `catalog.json`). It saves flows switched off; switching on is a separate press. Flows can be copied and removed there; a removed one is kept in `private/removed-flows`. It works with folders inside your own user folder, and on another disk once you have opened that disk on the page. Own tables (`table`) can be downloaded from the first page as CSV. Steps with `program` are only written by hand.
+
+No app has been tried with a real account yet, and the page says so at each. Set `"tried": true` in `apps.json` after a real one has worked.
+
+## Updating
+
+Stop the tool, then copy `private/` and your own `flows/*.json` from the old folder into the new one. `private/auto.db` knows which films were sent. With a new, empty list the tool asks before it touches any film that lay in the folder before.
+
+## Tests
+
+`python3 test_auto.py` (the tool), `test_attack3.py` (an independent tester's attacks), `test_logic.py`, `test_build.py`, `test_page.py` (browser). All of them side by side: `python3 test_all.py`, or `python3 test_all.py 3` for three times in a row.
 
 ## A new kind of step
 
 One line in `STEPS` in `auto.py`: its name, what it does, its fields, whether it sends something out (`public`, `sends` or `own`), its checks before the question, and the class with its tests in `test_auto.py`. A test fails when something of this is missing.
+
+A module of its own (such as `logic.py`) gives `STEPS`, `Box`, `Stop`, `Later`, and if it likes `Wrong`, `MISSING`, `faults(step)` and `prepare(db)`. Its name stands in the list beside `join_steps` in `auto.py`. Each step is `run(p, ctx, box)` and returns a dict of results, `Stop(reason)` or `Later(until, note)`. It may be looked at earlier than `until`, at least every 7 hours, and then returns `Later` again. `repeat=False`: never done again after a break. `shared=True`: `box.db` is open in the same transaction that writes down that the step is done. Without these files the tool works all the same.
 
 ## Starting it every day
 

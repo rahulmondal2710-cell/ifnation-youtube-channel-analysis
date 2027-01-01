@@ -1368,7 +1368,7 @@ class Page(Base):
     def ask(self, method, path, body=None, **heads):
         c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=5)
         try:
-            c.request(method, path, body, {**({'Content-Type': 'application/json', 'X-Auto-Key': self.srv.key} if method == 'POST' else {}), **{k.replace('_', '-'): v for k, v in heads.items()}})
+            c.request(method, path, body, {'Cookie': self.srv.cookie, **({'Content-Type': 'application/json', 'X-Auto-Key': self.srv.key} if method == 'POST' else {}), **{k.replace('_', '-'): v for k, v in heads.items()}})
             r = c.getresponse()
             return r.status, r.read()
         finally:
@@ -1446,7 +1446,7 @@ class SecondAttack(Base):
         shown = self.run1('asking')['note']
         for _ in range(2):
             c = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
-            c.request('POST', '/yes/1', json.dumps({'shown': shown}), {'Content-Type': 'application/json', 'X-Auto-Key': srv.key})
+            c.request('POST', '/yes/1', json.dumps({'shown': shown}), {'Content-Type': 'application/json', 'X-Auto-Key': srv.key, 'Cookie': srv.cookie})
             c.getresponse().read(), c.close()
             self.work()
         self.assertEqual([x[3] for x in world.log], [b'"first"'])
@@ -1590,7 +1590,7 @@ class Insta(Base):
         self.e = auto.Engine()
         self.work()
         self.run1('done')
-        self.assertEqual([x[1].split('?')[0] for x in world.log], ['/graph/17841', '/graph/17841/media'])
+        self.assertEqual([x[1].split('?')[0] for x in world.log], ['/graph/17841', '/graph/7000', '/graph/17841/media'])  # the upload itself tells; a caption may be that of another video
 
     def test_publish_lost_for_good(self):
         self.start()
@@ -2079,7 +2079,7 @@ class Locks(Base):
         self.addCleanup(srv.server_close), self.addCleanup(srv.shutdown)
         for size in ('²', '৫', '-1', '1_0', '+1', '9' * 5000):
             with socket.create_connection(('127.0.0.1', port), 5) as s, mock.patch.object(sys, 'stderr') as err:
-                s.sendall(f'POST /yes/1 HTTP/1.0\r\nHost: 127.0.0.1:{port}\r\nX-Auto-Key: {srv.key}\r\nContent-Type: application/json\r\nContent-Length: {size}\r\n\r\n'.encode('latin-1' if size == '²' else 'utf-8'))
+                s.sendall(f'POST /yes/1 HTTP/1.0\r\nHost: 127.0.0.1:{port}\r\nX-Auto-Key: {srv.key}\r\nCookie: {srv.cookie}\r\nContent-Type: application/json\r\nContent-Length: {size}\r\n\r\n'.encode('latin-1' if size == '²' else 'utf-8'))
                 got = b''
                 while more := s.recv(4096):  # to the end: hanging up early makes a fault of its own
                     got += more
@@ -2120,7 +2120,7 @@ class Starters(Base):
 
     def test_every_step_is_registered_in_full(self):
         readme = (self.here / 'README.md').read_text('utf-8')
-        for name, s in auto.STEPS.items():
+        for name, s in ((k, s) for k, s in auto.STEPS.items() if k not in auto.JOINED):
             with self.subTest(name):
                 self.assertIn(s.out, ('public', 'sends', 'own'))
                 self.assertTrue(s.fields)
@@ -2134,17 +2134,29 @@ class Starters(Base):
         port, seen = free_port(), self.dir / 'seen'
         browser = self.dir / 'browser'
         browser.write_text(f'#!/bin/sh\necho "$1" > "{seen}"\n'), browser.chmod(0o755)
-        p = subprocess.Popen(['sh', str(self.here / 'start.sh'), '--port', str(port)], cwd='/', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        p = subprocess.Popen(['sh', str(self.here / 'start.sh'), '--port', str(port)], cwd='/', stdout=open(out := self.dir / 'out', 'wb'), stderr=subprocess.STDOUT,
                              env={**os.environ, 'AUTO_DATA': str(self.dir / 'new'), 'AUTO_FLOWS': str(self.flows), 'BROWSER': str(browser)})
         try:
             end = time.time() + 10
             while not (seen.exists() and seen.read_text()) and time.time() < end:
                 time.sleep(0.05)
-            self.assertEqual(seen.read_text().strip(), f'http://127.0.0.1:{port}/')
-            with urllib.request.urlopen(f'http://127.0.0.1:{port}/') as r:
-                self.assertIn(b'auto-key', r.read())
+            door = self.dir / 'new' / 'open.html'
+            self.assertEqual(seen.read_text().strip(), door.as_uri())  # no secret in a command line, which other users can read
+            self.assertEqual(urllib.request.urlopen(re.search('http://127[^"]+', door.read_text())[0]).status, 200)
+            seen.unlink()  # started again while it runs: only the page opens
+            r = subprocess.run(['sh', str(self.here / 'start.sh'), '--port', str(port)], cwd='/', capture_output=True, text=True, timeout=10,
+                               env={**os.environ, 'AUTO_DATA': str(self.dir / 'new'), 'AUTO_FLOWS': str(self.flows), 'BROWSER': str(browser)})
+            self.assertIn('already running', r.stderr)
+            end = time.time() + 5
+            while not seen.exists() and time.time() < end:
+                time.sleep(0.05)
+            self.assertEqual(seen.read_text().strip(), door.as_uri())
         finally:
             p.kill(), p.wait()
+        said = out.read_bytes()
+        secrets = [x.encode() for x in re.findall(r'once=([\w-]+)', door.read_text())]
+        self.assertIn(b'open.html', said)
+        self.assertFalse([x for x in secrets if x in said or b'once=' in said])
 
     @unittest.skipIf(os.name == 'nt', 'a shell')
     def test_start_sh_without_a_new_python(self):
@@ -2165,6 +2177,485 @@ class Starters(Base):
         for k, a in auto.APPS.items():
             for field in a['ask']:
                 self.assertRegex(page, rf'\b{field}:', k)
+
+
+class Ground(Base):
+    """Stage 0 of the plan: outside text, names, the door of the page, lists of several pages, and the hooks for other parts."""
+    def tell(self, **kw):
+        return {'do': 'app', 'account': 'app', 'method': 'POST', 'path': 'x', 'ask': False, **kw}
+
+    def test_outside_text_in_a_command_or_address_always_asks(self):
+        world.api['/api/x'] = world.api['/api/list'] = (200, {})
+        item = {'item': {'t': 'hello'}, 'name': '7'}
+        hook = {'do': 'message', 'url': 'https://hook.test/a', 'json': {}, 'ask': False}
+        for step in ({'do': 'program', 'args': [sys.executable, '-c', 'print(1)', '{item.t}']}, {'do': 'program', 'args': [sys.executable, '-c', 'print(1)', 'x{name}'], 'ask': False},
+                     self.tell(path='x/{item.t}'), self.tell(query={'q': ['{item.t}']}), {**self.tell(path='list', query={'q': '{item.t}'}), 'method': 'GET'}, {**hook, 'url': 'https://hook.test/a?x={item.t}'}):
+            with self.subTest(step):
+                self.assertEqual(self.by_hand(step, ctx=item)['state'], 'asking')
+        out = {'do': 'program', 'name': 'গান', 'args': [sys.executable, '-c', 'print("x")']}
+        self.assertEqual(self.by_hand(out, {'do': 'program', 'args': [sys.executable, '-c', 'print(1)', '{গান.text}']})['state'], 'asking')
+        self.assertEqual(world.log, [])
+        self.assertEqual(self.by_hand(self.tell(path='x', query={'q': '{meta.t}'}), ctx={'meta': {'t': 'own'}})['state'], 'done')
+        self.assertEqual(self.by_hand(self.tell(json='{item.t}'), ctx=item)['state'], 'done')  # a harmless text, and the owner chose not to be asked
+
+    def test_outside_text_never_decides_where_to(self):
+        item, when = {'item': {'t': 'evil.test', 'm': 'DELETE'}}, {'app': {'account': 'app', 'path': 'l'}}
+        msg = lambda url: {'do': 'message', 'url': url, 'json': {}}
+        for bad in (msg('{item.t}'), msg('https://{item.t}/a'), msg('https://my{item.t}'), msg('https://x.test:{item.t}/a'), msg('https://x.test{item.t}/a'), msg('https://x.test\\{item.t}/a'), {'do': 'program', 'args': ['{item.t}', 'a']}, {'do': 'program', 'args': '{item.t}'},
+                    self.tell(method='{item.m}'), self.tell(account='{item.t}'), self.yt(channel='{item.t}'), {**Facebook.step, 'page': '{item.t}'}):
+            with self.subTest(bad):
+                self.assertTrue(auto.flow_faults({'when': when, 'steps': [bad]}))
+                self.assertTrue(auto.flow_faults({'when': when, 'steps': [{'do': 'each', 'steps': [bad]}]}))
+                r = self.by_hand(bad, ctx=item)  # a run from before this check
+                self.assertEqual((r['state'], 'not come from outside' in r['note']), ('failed', True), r['note'])
+        for good in (msg('https://x.test/{item.t}'), msg('https://x.test?a={item.t}'), self.tell(path='{item.t}')):
+            self.assertEqual(auto.flow_faults({'when': when, 'steps': [good]}), [])
+
+    def test_outside_text_stays_one_piece_of_the_address(self):
+        p = self.e.filled(self.tell(path='pages/{item.t}/x?a={item.t}&b={meta.u}'), {'item': {'t': '../a?b=1&c#d{item.z}'}, 'meta': {'u': 'a/b'}})
+        self.assertEqual(p['path'], 'pages/..%2Fa%3Fb%3D1%26c%23d%7Bitem.z%7D/x?a=..%2Fa%3Fb%3D1%26c%23d%7Bitem.z%7D&b=a/b')
+        with self.assertRaisesRegex(Stop, 'path is not valid'):
+            places.app_request({'base': 'https://a.test/'}, p)
+
+    def test_reserved_names(self):
+        ok = {'do': 'program', 'args': ['x']}
+        faults = lambda *names: auto.flow_faults({'when': {'button': True}, 'steps': [{**ok, 'name': n} for n in names]})
+        for good in ('yt', 'my-not'[:2], 'গান', 'a_1', ''):
+            self.assertEqual(faults(good), [], good)
+        for bad in (*auto.BUILT_IN, '1', '২', '_own', 'a.b', 'a b', '{x}', 5, ['x']):
+            self.assertTrue(faults(bad), bad)
+        self.assertIn('choose another', faults('meta')[0])
+        self.assertIn('stands twice', faults('a', 'a')[0])
+        self.assertIn('choose another', auto.flow_faults({'when': {'button': True}, 'steps': [{'do': 'each', 'steps': [{**ok, 'name': 'file'}]}]})[0])
+
+    def test_older_run_with_a_reserved_name(self):
+        """It was begun before this check. The program must not become "meta", nor "file"."""
+        r = self.by_hand({'do': 'program', 'name': 'meta', 'args': [sys.executable, '-c', 'print(1)']}, ctx={'meta': {'title': 'own'}})
+        self.assertEqual((r['state'], json.loads(r['ctx'])['meta']), ('done', {'title': 'own'}))
+
+    def test_name_taken_over_by_outside_text(self):
+        """{mv.file} is the owner's own only as long as the move made it."""
+        own = auto.own_names([{'do': 'move', 'name': 'mv'}, {'do': 'app', 'name': 'mv'}], {})
+        self.assertNotIn('mv', own)
+        self.assertIn('1', own)
+
+    # ---- the door
+
+    def door(self):
+        self.srv = auto.web(self.e, free_port())
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.addCleanup(self.srv.server_close), self.addCleanup(self.srv.shutdown)
+        return self.srv
+
+    def ask(self, method, path, body=None, **heads):
+        c = http.client.HTTPConnection('127.0.0.1', self.srv.server_port, timeout=5)
+        try:
+            c.request(method, path, body, {k.replace('_', '-'): v for k, v in heads.items()})
+            r = c.getresponse()
+            return r.status, r.read().decode(), r.headers
+        finally:
+            c.close()
+
+    def link(self):
+        return '/open?' + re.search(r'/open\?([\w=-]+)', (self.data / 'open.html').read_text())[1]
+
+    def test_page_only_by_the_link(self):
+        srv = self.door()
+        name = srv.cookie.partition('=')[0]
+        for path in ('/', '/list', '/build', '/x', '/open?once=', '/open?once=None', '/open'):
+            for more in ({}, {'Cookie': f'{name}=x'}, {'Cookie': f'{name}='}, {'Cookie': 'auto1=' + srv.cookie.partition('=')[2]}, {'X_Auto_Key': srv.key}):
+                s, text, heads = self.ask('GET', path, **more)
+                self.assertEqual((s, 'start.bat' in text, heads['Set-Cookie']), (200 if path == '/' else 403, True, None), (path, more))
+                self.assertFalse(srv.key in text or srv.cookie.partition('=')[2] in text)
+        self.assertEqual(self.ask('POST', '/connect', '{}', X_Auto_Key=srv.key, Content_Type='application/json')[0], 403)
+        srv.invite()
+        link = self.link()
+        self.assertEqual(self.ask('GET', link, Origin='http://evil.test')[0], 403)
+        s, text, heads = self.ask('GET', link)
+        self.assertEqual((s, heads['Set-Cookie']), (200, srv.cookie + '; HttpOnly; SameSite=Strict; Path=/'))
+        self.assertNotIn(srv.key, text)
+        self.assertEqual(self.ask('GET', link)[0], 403, 'the link worked twice')
+        self.assertNotEqual(self.link(), link)
+        self.assertIn(srv.key, self.ask('GET', '/', Cookie='a=b; ' + srv.cookie)[1])
+        self.assertEqual(self.ask('GET', '/', Cookie=srv.cookie, Origin='http://evil.test')[0], 403)
+        self.assertEqual(self.ask('POST', '/connect', '{}', Cookie=srv.cookie, Content_Type='application/json')[0], 403)  # the cookie alone presses no button
+        self.assertEqual(self.ask('GET', self.link())[0], 200)
+        if os.name != 'nt':
+            self.assertEqual((self.data / 'open.html').stat().st_mode & 0o77, 0)
+
+    def test_link_used_at_the_same_moment(self):
+        srv = self.door()
+        srv.invite()
+        srv.invite = lambda: None  # no new link, which would end the old one anyway
+        link, got = self.link(), []
+        t = [threading.Thread(target=lambda: got.append(self.ask('GET', link)[0])) for _ in range(8)]
+        [x.start() for x in t], [x.join() for x in t]
+        self.assertEqual(sorted(got), [200] + [403] * 7)
+
+    # ---- lists of several pages
+
+    def test_more_new_things_than_one_look_reads(self):
+        got = {'results': [{'id': 1}], 'has_more': True}
+        world.api['/api/l'] = lambda n: (200, got)
+        self.flow('n', {'app': {'account': 'app', 'path': 'l'}, 'list': 'results'}, {'do': 'program', 'args': [sys.executable, '-c', '1']})
+        t, tick = datetime.now().astimezone(), iter(range(0, 1000, 5))
+
+        def look(**new):
+            got.update(new)
+            self.e.look(t + timedelta(minutes=next(tick)))
+            f = self.e.listing()['flows']['n']
+            return bool(f['missed']), f['pages']
+        self.assertEqual(look(), (False, True))
+        self.assertEqual(look(results=[{'id': 2}, {'id': 1}]), (False, True))
+        self.assertEqual(look(results=[{'id': 5}, {'id': 4}], has_more=False), (False, False))  # all of them are here
+        self.assertEqual(look(results=[{'id': 9}, {'id': 8}], has_more=True), (True, True))
+        self.e = auto.Engine()
+        self.assertEqual(look(results=[{'id': 9}]), (True, True))  # it stays on the page
+        self.assertEqual(len(self.runs()), 5)
+
+    def test_who_says_that_there_is_more(self):
+        for out, heads, url, more in (({'has_more': True}, {}, '', True), ({'next_cursor': None}, {}, '', False), ({'response_metadata': {'next_cursor': 'x'}}, {}, '', True), ({'response_metadata': {'next_cursor': ''}}, {}, '', False),
+                                      ([], {'Link': '<https://a>; rel="next"'}, '', True), ([], {}, 'https://api.github.com/x', False), ({'offset': 'x'}, {}, '', True), ({}, {}, 'https://api.airtable.com/v0/', False), ([], {}, 'https://a.test/', None)):
+            self.assertEqual(places.more_pages(out, heads, url), more, (out, heads, url))
+
+    # ---- the hooks
+
+    def part(self, fields='x', **do):
+        """A stand-in for logic.py."""
+        import collections
+        import types
+        kind = collections.namedtuple('Step', 'run fields out test check repeat shared missing')
+        m = types.ModuleType('part')
+        m.__dict__.update(Stop=collections.namedtuple('Stop', 'reason'), Later=collections.namedtuple('Later', 'until note', defaults=['']), Wrong=type('Wrong', (Exception,), {}), MISSING=object(),
+                                  Box=collections.namedtuple('Box', 'mem run step now db'), faults=lambda s: [] if 'bad' not in s else ['ভুল'])
+        m.STEPS = {k: kind(f(m) if f.__code__.co_argcount == 1 else f, {fields: 1}, 'own', 'X', lambda p: None, 'once' not in k, 'shared' in k, True) for k, f in do.items()}
+        for d in (auto.STEPS, auto.JOINED):
+            x = mock.patch.dict(d)
+            x.start(), self.addCleanup(x.stop)
+        auto.join_steps(m)
+        return m
+
+    def test_stop_and_wrong_of_a_part(self):
+        m = self.part(halt=lambda p, c, b: m.Stop('শর্ত মেলেনি'), odd=lambda p, c, b: 1 / 0, wrong=lambda p, c, b: exec('raise E("লেখা নেই")', {'E': m.Wrong}), plain=lambda p, c, b: {'got': p['x'] is m.MISSING, 'text': c['meta']['a']})
+        for do, state, note in (('halt', 'stopped', 'শর্ত মেলেনি'), ('wrong', 'failed', 'লেখা নেই'), ('odd', 'failed', 'Unexpected: ZeroDivisionError: division by zero')):
+            r = self.by_hand({'do': do}, {'do': 'program', 'args': ['x']})
+            self.assertEqual((r['state'], r['note'], r['n']), (state, note, 0))
+        r = self.by_hand({'do': 'plain', 'name': 'a', 'x': '{meta.none}'}, ctx={'meta': {'a': 5}})
+        self.assertEqual((r['state'], json.loads(r['ctx'])['a']), ('done', {'got': True, 'text': 5}))
+        self.assertIn('ভুল', auto.flow_faults({'when': {'button': True}, 'steps': [{'do': 'halt', 'bad': 1}]})[0])
+        self.assertEqual(self.by_hand({'do': 'plain', 'x': 1, 'ask': True}, ctx={'meta': {'a': 1}})['state'], 'asking')
+
+    def test_long_wait(self):
+        """Ten days: it survives restarts, is no try, and the clock of the run is not taken for a wrong one."""
+        now, real = [time.time()], auto.time.time
+        def rest(p, c, box):
+            looks.append(box.now)
+            end = box.mem.setdefault('end', box.now + 10 * 86400)
+            return {} if box.now >= end else m.Later(end, 'অপেক্ষা চলছে')
+        looks, m = [], self.part(rest=rest)
+        with mock.patch.object(auto.time, 'time', lambda: now[0]):
+            self.e.add('w', {'steps': [{'do': 'rest'}]}, 'x', {})
+            self.e.work(), self.e.work(), self.e.work()
+            self.assertEqual(len(looks), 1, 'it did not wait')
+            r = self.run1('ready')
+            self.assertEqual((r['tries'], r['note']), (0, 'অপেক্ষা চলছে'))
+            start = now[0]
+            while now[0] < start + 10 * 86400 - 3600:
+                now[0] += 3600
+                self.e = auto.Engine()
+                self.e.work()
+                self.assertEqual(self.run1('ready')['tries'], 0)
+            self.assertLess(len(looks), 50)
+            now[0] += 3600
+            self.e.work()
+            self.run1('done')
+        self.assertIs(auto.time.time, real)
+
+    def test_wait_until_the_past_does_not_spin(self):
+        looks, m = [], self.part(rest=lambda p, c, b: looks.append(1) or m.Later(0))
+        self.e.add('w', {'steps': [{'do': 'rest'}]}, 'x', {})
+        for _ in range(5):
+            self.e.work()
+        self.assertEqual(len(looks), 1)
+
+    def test_shared_step_is_whole_or_nothing(self):
+        def write(p, c, box):
+            self.assertTrue(box.db.in_transaction)
+            box.db.execute('CREATE TABLE IF NOT EXISTS t(run TEXT, step TEXT)')
+            box.db.execute('INSERT INTO t VALUES(?,?)', (box.run, str(box.step)))
+            return {}
+        self.part(shared=write)
+        with mock.patch.object(self.e, 'finish', side_effect=RuntimeError('power')):
+            self.by_hand({'do': 'shared'})
+        self.assertEqual(self.e.q("SELECT 1 FROM sqlite_master WHERE name='t'"), [])
+        self.e.answer(1, 'again')
+        self.work()
+        self.assertEqual(len(self.e.q('SELECT * FROM t')), 1)
+        self.run1('done')
+
+    def test_step_that_may_not_be_repeated(self):
+        did = []
+        self.part(once=lambda p, c, b: did.append(1) or {})
+        self.e.add('k', {'steps': [{'do': 'once'}]}, 'x', {})
+        self.e.q("UPDATE runs SET mem='{\"sending\": true}'")
+        self.work()
+        self.assertEqual((self.run1('failed')['n'], did), (0, []))
+        self.e.answer(1, 'resend')
+        self.work()
+        self.assertEqual((self.run1('done')['n'], did), (1, [1]))
+
+    def test_same_name_of_two_steps_is_refused(self):
+        with self.assertRaises(ValueError):
+            self.part(move=lambda p, c, b: {})
+        self.assertIs(auto.STEPS['move'].run, auto.move_file)
+
+    def test_builder_gets_its_requests(self):
+        srv, got = self.door(), []
+
+        def handle(tool, engine, method, path, body, key):
+            got.append((tool is auto, engine is self.e, method, path, body, key == srv.key))
+            return {'/build': (200, 'text/html', b'page'), '/build/save': (409, 'application/json', b'{}'), '/build/odd': None}.get(path) if path != '/build/fault' else 1 / 0
+        with mock.patch.object(auto, 'build', mock.Mock(handle=handle, PAGE=__file__)):
+            self.assertEqual(self.ask('GET', '/build')[0], 403)
+            self.assertEqual(self.ask('POST', '/build/save', '{}', Cookie=srv.cookie, Content_Type='application/json')[0], 403)
+            self.assertEqual(self.ask('GET', '/build', Cookie=srv.cookie, Origin='http://evil.test')[0], 403)
+            self.assertEqual(got, [])
+            self.assertEqual(self.ask('GET', '/build?x=1', Cookie=srv.cookie)[:2], (200, 'page'))
+            self.assertEqual(self.ask('POST', '/build/save', '{"a":1}', Cookie=srv.cookie, X_Auto_Key=srv.key, Content_Type='application/json')[0], 409)
+            self.assertEqual(got, [(True, True, 'GET', '/build', b'', True), (True, True, 'POST', '/build/save', b'{"a":1}', True)])
+            self.assertEqual([self.ask('GET', p, Cookie=srv.cookie)[0] for p in ('/build/odd', '/build/fault', '/builder')], [404, 500, 404])
+            self.assertTrue(self.e.listing()['builder'])
+        with mock.patch.object(auto, 'build', None):
+            self.assertEqual(self.ask('GET', '/build', Cookie=srv.cookie)[0], 404)
+            self.assertFalse(self.e.listing()['builder'])
+
+    def test_works_without_the_other_parts_and_with_broken_ones(self):
+        here, alone = Path(auto.__file__).parent, self.dir / 'alone'
+        alone.mkdir()
+        for f in ('auto.py', 'places.py', 'meta.py', 'bangla.py', 'page.html', 'apps.json'):
+            shutil.copy(here / f, alone)
+        look = lambda: subprocess.run([sys.executable, '-B', '-c', 'import auto, json; e = auto.Engine(); print(json.dumps([sorted(auto.STEPS), e.warning, e.listing()["builder"]]))'], capture_output=True, text=True, cwd=alone,
+                                      env={**os.environ, 'AUTO_DATA': str(alone / 'd'), 'AUTO_FLOWS': str(alone / 'f')})
+        own = sorted(k for k in auto.STEPS if k not in auto.JOINED)
+        self.assertEqual(json.loads(look().stdout), [own, '', False])
+        (alone / 'logic.py').write_text('def (')
+        (alone / 'build.py').write_text('import nothing_such')
+        steps, warning, builder = json.loads(look().stdout)
+        self.assertEqual((steps, 'logic.py' in warning, 'build.py' in warning, builder), (own, True, True, False))
+
+    @unittest.skipUnless('table' in auto.JOINED, 'no logic.py')
+    def test_table_and_a_computer_that_goes_off(self):
+        """Killed inside the step, just before it is all written down, just after, and at the very end: one row, never none and never two."""
+        code = """if 1:
+            import os, sys
+            import auto
+            where, real, n = sys.argv[1], auto.Engine.finish, [0]
+            def finish(self, r, step, ctx, out):
+                if where == 'before' and step['do'] == 'table':
+                    os._exit(7)
+                real(self, r, step, ctx, out)
+                if where == 'inside' and step['do'] == 'table':
+                    os._exit(7)  # all written, but the transaction is still open
+            auto.Engine.finish = finish
+            together = auto.Engine.joined
+            def joined(self, r, step, *a):
+                together(self, r, step, *a)
+                if where == 'after' and step['do'] == 'table':
+                    os._exit(7)
+            auto.Engine.joined = joined
+            e = auto.Engine()
+            e.work(), e.work(), e.work()"""
+        for where in ('before', 'inside', 'after'):
+            self.e.add(where, {'steps': [{'do': 'table', 'action': 'add', 'table': 't', 'row': {'a': where}}, {'do': 'filter', 'rules': [{'value': 'x', 'is': 'equals', 'with': 'x'}]}]}, where, {})
+            p = subprocess.run([sys.executable, '-B', '-c', code, where], cwd=Path(auto.__file__).parent, env={**os.environ, 'AUTO_DATA': str(self.data), 'AUTO_FLOWS': str(self.flows)}, capture_output=True, text=True)
+            self.assertEqual(p.returncode, 7, p.stderr)
+            self.assertEqual(len(self.e.q('SELECT 1 FROM table_rows WHERE cells LIKE ?', f'%{where}%')), 1 if where == 'after' else 0)
+            self.e = auto.Engine()
+            self.work()
+            self.assertEqual(len(self.e.q('SELECT 1 FROM table_rows WHERE cells LIKE ?', f'%{where}%')), 1)
+        self.assertEqual({r['state'] for r in self.runs()}, {'done'})
+
+    @unittest.skipUnless('wait' in auto.JOINED, 'no logic.py')
+    def test_real_wait_over_restarts_and_clock_jumps(self):
+        now = [time.time()]
+        with mock.patch.object(auto.time, 'time', lambda: now[0]):
+            def turn(hours):
+                now[0] += hours * 3600
+                self.e = auto.Engine()
+                for _ in range(4):
+                    self.e.work()
+                return self.run1()
+            self.e.add('w', {'steps': [{'do': 'wait', 'for': '5 hours'}]}, 'x', {})
+            self.assertEqual(turn(0)['state'], 'ready')
+            self.assertEqual(turn(1)['state'], 'ready')
+            self.assertEqual(turn(24 * 365)['state'], 'ready', 'one wrong look at the clock ended the wait')
+            self.assertEqual(turn(-24 * 365)['state'], 'ready')
+            for _ in range(12):
+                r = turn(1)
+            self.assertEqual((r['state'], r['tries']), ('done', 0), r['note'])
+
+    @unittest.skipUnless('table' in auto.JOINED, 'no logic.py')
+    def test_table_for_a_spreadsheet(self):
+        self.by_hand({'do': 'table', 'action': 'add', 'table': 'আমার খাতা', 'row': {'নাম': '=1+1'}})
+        srv, path = self.door(), '/table/' + urllib.parse.quote('আমার খাতা')
+        self.assertEqual(self.e.listing()['tables'], [{'name': 'আমার খাতা', 'rows': 1}])
+        self.assertEqual(self.ask('GET', path)[0], 403)
+        self.assertEqual(self.ask('GET', path, Cookie=srv.cookie, Origin='http://evil.test')[0], 403)
+        s, text, heads = self.ask('GET', path, Cookie=srv.cookie)
+        self.assertEqual((s, heads['Content-Type'].split(';')[0], heads['Content-Disposition']), (200, 'text/csv', 'attachment; filename="table.csv"'))
+        self.assertIn('নাম', text)
+        self.assertNotIn('"=1+1"', text)
+        for bad in ('/table/', '/table/none', '/table/..%2Fauto.db', "/table/x'%20OR%201=1", '/table/%ff%00'):
+            self.assertEqual(self.ask('GET', bad, Cookie=srv.cookie)[0], 404, bad)
+
+    @unittest.skipUnless('wait' in auto.JOINED, 'no logic.py')
+    def test_with_the_real_logic(self):
+        steps = [{'do': 'filter', 'rules': [{'value': '{meta.title}', 'is': 'contains', 'with': 'গান'}]}, {'do': 'format', 'name': 'f', 'action': 'trim', 'value': '{meta.title}'}, {'do': 'table', 'action': 'add', 'table': 'গান', 'row': {'নাম': '{f.text}'}},
+                 {'do': 'wait', 'for': '2 ঘণ্টা'}]
+        self.assertEqual(auto.flow_faults({'when': {'button': True}, 'steps': steps}), [])
+        self.assertEqual(self.by_hand(*steps, ctx={'meta': {'title': 'গল্প'}})['state'], 'stopped')
+        r = self.by_hand(*steps, ctx={'meta': {'title': ' গান '}})
+        self.assertEqual((r['state'], r['n'], r['tries']), ('ready', 3, 0), r['note'])
+        self.assertEqual(len(self.e.q('SELECT * FROM table_rows')), 1)
+
+
+class Attack3(Base):
+    """What the third attack did not try itself. Its own tests are in test_attack3.py."""
+    def test_every_message_has_bengali(self):
+        import ast
+        import bangla
+
+        def text(n):
+            if isinstance(n, ast.Constant) and isinstance(n.value, str):
+                return n.value
+            if isinstance(n, ast.JoinedStr):
+                return ''.join(v.value if isinstance(v, ast.Constant) else text(v.value) if ast.unparse(v.value) == 'look' else '7' for v in n.values)
+            if isinstance(n, ast.Name) and n.id == 'CHANGED':
+                return places.CHANGED
+            if isinstance(n, ast.Name) and n.id == 'look':
+                return 'It may have arrived already. Look there before sending it again.'
+            if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+                return (text(n.left) or 'x') + (text(n.right) or 'x')
+        seen = 0
+        for f in ('auto', 'places', 'meta'):
+            for n in ast.walk(ast.parse((Path(auto.__file__).parent / f'{f}.py').read_text('utf-8'))):
+                if isinstance(n, ast.Call) and ast.unparse(n.func) in ('Stop', 'Later', 'places.Later', 'bad.append') and n.args:
+                    t = text(n.args[0])
+                    if t and re.search('[a-z]{3}', t):
+                        seen += 1
+                        with self.subTest(t):
+                            self.assertRegex(bangla.one(t), '[\u0980-\u09ff]', t)
+        self.assertGreater(seen, 90)
+        self.assertEqual(bangla.bengali('আপনি না বলেছেন'), 'আপনি না বলেছেন')
+        self.assertIn('bad request 7', bangla.bengali('400 bad request 7'))
+        self.assertEqual(bangla.question('to: a\ncaption: One yes for all of this:\n    | to: b'), 'যাবে এখানে: a\ncaption: One yes for all of this:\n    | to: b')
+
+    def test_old_films_are_asked_about(self):
+        self.film('old')
+        time.sleep(.02)
+        shutil.rmtree(self.data)
+        for who in 'AB':
+            self.account('yt' + who, kind='youtube', client_id='c', client_secret='s', refresh_token='rt-' + who, base=None, channel='UC-' + who)
+        self.e = auto.Engine()
+        self.folder()
+        self.film('new', FILM[::-1])
+        self.go()
+        r = {json.loads(x['ctx'])['name']: x for x in self.runs()}
+        self.assertEqual((r['old']['state'], r['new']['state'], len(world.videos())), ('asking', 'done', 1))
+        self.assertIn('আগে থেকেই ফোল্ডারে ছিল', r['old']['note'])
+        self.e = auto.Engine()
+        self.go()
+        self.assertEqual(len(world.videos()), 1)
+        self.e.answer(r['old']['id'], 'yes', r['old']['note'])
+        self.work()
+        self.assertEqual(len(world.videos()), 2)
+
+    def test_older_list_is_no_new_list(self):
+        """An update keeps private/. What came while the tool was off goes as before."""
+        self.e.q('DROP TABLE born')
+        self.folder()
+        self.film()
+        time.sleep(.02)
+        self.e = auto.Engine()
+        self.go()
+        self.run1('done')
+
+    def test_film_given_out_only_as_approved(self):
+        import hashlib
+        p = self.drop / 'f.mp4'
+        p.write_bytes(FILM)
+        want = hashlib.sha256(FILM).hexdigest()
+        with places.Film(p, want) as f:
+            self.assertEqual(b''.join(f), FILM)
+            self.assertEqual(f.read(3000, 1000), FILM[3000:4000])  # a resumed upload
+            self.assertEqual(f.read(4000, 1000), FILM[4000:])
+        with places.Film(p, 'other') as f:
+            self.assertEqual(f.read(0, 4000), FILM[:4000])
+            self.assertRaises(Stop, f.read, 4000, 1000)
+        st = p.stat()
+        p.write_bytes(FILM[:-1] + b'x')  # as long, and with the old time: only the sum tells
+        os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
+        with places.Film(p, want, [st.st_size, st.st_mtime_ns]) as f:
+            self.assertRaises(Stop, list, f)
+        p.write_bytes(FILM)
+        with places.Film(p, want) as f:
+            p.with_suffix('.x').write_bytes(FILM[::-1])
+            os.replace(p.with_suffix('.x'), p)
+            self.assertRaises(Stop, list, f)
+
+    def test_upload_address(self):
+        with mock.patch.object(places, 'GOOGLE', 'https://www.googleapis.com'):
+            for good in ('https://www.googleapis.com/upload/youtube/v3/videos?upload_id=x', 'https://youtube.googleapis.com/x', 'https://googleapis.com:443/x'):
+                self.assertEqual(places.upload_address(good), good)
+            for bad in ('http://www.googleapis.com/x', 'https://googleapis.com.evil.test/x', 'https://evil.test/googleapis.com/', 'https://a@evil.test/', 'https://evilgoogleapis.com/', 'https://www.googleapis.com@evil.test/', 'https://www.googleapis.com\\@evil.test/',
+                        'https://www.googleapis.com:8443/', HOME + '/x', '/x', ''):
+                self.assertRaises(Stop, places.upload_address, bad)
+
+    def test_refused_or_unclear(self):
+        say = lambda **e: json.dumps({'error': e}).encode()
+        self.assertEqual([places.refused(s, d) for s, d in ((400, say(code=100)), (400, b'x'), (401, b''), (429, b''), (400, say(code=1)), (400, say(code=2)), (403, say(code=5, is_transient=True)), (408, b''), (500, b''), (302, b''))],
+                         [True] * 4 + [False] * 6)
+
+    def test_wrong_numbers_are_told_before_a_film_comes(self):
+        self.folder('up', self.yt(channel='UC-X'), {**Facebook.step, 'page': 'PAGE-NUMBER'}, self.yt(account='none', name='n2'))
+        n = self.e.listing()['flows']['up']['notes']
+        self.assertEqual(len(n), 3)
+        self.assertIn('PAGE-NUMBER', n[1])
+        self.assertIn('জোড়া হয়নি', n[2])
+
+    def test_only_the_address_is_taken_from_a_corrected_flow(self):
+        self.folder('up', self.yt(account='none', privacy='private'))
+        self.film()
+        self.go()
+        self.run1('failed')
+        self.folder('up', self.yt(privacy='public', title='Other'))
+        self.e.answer(1, 'again')
+        self.work()
+        s, = world.videos()
+        self.assertEqual((s['meta']['status']['privacyStatus'], s['meta']['snippet']['title']), ('private', META['title']))
+
+    def test_progress_while_a_film_is_read(self):
+        seen, real = [], auto.hashlib.sha256
+        p = self.drop / 'big.mp4'
+        with open(p, 'wb') as f:
+            f.truncate(80 << 20)
+        self.e.beat = 0
+
+        class Sum:
+            def __init__(s):
+                s.h = real()
+
+            def update(s, b):
+                s.h.update(b)
+                seen.append((self.e.listing()['reading'], self.e.listing()['beat']))
+
+            def hexdigest(s):
+                return s.h.hexdigest()
+        with mock.patch.object(auto.hashlib, 'sha256', Sum):
+            auto.digest(p)
+        self.assertEqual((seen[-1][0][0]['name'], seen[-1][0][0]['percent']), ('big.mp4', 95))
+        self.assertGreater(seen[-1][1], time.time() - 5)
+        self.assertEqual(self.e.listing()['reading'], [])
 
 
 if __name__ == '__main__':

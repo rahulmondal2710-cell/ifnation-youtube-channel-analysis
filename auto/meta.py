@@ -2,11 +2,11 @@
 
 Meta's own pages could not be opened on 2027-01-01. What is used here was read in search extracts of them, except where a line says "from knowledge".
 """
-import json, math, re, shutil, subprocess, urllib.parse
+import contextlib, json, math, re, shutil, subprocess, urllib.parse
 from pathlib import Path
 
 import places
-from places import Later, Stop
+from places import Film, Later, Stop, stamp
 
 GRAPH = places.address('AUTO_GRAPH', 'https://graph.facebook.com/v25.0')
 RUPLOAD = places.address('AUTO_RUPLOAD', 'https://rupload.facebook.com/ig-api-upload/v25.0')
@@ -69,7 +69,7 @@ def connect(kind, f):
 
 # ---- checks before anything is sent or asked
 
-LINK = re.compile(r'https?:|www\.|[a-z0-9-]\.(com|org|net)\b|[a-z0-9-]\.[a-z]{2,}/\w', re.I)
+LINK = re.compile(r'https?:|www\.|[a-z0-9-]\.(com|org|net|(?-i:in|co|io|me|tv|be|ly|gl|gg|to|ai|app|dev|info|biz|xyz|shop|store|online|site|website|live|link|page|club|blog|news|tech|bd|uk|edu|gov|IN|CO|IO)|ভারত|भारत)\b|[a-z0-9-]\.[a-z]{2,}/\w', re.I)
 
 
 def caption_faults(text):
@@ -206,17 +206,12 @@ def facebook_video(p, mem, keep, store):
         raise Stop('Wrong page. Nothing was sent.')
     if not mem.get('sending'):
         page_name(acc['page'], acc['token'])
-    body, heads = places.multipart({'access_token': acc['token'], 'description': p.get('description', ''), 'title': p.get('title', ''), 'published': 'true' if p.get('published') else 'false'}, 'source', path)
+    body, heads = places.multipart({'access_token': acc['token'], 'description': p.get('description', ''), 'title': p.get('title', ''), 'published': 'true' if p.get('published') else 'false'}, 'source', path, mem.get('film'))
     return {'id': json.loads(places.send_once(mem, keep, 'POST', f'{places.META}/{p["page"]}/videos', body, heads, 1800))['id']}
 
 
 def same(a, b):
     return ' '.join(str(a or '').split()) == ' '.join(str(b or '').split())
-
-
-def stamp(path):
-    st = path.stat()
-    return [st.st_size, st.st_mtime_ns]
 
 
 def instagram_reel(p, mem, keep, store):
@@ -235,11 +230,19 @@ def instagram_reel(p, mem, keep, store):
 
     def there(caption):
         posts = graph('GET', f'{me}/media?fields=id,caption,permalink&limit=25', token).get('data') or []
-        return next((x for x in posts if same(x.get('caption'), caption)), None)
+        return [x for x in posts if same(x.get('caption'), caption)]
 
     def state():
         d = graph('GET', f'{mem["container"]}?fields=status_code,status', token)
         return d.get('status_code'), str(d.get('status', ''))
+
+    def earlier():
+        """Sent afresh by the owner: did one of the earlier tries come through after all?"""
+        for c in mem.get('before') or []:
+            with contextlib.suppress(Stop):  # an upload is forgotten there after a day
+                if graph('GET', f'{c}?fields=status_code', token).get('status_code') == 'PUBLISHED':
+                    return True
+        return False
 
     def finish(ident, link=''):
         mem['id'] = ident
@@ -251,19 +254,27 @@ def instagram_reel(p, mem, keep, store):
                 pass  # it is public already; only its address is missing
         return {'id': ident, 'link': link or mine}
 
+    def published(caption):
+        """It is there. Its address is known only when just one post has this caption."""
+        try:
+            posts = there(caption)
+        except (Later, Stop, ValueError):
+            posts = []
+        return finish(posts[0]['id'], posts[0].get('permalink', '')) if len(posts) == 1 else finish('')
+
     if 'id' in mem:
         return finish(mem['id'])
     if mem.get('sending'):  # the line broke at media_publish: look for what was sent then, and never publish from here
-        if post := there(mem['caption']):
-            return finish(post['id'], post.get('permalink', ''))
-        if state()[0] == 'PUBLISHED':
-            return finish('')
+        if state()[0] == 'PUBLISHED':  # only this tells. A post with this caption may be that of another video
+            return published(mem['caption'])
         mem['looks'] = mem.get('looks', 0) + 1
         keep(mem)
         if mem['looks'] % 4:
             raise Later('The connection broke while publishing. It is not seen on Instagram yet; looking again.', 2)
         raise Stop('The connection broke while publishing, and it was not seen on Instagram. It may still come. Look there before sending it again.')
 
+    if earlier():
+        return finish('')
     path = Path(p['video'])
     places.keep_out(path, store)
     check_reel(p)
@@ -285,15 +296,14 @@ def instagram_reel(p, mem, keep, store):
         mem.update(container=ident, about=about)
         keep(mem)
         try:
-            with open(path, 'rb') as f:  # the answer also names an address; ours is used, so that the token cannot be led elsewhere
-                s, _, d = places.call('POST', f'{RUPLOAD}/{ident}', f,
+            with Film(path, mem.get('film'), film) as f:  # the answer also names an address; ours is used, so that the token cannot be led elsewhere
+                s, _, d = places.call('POST', f'{RUPLOAD}/{ident}', iter(f),
                                       {'Authorization': 'OAuth ' + token, 'offset': '0', 'file_size': str(film[0]), 'Content-Length': str(film[0]), 'Content-Type': 'application/octet-stream'}, 600)
-            if s >= 300:
-                fault(s, d)
-            if json.loads(d).get('success') is False:
-                raise Later('Instagram did not take the video.')
-            if stamp(path) != film:
-                raise Stop('The video file was changed during the upload. Nothing was published.')
+                if s >= 300:
+                    fault(s, d)
+                if json.loads(d).get('success') is False:
+                    raise Later('Instagram did not take the video.')
+                f.check()
         except (Later, Stop, ValueError, OSError):
             forget()
             raise
@@ -301,8 +311,7 @@ def instagram_reel(p, mem, keep, store):
         keep(mem)
     code, why = state()
     if code == 'PUBLISHED':
-        post = there(p['caption'])
-        return finish(post['id'], post.get('permalink', '')) if post else finish('')
+        return published(p['caption'])
     if code == 'EXPIRED':
         forget()
         raise Later('The upload was over a day old and has ended. It is sent afresh.', 1)
@@ -313,6 +322,8 @@ def instagram_reel(p, mem, keep, store):
         raise Later('Instagram is still preparing the video.', 1)  # Meta asks for one look a minute
     if there(p['caption']):
         raise Stop('A post with this same caption is already on Instagram. Nothing was published.')
+    if earlier():
+        return finish('')
 
     def clear():
         mem.pop('sending', None)

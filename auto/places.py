@@ -39,11 +39,82 @@ def hide(text):
     return text
 
 
+def readable(text):
+    """Names and the password in "Basic ..."."""
+    try:
+        both = base64.b64decode(text, validate=True).decode()
+        return [both, both.partition(':')[2]]
+    except ValueError:
+        return []
+
+
 def remember(acc):
     found = [acc.get(k) for k in ('token', 'refresh_token', 'client_secret', 'key')] + re.findall(r'/bot([^/]+)', str(acc.get('base') or ''))
     for v in (acc.get('headers') or {}).values() if isinstance(acc.get('headers'), dict) else ():
-        found.append(str(v).split(' ')[-1])
-    secret.update(s for s in found if isinstance(s, str) and len(s) >= 8)
+        last = str(v).split(' ')[-1]
+        found += [last, *(readable(last) if str(v).lower().startswith('basic ') else [])]
+    found = [s for s in found if isinstance(s, str) and len(s) >= 8]
+    secret.update(found + [urllib.parse.quote(s, safe='') for s in found] + [urllib.parse.unquote(s) for s in found])
+
+
+CHANGED = 'The video file was changed during the upload.'
+
+
+def stamp(path):
+    st = os.stat(path)
+    return [st.st_size, st.st_mtime_ns]
+
+
+class Film:
+    """A file that is opened once and sent from there. Its last piece is given out only when the whole is what the owner said yes to (want, a sha256),
+    so that a file replaced at any moment before or during the sending never becomes a video."""
+    def __init__(self, path, want=None, was=None):
+        try:
+            self.path, self.f = path, open(path, 'rb')
+        except OSError as e:
+            raise Stop(f'The file is not there: {path} ({e.strerror})')
+        self.stamp, self.want = stamp(self.f.fileno()), want
+        self.size, self.at, self.sum = self.stamp[0], 0, hashlib.sha256()
+        if was and was != self.stamp:
+            self.f.close()
+            raise Stop(CHANGED)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        self.f.close()
+
+    def check(self):
+        try:
+            if stamp(self.f.fileno()) == self.stamp == stamp(self.path):
+                return
+        except OSError:
+            pass
+        raise Stop(CHANGED)
+
+    def read(self, pos, n):
+        """The piece at pos. What stands before it is counted into the sum too, also when an earlier try had sent it."""
+        if pos < self.at:
+            self.at, self.sum = 0, hashlib.sha256()
+        self.f.seek(self.at)
+        while self.at < pos:
+            b = self.f.read(min(1 << 20, pos - self.at))
+            if not b:
+                raise Stop(CHANGED)
+            self.sum.update(b)
+            self.at += len(b)
+        b = self.f.read(min(n, self.size - pos))
+        self.sum.update(b)
+        self.at += len(b)
+        self.check()
+        if not b or self.at >= self.size and self.want and self.sum.hexdigest() != self.want:
+            raise Stop(CHANGED)
+        return b
+
+    def __iter__(self):
+        while self.at < self.size:
+            yield self.read(self.at, 1 << 20)
 
 
 def keep_out(path, store):
@@ -117,6 +188,16 @@ def call(method, url, body=None, headers=None, timeout=120):
         raise Later(f'No connection: {why}', arrived=not isinstance(why, NoDoor))
 
 
+def refused(status, data):
+    """Did the server surely not do it? Not after 408, and some apps answer "400, please try again" to what they have taken."""
+    try:
+        e = json.loads(data)['error']
+        unclear = e.get('code') in (1, 2) or e.get('is_transient')  # Meta
+    except (ValueError, KeyError, TypeError, AttributeError):
+        unclear = False
+    return 400 <= status < 500 and status != 408 and not unclear
+
+
 def send_once(mem, keep, method, url, body, heads, timeout=120, repeat=False):
     """For whatever must not happen twice. A mark is written down first, and goes only when surely nothing arrived."""
     def clear():
@@ -139,7 +220,7 @@ def send_once(mem, keep, method, url, body, heads, timeout=120, repeat=False):
         raise
     if s < 300:
         return d
-    if not 400 <= s < 500 and not repeat:
+    if not refused(s, d) and not repeat:
         raise Stop(f'The answer was {s}. {look}')
     clear()
     explain(s, d)
@@ -355,6 +436,8 @@ def connect(store, app, name, f):
 
         def finish():
             t = wait()
+            if kind != 'signin' and 'scope' in t and set(c['scopes'].split()) - set(str(t['scope']).split()):  # Google lets people leave boxes unticked
+                raise Stop('Google did not get every permission. Sign in again and tick every box.')
             data = {'kind': kind, 'client_id': c['client_id'], 'client_secret': c['client_secret'], 'refresh_token': t['refresh_token'], 'base': base}
             if c.get('token_url'):
                 data['token_url'] = c['token_url']
@@ -378,21 +461,23 @@ def connect(store, app, name, f):
     save(store, name, {'kind': 'app', 'base': base, 'headers': heads})
 
 
-def multipart(fields, field, path):
-    """(body, headers) that send a large file without loading it into memory."""
+def multipart(fields, field, path, want=None):
+    """(body, headers) that send a large file without loading it into memory. want: see Film."""
     edge = secrets.token_hex(16)
     clean = re.sub(r'[^\w.-]', '_', path.name, flags=re.ASCII)
     head = b''.join(f'--{edge}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in fields.items())
     head += f'--{edge}\r\nContent-Disposition: form-data; name="{field}"; filename="{clean}"\r\nContent-Type: {mimetypes.guess_type(path.name)[0] or "application/octet-stream"}\r\n\r\n'.encode()
     tail = f'\r\n--{edge}--\r\n'.encode()
 
+    was = stamp(path)
+
     def body():
         yield head
-        with open(path, 'rb') as f:
-            while b := f.read(1 << 20):
-                yield b
+        with Film(path, want, was) as film:
+            yield from film
+            film.check()  # without its tail the request is not whole, and nothing comes of it
         yield tail
-    return body(), {'Content-Type': 'multipart/form-data; boundary=' + edge, 'Content-Length': str(len(head) + path.stat().st_size + len(tail))}
+    return body(), {'Content-Type': 'multipart/form-data; boundary=' + edge, 'Content-Length': str(len(head) + was[0] + len(tail))}
 
 
 def app_request(acc, p):
@@ -406,6 +491,25 @@ def app_request(acc, p):
     if p.get('query'):
         url += ('&' if '?' in url else '?') + urllib.parse.urlencode(p['query'])
     return str(p.get('method', 'GET')).upper(), url
+
+
+def more_pages(out, heads, url):
+    """Does the app say that there are more results than it gave? None when it does not say."""
+    if 'rel="next"' in str(heads.get('Link') or ''):
+        return True
+    if parts(url)[0] == 'api.github.com' or heads.get('X-WP-TotalPages'):
+        return False
+    if isinstance(out, dict):
+        inner = out.get('response_metadata')  # Slack
+        for d in (out, inner if isinstance(inner, dict) else {}):
+            for k in ('has_more', 'next_cursor', 'nextPageToken', 'offset', 'next'):  # Notion, Google, Airtable and others
+                if d.get(k):
+                    return True
+                if k in d:
+                    return False
+        if parts(url)[0] == 'api.airtable.com' or parts(url)[0].endswith('googleapis.com'):  # they leave the word out at the end
+            return False
+    return None
 
 
 def app_call(p, mem, keep, store, must_read=False):
@@ -425,14 +529,15 @@ def app_call(p, mem, keep, store, must_read=False):
         keep_out(f, store)
         if not f.is_file():
             raise Stop(f'The file is not there: {f}')
-        body, more = multipart(p.get('form') or {}, p.get('file_field', 'file'), f)
+        body, more = multipart(p.get('form') or {}, p.get('file_field', 'file'), f, mem.get('film'))
         heads.update(more)
     elif p.get('form'):
         body, heads['Content-Type'] = urllib.parse.urlencode(p['form']).encode(), 'application/x-www-form-urlencoded'
     elif 'json' in p:
         body, heads['Content-Type'] = json.dumps(p['json']).encode(), 'application/json'
+    pages = None
     if reads:
-        s, _, d = call(method, url, body, heads)
+        s, pages, d = call(method, url, body, heads)
         if s >= 300:
             explain(s, d)
     else:
@@ -445,7 +550,7 @@ def app_call(p, mem, keep, store, must_read=False):
         mem.pop('sending', None)
         keep(mem)
         raise Stop('The app refused: ' + str(out.get('error', '')))
-    return {'answer': out}
+    return {'answer': out, 'more': more_pages(out, pages, url)} if must_read else {'answer': out}
 
 
 def my_channel(token):
@@ -501,6 +606,24 @@ def check_video(p):
         raise Stop('; '.join(bad))
 
 
+def upload_address(url):
+    """Google names the address for the pieces. The key goes along, so it must be Google's own."""
+    if not (GOOGLE.startswith('http:') and url.startswith(GOOGLE + '/') or re.match(r'https://([a-z0-9-]+\.)*googleapis\.com(:443)?/', url)):
+        raise Stop('The address for the upload is not one of Google. Nothing was sent there.')
+    return url
+
+
+PLACES = {'youtube_upload': ('channel', 'channel'), 'facebook_video': ('page', 'page'), 'instagram_reel': ('instagram', 'Instagram account')}
+
+
+def right_place(do, p, store):
+    """Seen without a network: does the number in the flow belong to the connected account?"""
+    k, word = PLACES[do]
+    acc = load(store, str(p.get('account')))
+    if acc.get(k) and acc[k] != p.get(k):  # without one it is asked at the app itself
+        raise Stop(f'Wrong {word}: the flow says {p.get(k)}, but {p.get("account")} is {acc.get("title") or ""} ({acc[k]}). Nothing was sent.')
+
+
 def youtube_upload(p, mem, keep, store):
     """mem is what an earlier try remembered; keep(mem) writes it down before anything risky."""
     def enter():
@@ -532,7 +655,7 @@ def youtube_upload(p, mem, keep, store):
             mem.pop('url', None)  # the title or text was corrected; a half upload never becomes a video
         pos = 0
         if 'url' in mem:
-            s, h, d = call('PUT', mem['url'], b'', {**auth, 'Content-Range': f'bytes */{size}'})
+            s, h, d = call('PUT', upload_address(mem['url']), b'', {**auth, 'Content-Range': f'bytes */{size}'})
             if s in (200, 201):
                 mem['id'] = json.loads(d)['id']
             elif s == 308:
@@ -556,18 +679,20 @@ def youtube_upload(p, mem, keep, store):
                            {**auth, 'Content-Type': 'application/json; charset=utf-8', 'X-Upload-Content-Length': str(size), 'X-Upload-Content-Type': 'video/*'})
             if s != 200 or not h.get('Location'):
                 explain(s, d)
-            mem.update(url=h['Location'], size=size, about=mark)
+            mem.update(url=upload_address(h['Location']), size=size, about=mark)
             keep(mem)
-        renewed, film = False, (path.stat().st_size, path.stat().st_mtime_ns)
-        with open(path, 'rb') as f:
+        renewed = False
+        with Film(path, mem.get('film')) as film:
             while 'id' not in mem:
-                f.seek(pos)
-                part = f.read(CHUNK)
-                if (path.stat().st_size, path.stat().st_mtime_ns) != film or not part:  # before the last piece it is no video yet
+                try:
+                    if film.size != size:
+                        raise Stop(CHANGED)
+                    part = film.read(pos, CHUNK)
+                except Stop:  # before the last piece it is no video yet
                     if not mem.get('sent_all'):
                         mem.pop('url', None)
                         keep(mem)
-                    raise Stop('The video file was changed during the upload. Look at the channel before sending it again.')
+                    raise Stop(CHANGED + ' Look at the channel before sending it again.')
                 if pos + len(part) >= size and not mem.get('sent_all'):
                     mem['sent_all'] = True
                     keep(mem)
