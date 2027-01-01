@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>স্বরঘর ডিজিটাল দোকান</title>
+<meta name="claude:search" content="A Bengali online shop for digital products: voiceovers, audiobooks and e-books, video templates, printables and a voice service. Visitors play voice samples on a drawn gramophone and read what each product will contain. Red, yellow and white storefront in Bengali. Not on sale yet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;800&family=Hind+Siliguri:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0d0b);--ink:light-dark(#2a0f0c,#ffeee2);--red:light-dark(#c4241c,#8f1712);--sun:#ffc629;--soft:light-dark(#ffe9e2,#35150f);--line:light-dark(#e7b9ac,#6b2f24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Hind Siliguri","Noto Sans Bengali",sans-serif;overflow-x:clip}
+h1,h2,h3,.logo{font-family:"Baloo Da 2","Noto Sans Bengali",sans-serif;font-weight:800;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:25px}p{margin:10px 0;max-width:62ch}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+a{color:inherit}:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+header{background:var(--red);color:#fff;padding-top:16px;overflow:clip}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center}nav .logo{font-size:26px;margin-right:auto}nav a{text-decoration:none;padding:10px 0;font-weight:600}nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin-top:24px}
+.hero svg{width:100%;display:block;max-height:520px}
+#disc{transform-origin:215px 404px;transform-box:view-box}.on #disc{animation:s 2.4s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+button{font:600 17px "Hind Siliguri","Noto Sans Bengali",sans-serif;min-height:48px;padding:8px 20px;border:2px solid #fff;border-radius:6px;background:none;color:#fff;cursor:pointer}
+button[aria-pressed=true],button:hover{background:var(--sun);border-color:var(--sun);color:#2a0f0c}
+#say{min-height:3.4em}
+.note{background:var(--sun);color:#2a0f0c;padding:14px max(5vw,16px)}.note p{max-width:1240px;margin:auto}
+article{display:grid;grid-template-columns:96px 1.1fr 1fr;gap:8px 32px;padding:30px 0;border-top:2px solid var(--line)}article:last-child{border-bottom:2px solid var(--line)}
+article svg{width:96px;height:96px}ul{margin:0;padding-left:20px}li{margin:4px 0}.st{font-weight:600;margin-top:10px}.st span{background:var(--soft);padding:4px 10px;border-radius:4px}
+.soft{background:var(--soft)}ol{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}ol li{border-top:6px solid var(--red);padding-top:12px;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px 56px}details{border-bottom:2px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:14px 0}
+footer{background:var(--red);color:#fff}
+@media(max-width:820px){.hero,.two{grid-template-columns:1fr}.hero svg{max-height:360px}article{grid-template-columns:64px 1fr}article svg{width:64px;height:64px}article>div:last-child{grid-column:1/-1}ol{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){ol{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.on #disc{animation:none}}
+</style></head><body>
+<header class="band"><div class="in">
+<nav aria-label="প্রধান"><span class="logo">স্বরঘর</span><a href="#products">প্রোডাক্ট</a><a href="#how">কীভাবে কিনবেন</a><a href="#faq">প্রশ্ন</a></nav>
+<div class="hero"><div>
+<h1>বাংলায় গলা, গল্প আর ডিজাইন, এক দোকানে</h1>
+<p>ভিডিওর ভয়েসওভার, ছোটদের গল্পের বই, ভিডিও টেমপ্লেট আর ঘরে ছাপার জিনিস। ফাইল নামান, কাজে লাগান।</p>
+<div class="pick" id="pick" role="group" aria-label="গলার নমুনা শুনুন"></div>
+<p id="say" aria-live="polite">একটা নমুনা বেছে নিন, গ্রামোফোনে বাজবে।</p><audio id="au" preload="none"></audio></div>
+<svg id="gram" viewBox="0 0 520 520" role="img" aria-label="পিতলের চোঙওয়ালা গ্রামোফোন">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe07a"/><stop offset="1" stop-color="#e88f12"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8a3d1d"/><stop offset="1" stop-color="#5a2210"/></linearGradient></defs>
+<circle cx="300" cy="215" r="210" fill="#fff" opacity=".1"/><circle cx="300" cy="215" r="158" fill="#fff" opacity=".1"/>
+<ellipse cx="225" cy="506" rx="205" ry="12" fill="#000" opacity=".28"/>
+<path d="M330 404C372 400 398 360 384 318C372 286 340 276 322 250L350 226C372 250 412 268 424 312C440 372 398 428 334 430Z" fill="url(#g)"/>
+<path d="M352 224C330 170 250 150 140 190C110 130 150 40 250 22C360 2 450 60 462 140C470 190 440 226 400 236C380 240 362 238 352 224Z" fill="url(#g)"/>
+<path d="M352 224C380 190 400 120 340 14M352 224C350 160 310 70 236 26M352 224C320 160 250 110 152 88M352 224C410 200 440 160 448 96" fill="none" stroke="#b9650a" stroke-width="4"/>
+<path d="M140 190C110 130 150 40 250 22C190 66 166 120 176 180Z" fill="#fff0b0"/><path d="M352 224C330 170 262 152 176 180C240 176 310 190 342 238Z" fill="#a8550a"/>
+<path d="M60 420H370V492H60Z" fill="url(#w)"/><path d="M48 410H382V428H48Z" fill="#a9522b"/><path d="M48 490H382V504H48Z" fill="#a9522b"/>
+<g fill="none" stroke="#ffc629" stroke-width="4"><path d="M215 440c-16 10-16 26 0 36c16-10 16-26 0-36zM191 458c-22-12-34 0-44 0M239 458c22-12 34 0 44 0"/><circle cx="215" cy="458" r="5" fill="#ffc629"/></g>
+<path d="M370 456H412V478" fill="none" stroke="#ffe07a" stroke-width="8" stroke-linecap="round"/><circle cx="412" cy="482" r="9" fill="#ffe07a"/>
+<g transform="translate(0 303) scale(1 .25)"><g id="disc"><circle cx="215" cy="404" r="138" fill="#1a0d0c"/><g fill="none" stroke="#5b4441" stroke-width="3"><circle cx="215" cy="404" r="118"/><circle cx="215" cy="404" r="96"/><circle cx="215" cy="404" r="74"/></g><circle cx="215" cy="404" r="48" fill="#ffc629"/><path d="M215 404L255 378A48 48 0 0 1 255 430Z" fill="#c4241c"/></g></g>
+<path d="M334 416C318 392 292 388 270 402" fill="none" stroke="#ffe07a" stroke-width="9" stroke-linecap="round"/></svg>
+</div></div></header>
+<div class="note"><p><b>এটা দোকানের খসড়া।</b> এখনও কিছু বিক্রি হচ্ছে না, দামও ঠিক হয়নি। “স্বরঘর” আপাতত একটা কাজ চালানোর নাম।</p></div>
+<main>
+<section class="band" id="products"><div class="in"><h2>যা যা থাকবে</h2><div id="list" style="margin-top:24px"></div></div></section>
+<section class="band soft" id="how"><div class="in"><h2>কেনা হবে চার ধাপে</h2><ol>
+<li><h3>দেখুন, শুনুন</h3>প্রতিটা জিনিসের নমুনা আগে দেখা বা শোনা যাবে।</li>
+<li><h3>দাম দিন</h3>পেমেন্ট হবে পেমেন্ট কোম্পানির নিজের পাতায়। আমরা কখনও পিন, পাসওয়ার্ড বা ওটিপি চাই না।</li>
+<li><h3>ফাইল নামান</h3>টাকা পৌঁছালে নামানোর লিঙ্ক আসবে। ডাকে কিছু পাঠানো হয় না।</li>
+<li><h3>সমস্যা হলে জানান</h3>ফাইল না খুললে বা বর্ণনার সঙ্গে না মিললে আমাদের লিখবেন।</li></ol></div></section>
+<section class="band" id="faq"><div class="in two"><div><h2>সোজা কথা</h2><p>লেখা, ছবি আর গলা তৈরিতে এআই ব্যবহার হয়, আর প্রতিটা জিনিসের বর্ণনায় সেটা লেখা থাকবে। বিক্রির আগে লাইসেন্স, বানান আর ফাইল আলাদা করে যাচাই হবে।</p></div><div>
+<details open><summary>গলাগুলো কি আসল মানুষের?</summary><p>না, কম্পিউটারে তৈরি। কোনো মানুষের গলা তাঁর লিখিত অনুমতি ছাড়া নকল করা হবে না।</p></details>
+<details><summary>নিজের ইউটিউব ভিডিওতে ব্যবহার করা যাবে?</summary><p>সেটাই উদ্দেশ্য। কোন জিনিস কোথায় ব্যবহার করা যাবে, তা প্রতিটার লাইসেন্সে লেখা থাকবে।</p></details>
+<details><summary>কবে থেকে কেনা যাবে?</summary><p>তারিখ এখনও ঠিক হয়নি। যে জিনিস যাচাই পেরোবে, সেটাই আগে আসবে।</p></details></div></div></section></main>
+<footer class="band"><div class="in"><span class="logo" style="font-size:30px">স্বরঘর</span><p>যোগাযোগ, শর্ত, গোপনীয়তা আর টাকা ফেরতের পাতা বিক্রি শুরুর আগে এখানে যোগ হবে।</p></div></footer>
+<script>{
+const $=i=>document.getElementById(i);
+// A product can be bought only when it has passed product-checker, the owner has accepted it, and buy holds the payment company's https link.
+const products=[
+{n:'বাংলা ভয়েসওভার প্যাক',d:'গল্প, ভক্তিমূলক পাঠ আর বিজ্ঞাপনের জন্য তৈরি গলা। ইউটিউবার আর ছোট ব্যবসার জন্য।',l:['WAV আর MP3 ফাইল','বলা কথার লেখা','হিন্দি ও ইংরেজিও'],i:'<path d="M36 20a12 12 0 0 1 24 0v26a12 12 0 0 1-24 0z" fill="#ffc629"/><path d="M26 42a22 22 0 0 0 44 0M48 64v16M34 80h28"/>'},
+{n:'গল্পের অডিওবুক ও ই-বুক',d:'ছোটদের জন্য একেবারে নতুন গল্প, পড়া আর শোনা দুটোই।',l:['EPUB আর PDF','অধ্যায় ধরে অডিও','প্রতি পাতায় ছবি'],i:'<path d="M48 26C36 16 22 16 12 20v52c10-4 24-4 36 6c12-10 26-10 36-6V20c-10-4-24-4-36 6z" fill="#ffc629"/><path d="M48 26v52"/>'},
+{n:'ভিডিও টেমপ্লেট',d:'ক্যাপশন, ইন্ট্রো, শেষ পর্দা আর থাম্বনেইলের তৈরি নকশা।',l:['লম্বা ভিডিও ও শর্টস, দুই মাপ','বাংলা অক্ষরে পরীক্ষা করা','ছবিসহ ব্যবহারের নিয়ম'],i:'<path d="M12 22h72v52H12z" fill="#ffc629"/><path d="M40 36v24l20-12z" fill="#c4241c"/>'},
+{n:'ঘরে ছাপার জিনিস',d:'বাংলা ক্যালেন্ডার, পূজার কার্ড আর ছোটদের কাজের পাতা।',l:['A4 আর US Letter, PDF','কম কালির সংস্করণ','তারিখ দুটো পঞ্জিকায় মেলানো'],i:'<path d="M16 22h64v58H16z" fill="#ffc629"/><path d="M16 38h64M32 14v14M64 14v14M30 52h8M46 52h8M62 52h6M30 66h8M46 66h8"/>'},
+{n:'লেখা থেকে গলা, অনলাইনে',d:'লেখা দিন, গতি আর আবেগ বাছুন, অডিও নামান।',l:['বাংলা, হিন্দি, ইংরেজি','মাসিক দামে','সবার শেষে আসবে'],i:'<path d="M12 38v20M26 26v44M40 14v68M54 30v36M68 20v56M82 40v16" stroke="#c4241c" stroke-width="7"/>'}];
+$('list').innerHTML=products.map(p=>`<article><svg viewBox="0 0 96 96" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${p.i}</svg><div><h3>${p.n}</h3><p>${p.d}</p><p class="st">${p.buy?`<a href="${p.buy}">কিনুন, ${p.price}</a>`:'<span>তৈরি হচ্ছে</span>'}</p></div><div><ul>${p.l.map(x=>`<li>${x}</li>`).join('')}</ul></div></article>`).join('');
+const voices=[
+{b:'বাংলা, শান্ত',f:'bn.mp3',t:'কিন্তু সেদিন নদীর ওপার থেকে কেউ তাঁর নাম ধরে ডাকল।'},
+{b:'বাংলা, রাগ',f:'bn-anger.mp3',t:'তুমি আমাকে মিথ্যে বলেছ! বেরিয়ে যাও এখান থেকে!'},
+{b:'হিন্দি',f:'hi.mp3',t:'एक गाँव में एक बूढ़ा नाविक रहता था।'},
+{b:'ইংরেজি',f:'en.mp3',t:'You grew up in a small town.'}];
+const au=$('au'),btn=[];let now=-1;
+const show=on=>{$('gram').classList.toggle('on',on);btn.forEach((b,i)=>b.setAttribute('aria-pressed',on&&i===now))};
+voices.forEach((v,i)=>{const b=document.createElement('button');b.id='v'+i;b.textContent=v.b;b.setAttribute('aria-pressed',false);btn.push(b);$('pick').append(b);
+b.onclick=async()=>{if(now===i&&!au.paused){au.pause();return}now=i;au.src='audio/'+v.f;$('say').textContent='“'+v.t+'”';try{await au.play()}catch(e){if(e.name!=='AbortError')$('say').textContent='নমুনাটা বাজানো গেল না। আবার চেষ্টা করুন।'}}});
+au.onplay=()=>show(true);au.onpause=au.onended=()=>show(false);
+}</script></body></html>
