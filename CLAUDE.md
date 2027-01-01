@@ -36,7 +36,7 @@ Four projects live here and are kept apart: own folder, own agents, own commits,
 | Online shop | `shop/` | `shop-manager` | products: `product-manager` (decides and instructs), `product-maker` (builds), `world-sales-watcher` (sales abroad), `language-editor`, `listing-writer`; special makers: `voiceover-maker`, `audiobook-maker`, `template-maker`, `printable-maker`; site: `shop-website`, `platform-builder`; care: `product-scout`, `india-sales-watcher`, `shop-analyst`, `product-checker`, `order-keeper`, `safety-keeper`, `money-keeper`; marketing: `marketing-manager` (lead), `shop-marketer` |
 | Automation tool | `auto/` | `automation-builder` | `flow-maker`, `connection-keeper`, `automation-watcher` |
 
-`ceo` (owner, 2027-01-01) sees over all four projects and keeps `docs/business_board.md`. The leads above keep their own work and report to it. `designer` leads the look of everything and keeps `shop/brand/`. `finance-manager` looks after the money of everything.
+`ceo` (owner, 2027-01-01) sees over all four projects and keeps `docs/business_board.md`. The leads above keep their own work and report to it. `designer` leads the look of everything and keeps `shop/brand/`. `finance-manager` looks after the money of everything, with `bill-watcher`, `book-keeper` and `money-keeper`.
 
 All work is divided (owner, 2027-01-01): each agent gets its own task and its own output folder, no two do the same thing, and the lead checks every result before it is reported. Files for sale go in `shop/out/`, which git ignores, never into this public repository.
 

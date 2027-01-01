@@ -20,10 +20,10 @@ Every day: `ceo` (board, what is stuck), `automation-watcher` (once the automati
 | --- | --- | --- |
 | Monday | `channel-manager`, `topic-picker`, `marketing-manager`, `earning-manager` | the week's plan |
 | Tuesday | `shop-manager`, `product-manager`, `product-scout`, `shop-website` | shop and next product |
-| Wednesday | `safety-keeper`, `platform-builder`, `automation-builder`, `connection-keeper` | security, tools, sign-ins that will end |
+| Wednesday | `safety-keeper`, `bill-watcher`, `automation-builder`, `platform-builder` and `connection-keeper` in turn | security, tools, sign-ins that will end |
 | Thursday | `channel-analyst`, `india-sales-watcher` and `world-sales-watcher` in turn, `shop-analyst`, `product-maker` | results and market |
 | Friday | `bhaktir-pradip`, `flow-maker`, `shop-marketer`, and in turn `audiobook-maker`, `printable-maker`, `template-maker` | next pieces of work |
-| Saturday | `product-checker`, `designer`, `uploader`, `money-keeper` | what is finished: check, look, prepare the upload, costs |
+| Saturday | `product-checker`, `designer`, `uploader`, `book-keeper` and `money-keeper` in turn | what is finished: check, look, prepare the upload, costs |
 | Sunday | `earning-manager`, `finance-manager`, `language-editor`, `listing-writer`, `ceo` | the week on one page; texts for what passed the check |
 
 **On hold by the owner since 2027-01-01:** `voice-tool-builder`, `voice-director`, `voice-tester`, `voice-cloner`, `model-scout`, `voiceover-maker`. They get Friday again when the owner says so.
