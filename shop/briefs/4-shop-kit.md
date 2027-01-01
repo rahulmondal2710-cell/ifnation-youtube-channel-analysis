@@ -21,9 +21,9 @@ Ordered by the owner on 2027-01-01. Checked by `originality-keeper`: change, bot
 Ready sentences in each language, written as a shopkeeper would write them. An old price shown beside an offer must be one really charged: say so in one line. Keeps nothing unless asked; then on this device only.
 
 ## B
-1. Add things: name, number, price. 2. See the sum. 3. Picture or print. Only the last 200 bills are kept, on this device. Bill numbers run on and are never given twice. Backup button, a reminder after every 20 bills, way back from the backup. A mistake is cancelled, not rubbed out.
+1. Add things: name, number, price. 2. See the sum. 3. Picture or print. Bills stay on this device for at least a year of 40 a day, grouped by day, never deleted silently (changed 2027-01-02). Bill numbers run on and are never given twice. Backup button, a reminder after every 20 bills, way back from the backup. A mistake is cancelled, not rubbed out.
 - For shops **without** a GST number only. Heading "Bill / Cash Memo". No tax line, no GST number, never "tax invoice". Before first use the page asks: "Do you have a GST number?" Yes: it says kindly that this tool is not for them.
-- No dues here: that is part C. No buyer's phone number asked.
+- A bill may show "paid" and "left to pay"; the running account of a customer is part C. No buyer's phone number asked.
 - Says plainly: clearing the browser, or a lost phone, loses the bills without a backup.
 
 ## Never claimed
