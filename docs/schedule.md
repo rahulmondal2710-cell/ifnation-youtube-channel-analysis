@@ -23,7 +23,7 @@ Every day: `ceo` (board, what is stuck), `automation-watcher` (once the automati
 | Wednesday | `safety-keeper`, `platform-builder`, `automation-builder`, `connection-keeper` | security, tools, sign-ins that will end |
 | Thursday | `channel-analyst`, `india-sales-watcher`, `shop-analyst`, `printable-maker` | results and market |
 | Friday | `bhaktir-pradip`, `audiobook-maker`, `flow-maker`, `shop-marketer` | next pieces of work |
-| Saturday | `product-checker`, `uploader`, `money-keeper` | what is finished: check, prepare the upload, costs |
+| Saturday | `product-checker`, `designer`, `uploader`, `money-keeper` | what is finished: check, look, prepare the upload, costs |
 | Sunday | `earning-manager`, `money-keeper`, `ceo` | the week on one page |
 
 **On hold by the owner since 2027-01-01:** `voice-tool-builder`, `voice-director`, `voice-tester`, `voice-cloner`, `model-scout`, `voiceover-maker`. They get Friday again when the owner says so.
