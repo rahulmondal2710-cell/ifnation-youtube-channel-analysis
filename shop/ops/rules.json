@@ -1,0 +1,22 @@
+{
+ "our_pages": [],
+ "shared_domains": ["myinstamojo.com", "gumroad.com"],
+ "products": {
+  "activity":  {"folder": "printable", "files": {"*.pdf": 4},
+                "editions": {"bn": ["."], "hi": ["hi"], "en": ["en"]}},
+  "storybook": {"folder": "book", "files": {"*.pdf": 1, "*.epub": 1},
+                "editions": {"bn": ["."], "hi": ["hi"], "en": ["en"]}},
+  "templates": {"folder": "templates", "tree": true, "files": {"*": 20},
+                "editions": {"bn": ["bangla", "shared"], "hi": ["hindi", "shared"], "en": ["english", "shared"]}},
+  "sheets":    {"folder": "sheets", "files": {"*.xlsx": 4},
+                "editions": {"hi": ["hi"], "en": ["en"]}},
+  "voicepack": {"folder": "voicepack", "tree": true, "files": {"*.mp3": 1, "*.wav": 1},
+                "editions": {"hi": ["mp3/Hindi", "wav/Hindi"], "en": ["mp3/English", "wav/English"]}}
+ },
+ "listing": {
+  "checkout": "Instamojo",
+  "labels_checked": false,
+  "fields": {"Title": "title", "Description": "description", "Price": "price", "Cover": "cover", "File to upload": "file",
+             "Type": "type", "AI note": "ai", "Refund": "refund"}
+ }
+}
