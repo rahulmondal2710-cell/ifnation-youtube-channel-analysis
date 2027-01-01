@@ -2,6 +2,8 @@
 
 Done every morning at 6:41 (India time). The owner said on 2027-01-01 that every daily instruction they give is added here. Add a line with its date; remove one only when the owner says so. Report in short, simple Bengali.
 
+Share the work out and run it at the same time: 1 and 2 to `thumbnail-maker`, 3 to `channel-doctor`, 4 to 6 to `facebook-manager`. If an agent cannot start, do its part yourself from its file in `.claude/agents/`.
+
 1. **Thumbnails** (2027-01-01). Check the newest uploads of all three channels, scheduled ones too. Where a thumbnail is missing or is only an automatic frame, make one by rule 11 in `CLAUDE.md` and upload it. Leave good ones alone. If YouTube's daily thumbnail limit stopped earlier work, continue it: finished files are in `docs/shorts_thumbs/`.
 2. **Facebook and Instagram covers** (2027-01-01). Send the owner the cover files for that day's Sundarban videos.
 3. **Repeats and guidelines** (2027-01-01). Compare new uploads with older ones; check titles, AI notes and every platform's current rules. Report; hide or delete nothing without a yes.

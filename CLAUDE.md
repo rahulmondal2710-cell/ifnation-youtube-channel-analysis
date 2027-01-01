@@ -18,7 +18,11 @@ For channel work, act as the `channel-manager` agent (`.claude/agents/channel-ma
 | `uploader` | Final checks and private upload |
 | `channel-doctor` | Finds problems on the channel and proposes the fix |
 | `owner-checks` | Watches what only the owner can settle in YouTube Studio and gives them one to-do list |
+| `thumbnail-maker` | Makes and sets thumbnails on every channel, and covers for Facebook and Instagram |
+| `facebook-manager` | Looks after the Facebook page and Instagram: captions, results, earning |
 | `bhaktir-pradip` | Runs the owner's Bengali devotional channel, ভক্তির প্রদীপ, and its Gita series |
+
+The owner wants work shared out (2027-01-01): give independent parts to the fitting agents at the same time instead of doing everything alone, and check their work before reporting it.
 
 ## Rules for everyone
 1. Only touch the channel above, and ভক্তির প্রদীপ (id `UC2TGiiPdBjdUeRi6-O5OL8w`) for work of the `bhaktir-pradip` agent. Other channels may be connected to the same account: never change them. Read the channel id back before every write.
