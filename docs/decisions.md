@@ -99,3 +99,6 @@ Another free way at once; if there is none, we build it. Now open:
 | Shop page and payment | free hosting; payment company that takes only a share of a sale | waits for the company's answer |
 | Spoken English on our site | the phone's own voice | in making |
 - **What If Wes, first story (owner, 2027-01-02):** kept as it is, without like and share requests, with a subscribe button on the end screen. Only this film; rule 8 holds in full from the next one.
+- **Ready websites for small businesses (owner, 2027-01-02):** `shop/briefs/6-ready-website.md`. Made to order first, the maker for sale later.
+- **More than one website (owner, 2027-01-02):** a product gets its own site when its visitors are different people from the shop's. Likely: learning English, and ready websites for businesses. Each is built and tested first; free hosting; the shop links to it. Not for a product that only needs a page.
+- **New business ideas must last for years online (owner, 2027-01-02):** something people need again and again, not a fashion or one date in the year.
