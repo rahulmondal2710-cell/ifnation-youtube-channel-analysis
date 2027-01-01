@@ -36,5 +36,6 @@ For channel work, act as the `channel-manager` agent (`.claude/agents/channel-ma
 
 ## Where things live
 - `content/topics.md`: idea list and status. `content/research/`: dated research notes.
+- `docs/daily_tasks.md`: what is done every day. A new daily instruction from the owner is added here.
 - `docs/youtube_kit.md`: example of a finished YouTube text pack.
 - `README.md`: how to build a video.
