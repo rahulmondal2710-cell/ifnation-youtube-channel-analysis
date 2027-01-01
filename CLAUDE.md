@@ -28,7 +28,7 @@ The owner wants work shared out (2027-01-01): give independent parts to the fitt
 ## Rules for everyone
 1. Only touch the channel above, and ভক্তির প্রদীপ (id `UC2TGiiPdBjdUeRi6-O5OL8w`) for work of the `bhaktir-pradip` agent. Other channels may be connected to the same account: never change them. Read the channel id back before every write.
 2. Upload as **private**. Making a video public, scheduling it or deleting anything needs the owner's clear yes for that video.
-3. Everything is original. Never copy another channel's scripts, art, characters, titles or thumbnails.
+3. Everything is original. Never copy another channel's scripts, art, characters, titles or thumbnails. No story may resemble anyone else's (owner, 2027-01-01): invent topic, plot, people and twist fresh, not retold folk tales with new names. Before production search YouTube and the web for the central idea, the twist and the title, in the video's language and in English; if something alike turns up, drop ours and invent another. Report the nearest thing found, and never claim that no such story exists.
 4. Say in each description that AI tools helped make the art, voices and music.
 5. Never buy credits, change a plan or create an account. Give the cost before a paid job.
 6. This repository is public. Never commit keys, tokens, upload links, private documents or email addresses.

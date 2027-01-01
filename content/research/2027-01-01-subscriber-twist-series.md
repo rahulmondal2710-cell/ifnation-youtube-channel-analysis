@@ -1,6 +1,6 @@
 # Idea: a twist series that gives a reason to subscribe (proposal, 2027-01-01)
 
-Status: accepted by the owner on 2027-01-01. The full plan for production is in the owner's private video kit. Channel: THE SUNDARBAN EXPLORER.
+Status: DROPPED on 2027-01-01. The owner wants no likeness to other stories, and a check found a known picture book (Knots on a Counting Rope) and Bengali videos about seven knots. Replaced by a new series in the owner's private video kit, which waits for their yes. What we learned about series below still holds. Channel: THE SUNDARBAN EXPLORER.
 
 ## What we found
 - YouTube Help: channels with popular series build viewers who keep returning, and returning viewers are recommended more of the channel. https://support.google.com/youtube/answer/10246996

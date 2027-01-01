@@ -15,3 +15,5 @@ Score each idea from 1 to 5 on:
 Drop any idea scoring 1 on Hook or Fresh. For the top 3 give: title (under 70 characters), one-line story, opening 5 seconds, the big twist, 5 to 10 characters, three thumbnail words, and the evidence for demand.
 
 Update `content/topics.md`. Never list a guess as evidence.
+
+Every idea is newly invented. Search for its central idea, twist and title first (rule 3 in CLAUDE.md), and give the nearest existing story with each idea. Drop ideas that resemble one.
