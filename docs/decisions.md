@@ -88,3 +88,4 @@ Full prices, never a crossed-out higher one. All are tests: we have no proof yet
 - First two tools, one file each, without internet or account: **price list and notice maker**, and **simple bill maker**. Beside them the simple credit book that is being made as the order sample; it is also prepared as a ready-made product.
 - New agents: `app-maker`, `simple-tester`.
 - Listings are written and put into the private preview only. Nothing goes live before the owner has tried it and said yes.
+- **Rule from the owner:** every product answers one real problem of real people and can be sold online. Order after the shop kit: phone made easy for parents, then the form helper. Reasons and signs: `shop/research/2027-01-01-needs-and-sales.md`.
