@@ -1,6 +1,6 @@
 # Business board
 
-Kept by `business-manager`. Public: no amounts, buyers or account details. Updated 2027-01-01.
+Kept by `ceo`. Public: no amounts, buyers or account details. Updated 2027-01-01.
 
 | Work | Who | State | What stops it / next |
 | --- | --- | --- | --- |
