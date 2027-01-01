@@ -28,6 +28,19 @@ Every day: `ceo` (board, what is stuck), `automation-watcher` (once the automati
 
 **On hold by the owner since 2027-01-01:** `voice-tool-builder`, `voice-director`, `voice-tester`, `voice-cloner`, `model-scout`, `voiceover-maker`. They get Friday again when the owner says so.
 
+**Called only when there is work** (`ceo`, 2027-01-01). Their day stays theirs; without a task on the board they are not started, because every start uses the owner's plan.
+| Agent | Why | Called when |
+| --- | --- | --- |
+| `product-scout` | the three topic finders do its work, field by field | to be joined with them |
+| `shop-analyst` | markets belong to the two sales watchers | the shop is open |
+| `money-keeper` | prices are set, costs belong to `finance-manager` | a price is looked at again |
+| `shop-marketer` | `listing-writer` writes pages, drafts for posts exist | something is on sale |
+| `book-keeper`, `order-keeper` | nothing sold yet | first payment |
+| `flow-maker`, `connection-keeper`, `automation-watcher` | the tool is not connected | first connected account |
+| `audiobook-maker` | nothing new in making | a brief or a repair |
+
+`topic-finder-learning`, `topic-finder-work`, `topic-finder-life`: one each Tuesday, in turn. `originality-keeper` and `rules-keeper`: before any work begins and before anything goes out. `earning-manager` keeps YouTube and Facebook; shop and services are with `ceo`.
+
 ## Limits of the CEO round
 Every task costs the owner Rs 0 (owner, 2027-01-01); otherwise it waits.
-At most four agents a day besides `ceo`, and at most 20 Zapier calls. Reading, checking, writing in the repository and preparing files need no yes. Posting, publishing, sending, buying, prices, accounts and changes on a channel always do. The owner gets one short message in simple Bengali with at most one question.
+At most four agents a day besides `ceo`, and at most 20 Zapier calls. Reading, checking, writing in the repository and preparing files need no yes. Posting, publishing, sending, buying, accounts and changes on a channel always do. The owner gets one short message in simple Bengali with at most one question.

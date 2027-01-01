@@ -2,6 +2,8 @@
 
 Checked 2027-01-01 by `earning-manager`. Earned so far from this plan: nothing yet. Nobody can promise an amount or a date. "Soonest" means the earliest time that could be possible, not a forecast.
 
+**Changed on 2027-01-01 by `ceo`:** for shop and services, `decisions.md` and `business_plan.md` replace the order and dates below. The activity book is being redesigned; Gumroad, KDP, Fiverr and the planner wait; the daily step for the owner comes from the launch list. The YouTube and Facebook parts stay.
+
 **How each fact was checked**
 - **[S]** = search result from the platform's own site. The page itself could not be opened today, so read it again before acting.
 - **[R]** = a colleague read the page today; see `shop/research/`.

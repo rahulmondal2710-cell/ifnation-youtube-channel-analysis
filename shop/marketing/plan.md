@@ -2,6 +2,8 @@
 
 By `marketing-manager`, 2027-01-01. Draft: nothing is posted, no account exists, nothing is on sale. Voice products are on hold and left out. Templates, spreadsheets and the design pack get a line here only after `product-checker` passes them.
 
+**Changed by `ceo`, 2027-01-01:** the activity book is being redesigned in all languages, so its texts, pages and pictures here are out of date and nothing from them is used. Later the Bengali edition goes first, see `docs/decisions.md`. Messages abroad are on hold. Every text names the three language editions as one book and the free page as a page of it.
+
 ## Push first: the Hindi activity book
 "ठुमकू की खेल-कॉपी", to parents, with one free page as the proof. Three reasons, none of them a sale:
 - Hindi and English writing books show the strongest sign in our own look at India: one printed book at Rs 179 has 2,495 ratings ([research](../research/2027-01-01-india-sales.md)). Bengali shows less.

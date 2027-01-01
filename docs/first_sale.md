@@ -1,20 +1,26 @@
 # One system first: the first sale
 
-The owner, 2027-01-01: first build one system from which earning begins. `ceo` leads it. Until the first real sale, this comes before everything else in the shop, and no new product is begun.
+The owner, 2027-01-01: first build one system from which earning begins; nothing goes live before it is shown to work and he has approved it. `ceo` leads. Until three real sales, no new product is made. Cost: Rs 0.
 
-**The system:** one finished book, one payment page, one free page to show, people the owner knows. Cost: Rs 0.
+**The system:** people the owner knows, and one thing made to order. The book follows.
 
 | Step | Who | State |
 | --- | --- | --- |
-| 1. Bengali activity book first, because the owner can read it himself; Hindi and English follow as soon as each has a reader | `ceo` | chosen, owner to accept with the reading |
-| 2. The owner reads the book and says what is wrong | owner | open |
-| 3. Last check of the files | `product-checker` | passed on 2027-01-01 |
-| 4. Instamojo Lite account and the answer on AI-made files | owner, `account-helper` | open |
-| 5. Price, licence, refund rule, name on the page: one question each | owner | open |
-| 6. Ready kit: files, cover, texts for each field of the payment page | `ceo` | ready, form not seen yet |
-| 7. The owner puts it up with the kit; no paid test, because its fee would cost the owner; the first real buyer is watched closely | owner | waits for 2 to 6 |
-| 8. First messages to people the owner knows, one by one, sent by the owner | `marketing-manager` | drafts exist |
-| 9. Sale goes into the office tool; after two weeks: what was asked, what was bought, what changes | `book-keeper`, `ceo` | waits |
+| **First: spreadsheet to order** | | |
+| 1. Offer, price, six questions | `ceo` | written |
+| 2. One Bengali sample with invented names, tested | `product-maker`, `product-checker` | to do |
+| 3. The owner opens it on a phone and in Excel | owner | after 2 |
+| 4. One yes that names every item | owner | after 3 |
+| 5. Messages to known people, one by one | owner | after 4 |
+| **Then: Bengali activity book** | | |
+| 6. **Redesign.** The owner did not accept the book on 2027-01-01: a child cannot understand it, and it does not look made for children | lead of the session | **being redesigned, waiting for the owner's word on the samples** |
+| 7. New files, cover, pictures and page texts. The present kit is out of date; only refund, complaints, privacy and licence texts stay | | after 6 |
+| 8. A child of the right age tries a page with a grown-up; no name or picture of the child is taken | owner | after 7 |
+| 9. Checks for quality, copies and rules, from the beginning | `product-checker`, `originality-keeper`, `rules-keeper` | after 7 |
+| 10. Account, after the owner has seen what its terms allow the company; **written yes to AI-made children's PDFs** | owner, `account-helper` | open |
+| 11. Page filled in but not open; then a yes of its own | owner | after 8 to 10 |
+| **Both** | | |
+| 12. Each sale into the office tool. After two weeks: what was asked, bought, changed | `book-keeper`, `ceo` | waits |
 
-Our own website is not needed for the first sale: the payment page is enough. It follows when something sells.
-A sale cannot be promised. If nobody buys in two weeks after at least 30 people have really seen the page, the offer changes, not the effort: other price, the Hindi book, or the resume set.
+A payment cannot be shown beforehand without a fee, so the first real buyer is watched closely.
+A sale cannot be promised. If nobody buys after 30 people have really seen an offer, the offer changes, not the effort.

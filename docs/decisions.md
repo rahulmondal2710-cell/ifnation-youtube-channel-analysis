@@ -1,0 +1,84 @@
+# Decisions
+
+Kept by `ceo` (CLAUDE.md rule 14). All made on 2027-01-01. Each is free, stays in our files and can be taken back by a new line with a date. **Nothing becomes public, is sent or goes on sale by this page.** The owner's order of today: first it is shown to work, then they approve, then it goes live.
+
+## Prices
+Full prices, never a crossed-out higher one. All are tests: we have no proof yet that anybody pays. Looked at again after 30 people have really seen an offer, or after two weeks, not earlier.
+
+| Thing | Price | Reason |
+| --- | --- | --- |
+| Activity book, each language | Rs 79, looked at again with the new design | 20 pages, the buyer pays for printing, printed sets cost little more; under Rs 50 the fee takes about a fifth |
+| Picture story, each language | Rs 49 | free stories are easy to find, so it must be a small step |
+| Money books, home and small shop together, each language | Rs 149 | two tools in one, for work |
+| Video templates, each language | Rs 199 | crowded market, but it saves work on every video |
+| Resume set; design pack | Rs 99; Rs 199 | noted only: both are stopped, see below |
+| Sold abroad, any product | from $5 | below that the fixed fee eats it |
+| Spreadsheet to order | Rs 499 | one file, up to three sheets, two rounds of changes. Sellers abroad ask far more; a known first buyer should not have to think long |
+
+*Take back:* before the page is filled in, or later on the payment page. Buyers who have paid are not affected.
+
+## Rules for buyers
+| Decision | Reason | Take back |
+| --- | --- | --- |
+| **Refund, files:** full price if the buyer tells us within 7 days. No reason asked | at least 3 business days are required; an easy rule builds trust in an unknown seller | for later buyers |
+| **Refund, work to order:** the buyer sees a picture of the finished file, then pays, then gets it. Does it not do what was agreed: told within 7 days, we repair it or pay all back | nobody pays for something unseen | for later orders |
+| **Complaints:** answer within 48 hours, solved within one month, by the seller in person | the rules for online sellers ask for it | only to a shorter time |
+| **Privacy:** used for the file, questions, refund and accounts only; told or deleted on request; nothing about children | the same | no |
+| **Licence, one pattern:** own use and own family; printables also one teacher with one classroom; templates may be used to earn with one's own finished work; no resale or passing on of files | the same few words everywhere. Draft marks are taken off the books. Money books and templates follow when the maker now working there is done | new wording for later buyers |
+| **New:** a buyer may give the file to a print shop for the own copy | our guide sent buyers to a print shop while the licence forbade passing the file on. Repaired in both books | no |
+| **Licence, work to order:** the buyer's to use and change for one business, not to resell; our building blocks stay ours | so that an order can become a product | by agreement |
+| Editions in other languages are named as **the same book**, in every listing, and counted as one product | they share plan and pictures | no |
+| AI named on each page, free page and offer; no promise of income, jobs or results; buyers' real lists of names never come to us | honest, and private | no |
+
+## What comes when
+| Order | What | Starts when |
+| --- | --- | --- |
+| 1 | Spreadsheet to order, for people the owner knows | the sample is seen working on a phone and in Excel |
+| 2 | Activity book, Bengali, **new design** | the owner accepts the samples, a child of that age understands it, Instamojo's **written yes** to AI-made children's PDFs |
+| 3 | Picture story, Bengali: same buyer, and the owner can read it too | two weeks after the book, and looked at again with a child's eyes |
+| 2, beside the book | Money books, Hindi and English | a person has tried them, a Hindi speaker has read them |
+| 4 | Activity book and story, Hindi, then English | the same new design; each has a reader |
+| 5 | Video templates | tried in a video editor by a person |
+| 6 | The first new product, below | step 1 of the plan is reached |
+
+**The owner did not accept the activity book (2027-01-01):** a child cannot understand it, and it does not look made for children. Our check had passed it, so the check was wrong in kind: it tested letters and files, not the child. **New rule for everything made for children:** before it is called finished, the owner has seen sample pages, and a child of that age has done one with a grown-up. No name, age or picture of the child is taken.
+
+**Changed:** the marketing plan put Hindi first. Bengali goes first because its reader is here today. Hindi probably has the larger market.
+
+**Next new product, chosen from 15 topics in three fields and compared with `made_list.md`:** *a second script for a child who already reads*, first Bengali script for Hindi readers. It is listed there only as an idea, and differs from our activity book in age, method and purpose. It has the clearest need and a date in spring. It must use none of the shared pictures. Now: a brief only, after `originality-keeper` and `rules-keeper` have said yes to it and the school rule was read at its source. Making begins when step 1 is reached; if that has not happened by 14 February, we miss this spring and choose again.
+**Second, in reserve:** *accounts for a puja or club committee*, offered as an order first. It becomes a product only if somebody orders it, and only if it is not our shop sheet with new labels. Not chosen: the phone-English course (voices are on hold), the gift book (a free app does it). The rest stays listed.
+
+## Stopped or waiting
+| What | Reason | Starts again when |
+| --- | --- | --- |
+| **Resume set** | the payment company refuses "resume writing" | written yes that a template is allowed |
+| **Design pack** | no licence, source list or sales text | finished and passed |
+| **Voice products** | on hold by the owner | the owner says so |
+| Study planner (brief 2) | small proof | it wins against the other topics |
+| Tuition book (brief 3) | a paying teacher is the best proof, so it is offered as an order | first such order |
+| Sales and messages abroad | needs the payment company's permission; tax is open | both are clear |
+| Amazon KDP, Google Play Books, Gumroad | tax forms, slow payment, clause on children | step 3 |
+| Fiverr | takes a fifth, needs reviews | one order for a known person went well |
+| Own shop page, Pinterest, shop posts | nothing to buy yet | step 2 |
+| Subtitles, small tools, affiliate links | no tested result or no buyer | step 3, by numbers |
+| More languages | no readers | ten sales in the first three, and a reader |
+
+## Name and mascot
+- The first sale runs under the seller's own name, also in the address at the payment company, without mascot and brand. **So the name holds nothing up.**
+- Chosen name and mascot appear nowhere in public, this repository included, until the official mark search and a reverse picture search are done. The first is free but asks for a one-time code, so only the owner can sign in.
+- **A clash** is a live entry, registered or pending, with the same or a very similar sounding word in any of the three scripts, or a similar picture, for software, books, online shops or teaching (classes 9, 16, 35, 41). Unclear counts as a clash.
+- Then the next name is used. It is noted privately and searched in the same sitting. The box picture stays if it is free. If both names clash, `designer` brings two new ones.
+- A clean search is a start, not a guarantee. Registering costs money and waits.
+
+## Other open points
+| Point | Decision |
+| --- | --- |
+| No answer about AI-made books | nothing is launched there. Asked again after three working days. Orders go on, they do not need it |
+| The owner does not want Instamojo's terms on credit score and use of uploads | then the book is prepared for known people only, paid by UPI, file sent by hand; `rules-keeper` looks at it first |
+| Paid test purchase | none, its fee would cost the owner. Everything before payment is shown; payment itself is proved by the first real buyer, and the launch list says so |
+| Seller details on the page | name, email, phone, postal address, as the rules seem to ask. The owner sees this before his yes |
+| Lawyer and accountant | the questions stand in `rules_list.md`. `finance-manager` looks for a free official helpdesk. No paid advice without the owner's yes |
+| Money for orders | to the owner by UPI, no fee, each in the book |
+| Readers | Bengali: the owner. Hindi and English: one person each whom they know, 10 minutes, questions by `language-editor` |
+| The owner's channels | no shop adverts for now |
+| Our tools for other people | not before 30 days of our own use without a fault |

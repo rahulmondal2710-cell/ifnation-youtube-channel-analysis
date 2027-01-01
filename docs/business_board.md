@@ -1,22 +1,38 @@
 # Business board
 
-Kept by `ceo`. Public: no amounts, buyers or account details. Updated 2027-01-01.
+Kept by `ceo`. Public: no amounts earned, buyers or account details. Updated 2027-01-01. Every line: cost Rs 0. Plan: `business_plan.md`. Decisions: `decisions.md`.
 
+**Nothing is live. Nothing goes live before the owner has seen it work and said yes.**
+
+## Now, in this order
 | Work | Who | State | What stops it / next |
 | --- | --- | --- | --- |
-| Activity book, 3 languages | `printable-maker` | passed the check | a reader for each language, paper print, licence, price |
-| Picture story, 3 languages | `audiobook-maker` | passed the check | a reader for each language, licence, price |
-| Spreadsheets, 2 languages | maker, `product-checker` | passed the check | a person opens them in Excel, Google Sheets and on a phone; Hindi reader; licence; price |
-| Video templates, 3 languages | `template-maker`, `product-checker` | being checked | then a person tries them in a video editor |
-| Design pack | maker | being made | |
-| Shop page | `shop-website` | built, three languages, its test passes | shop name, refund days, seller, free address, prices; native readers; not needed for the first sale |
-| Next products: research and briefs | `product-manager` | being made | then `product-maker` builds the first |
-| Brand: logo, colours, letters | `designer` | the owner chose name and direction 1 on 2027-01-01 | the owner looks in the official trademark search, then it goes into site, covers and posts |
-| Payment, delivery, hosting | `money-keeper` | Instamojo Lite accepted by the owner on 2027-01-01 | the owner opens the free account; ask Instamojo about AI-made files and the resume templates |
-| Packing, checks, publishing, daily watch | `platform-builder` | built, 25 tests pass | real shop address, name, contact and refund rule; real labels of the Instamojo form |
-| Office tool: money book, bills, orders, answers, backup | `finance-manager`, `book-keeper` | built, 42 tests pass | the owner tries it on a real computer; native readers for the answers |
-| Marketing plan and first posts | `marketing-manager` | drafts made | native readers; Pinterest account; nothing posted before the shop opens and the owner accepts |
-| Automation: uploads to three places | `automation-builder` | being attacked by a tester | then the owner connects YouTube first |
-| Automation: no-code page and more steps | `automation-builder` | being made | |
-| YouTube income, Sundarban channel | `owner-checks` | waiting for the owner | picture of Studio > Earn |
-| Voice tool, voice pack | `voice-tool-builder` | on hold by the owner | |
+| Spreadsheet to order: Bengali sample, "who owes what" in a small shop | `product-maker`, then `product-checker` | to do, first | then the owner opens it on a phone |
+| Activity book, Bengali | lead of the session | **being redesigned, waiting for the owner's word on the samples** | not understandable for a child; old kit out of date |
+| YouTube earning, Sundarban channel | `owner-checks` | waiting for the owner | picture of Studio > Earn; rules change on 1 February |
+| Channels without the uploading trial from 11 January | `channel-manager`, `finance-manager` | to do by 5 January | free bridge: planned times in the platforms' own pages |
+| Automation: uploads to three places, no-code page | `automation-builder` | being tested | then the owner connects YouTube first |
+
+## Next
+| Work | Who | State | What stops it / next |
+| --- | --- | --- | --- |
+| Activity book, Hindi and English | | on hold, same fault as the Bengali one | the accepted new design, then a reader for each |
+| Picture story, three languages | `product-checker` | passed the check before; to be looked at again | does a child of 5 to 8 follow it? The owner sees it before anything else is done |
+| "One book in three editions" in every listing | `listing-writer` | to do | before any second edition is sold |
+| Money books, Hindi and English | maker, `product-checker` | passed the check | tried in Excel, Google Sheets, phone; Hindi reader; draft mark off the licence |
+| Video templates | `template-maker`, `product-checker` | being checked | a person tries them in an editor; licence |
+| Brief: a second script for a child who already reads | `product-manager` | to do after 5 January | first `originality-keeper` and `rules-keeper`; school rule read at its source; made only after three sales, else dropped on 14 February |
+| Payment account and written answer on AI-made books | owner, `account-helper` | waiting, no hurry | needed for the book only |
+| Free official help for tax and seller questions | `finance-manager` | to do | questions in `rules_list.md` |
+| Name and mascot: official search, picture search | owner, `designer` | waiting for the owner | `shop/brand/` shows the name: not into git before the result |
+| Own shop page: refund 7 days, complaints, privacy, prices, new pictures | `shop-website` | built, its test passes | February |
+| Marketing drafts | `marketing-manager` | out of date for the activity book | written again with the new book |
+| Office tool | `finance-manager` | built, tests pass | the owner tries it with the first sale |
+
+## Stopped or on hold
+| Work | Why |
+| --- | --- |
+| Resume set | needs a written yes: the payment company refuses "resume writing" |
+| Design pack | licence, sources and sales text are missing |
+| Voice tool, voice pack | on hold by the owner |
+| Study planner, tuition book | see `decisions.md` |
