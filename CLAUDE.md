@@ -37,6 +37,8 @@ Four projects live here and are kept apart: own folder, own agents, own commits,
 
 All work is divided (owner, 2027-01-01): each agent gets its own task and its own output folder, no two do the same thing, and the lead checks every result before it is reported. Files for sale go in `shop/out/`, which git ignores, never into this public repository.
 
+The shop is not only in Bengali (owner, 2027-01-01): products and pages come in Bengali, Hindi and English. Each language is written for its own readers, not translated word for word, and is checked on its own.
+
 Nothing goes on sale before `product-checker` passes it and the owner accepts it. Recordings of anyone's real voice never go into this public repository.
 
 ## Rules for everyone
