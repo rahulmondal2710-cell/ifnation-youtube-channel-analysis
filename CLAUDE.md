@@ -36,6 +36,8 @@ Four projects live here and are kept apart: own folder, own agents, own commits,
 | Online shop | `shop/` | `shop-manager` | makers: `voiceover-maker`, `audiobook-maker`, `template-maker`, `printable-maker`; site: `shop-website`, `platform-builder`; care: `product-scout`, `india-sales-watcher`, `shop-analyst`, `product-checker`, `order-keeper`, `safety-keeper`, `money-keeper`; marketing: `marketing-manager` (lead), `shop-marketer` |
 | Automation tool | `auto/` | `automation-builder` | `flow-maker`, `connection-keeper`, `automation-watcher` |
 
+`business-manager` (owner, 2027-01-01) sees over all four projects and keeps `docs/business_board.md`. The leads above keep their own work and report to it.
+
 All work is divided (owner, 2027-01-01): each agent gets its own task and its own output folder, no two do the same thing, and the lead checks every result before it is reported. Files for sale go in `shop/out/`, which git ignores, never into this public repository.
 
 The owner speaks Bengali with us, but the work is for everyone (owner, 2027-01-01): reply to the owner in Bengali, and make shop products, pages and voices in Hindi, English and the other Indian languages as well as Bengali. Order: Hindi, English and Bengali first; then Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Odia, Punjabi and Assamese; then the rest. Each language is written for its own readers, not translated word for word. Each is checked on its own, and nothing in a language is sold before someone who speaks it has read or heard it.
