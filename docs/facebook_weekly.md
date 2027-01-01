@@ -3,7 +3,10 @@
 Kept by the `facebook-weekly` agent. Tasks come only from the owner's screenshot of the Professional Dashboard. Newest week on top. This file is public: no earnings or account figures.
 
 ## Week with 2027-01-01
-Source: owner's screenshot, 2027-01-01 16:23 India time. It does not show the day the week ends or what exactly counts as a comment; ask for the screen behind "This week >".
+Source: owner's screenshot, 2027-01-01 16:23 India time. Second screenshot 16:34 (Activity and status): same figures; "Every post, reel, story and comment counts."
+
+- These three targets are goals with an "Update goals" button: they can be changed in the app. Nothing there says that missing them has a penalty.
+- Separate item "Weekly progress: Build my community", 2 days remaining on 1 January, so probably until 3 January. Its tasks are not visible yet; ask the owner to open it.
 
 | Task | Target | Progress | Left | Who |
 | --- | --- | --- | --- | --- |
