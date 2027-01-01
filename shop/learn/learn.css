@@ -1,0 +1,75 @@
+/* Fits the site: colours and fonts come from ../style.css. Here only what the lessons need.
+   Their words stand on the pale tint, the learner's own words always on marigold. */
+.learn{font-size:19px;line-height:1.6;min-height:100dvh}
+.learn h1{font-size:clamp(26px,3.4vw,38px);line-height:1.35}.learn h1:focus{outline:0}
+.learn h1.l-told{font:400 21px/1.55 var(--text);text-wrap:pretty}
+.learn h1.l-quiet{font:400 19px/1.5 var(--text);color:var(--soft)}
+.learn h2{font-size:25px}.learn p{margin:10px 0}
+.l-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.l-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;max-width:1120px;margin:auto;padding-inline:16px;min-height:56px;font-size:18px}
+.l-bar a,.l-bar button{display:inline-flex;align-items:center;min-height:56px;font:inherit;color:var(--link);background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+.l-bar a:hover,.l-bar button:hover{text-decoration:underline}.l-bar .l-other{margin-inline-start:auto;min-width:56px;justify-content:flex-end}.l-other:lang(bn){font-family:'Hind Siliguri',sans-serif}.l-other:lang(hi){font-family:'Hind',sans-serif}.l-part{color:var(--soft)}
+
+main.l-main{max-width:1120px;margin:auto;padding:0 16px 56px}
+.l-screen{display:grid;gap:18px}
+.l-side{margin-inline:-16px}
+.l-pic{width:100%;display:block}
+.l-talk{display:flex;flex-direction:column;gap:14px}.l-talk>p{margin:0}
+.l-sub{color:var(--soft)}
+
+.l-btn{display:block;width:100%;min-height:56px;padding:12px 18px;font:600 19px/1.4 var(--text);text-align:center;color:var(--link);background:var(--bg);border:2px solid var(--link);border-radius:6px;cursor:pointer}
+.l-btn.main{background:var(--btn);border-color:var(--btn);color:var(--btn-ink);font-size:21px;min-height:62px}
+.l-btn.quiet{border-color:transparent;text-decoration:underline;text-underline-offset:4px;font-weight:400}
+.l-btn:hover{text-decoration:underline;text-underline-offset:4px}
+.l-btn:focus-visible,.l-bar :focus-visible,.l-list a:focus-visible{outline:4px solid var(--buy);outline-offset:3px}
+.l-play{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.l-hear{display:flex;align-items:center;justify-content:center;gap:10px}
+.l-hear svg{flex:0 0 28px;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.l-hear svg path:first-child{fill:currentColor}
+.l-play .main{font-size:21px}
+.l-silent:empty,.l-answer:empty,.l-foot:empty{display:none}
+.l-silent{background:var(--notice);color:var(--notice-ink);padding:10px 14px;border-radius:6px}
+
+/* what is being said: the little corner points to the one who speaks */
+.l-bubble{position:relative;background:var(--tint);border-radius:14px;padding:16px 18px}
+.l-bubble:before{content:'';position:absolute;top:-13px;left:46%;border:solid transparent;border-width:0 13px 14px;border-bottom-color:var(--tint)}
+.l-bubble.me{background:var(--notice);color:var(--notice-ink)}
+.l-bubble.me:before{top:auto;bottom:-13px;border-width:14px 13px 0;border-color:transparent;border-top-color:var(--notice)}
+.l-line+.l-line{margin-top:14px;padding-top:14px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.learn .l-bubble p{margin:0}
+.l-en{font-size:25px;line-height:1.35;font-weight:600}.l-bubble.small .l-en{font-size:20px}
+.l-sound{font-size:20px;color:var(--link)}.me .l-sound,.l-mine .l-sound{color:inherit}
+.l-mean{font-size:19px}.l-label{font-weight:600}
+.l-bars{display:flex;flex-wrap:wrap;gap:14px 10px;padding:6px 0}
+.l-bars i{height:16px;border-radius:8px;background:var(--soft);opacity:.45}.w1{width:22px}.w2{width:40px}.w3{width:60px}.w4{width:84px}
+.speaking .l-bars i{animation:l-say 1s ease-in-out infinite alternate}.speaking .l-bars i:nth-child(2n){animation-delay:-.4s}.speaking .l-bars i:nth-child(3n){animation-delay:-.7s}
+@keyframes l-say{from{opacity:.35;transform:scaleY(.7)}to{opacity:.9;transform:scaleY(1.25)}}
+
+.l-pick,.l-mine{text-align:start;font-weight:400;color:var(--ink);border-color:var(--line)}
+.l-pick[aria-pressed=true]{border-color:var(--link);background:var(--tint)}.l-pick.good{font-weight:600}
+.l-answer{font-size:20px;border-inline-start:5px solid var(--notice);padding-inline-start:14px}
+.l-mine{background:var(--notice);color:var(--notice-ink);border-color:var(--notice);text-decoration:none!important}.l-mine:hover{border-color:var(--link)}
+.l-mine span{display:block}.l-mine .l-en{font-size:22px}.l-mine .l-sound{font-size:19px}.l-mine .l-mean{font-size:18px}
+.l-today{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:18px}.learn .l-today p{margin:0}
+.l-last{font-family:var(--head);font-size:24px}
+
+.l-lead{font-size:20px}
+.l-list{margin-top:44px;border-top:1px solid var(--line);padding-top:26px}
+.l-list ol{list-style:none;padding:0;margin:14px 0 0}.l-list li{max-width:none;margin:0;border-bottom:1px solid var(--line)}
+.l-list a{display:flex;gap:16px;align-items:center;padding:14px 0;color:inherit;text-decoration:none}.l-list a:hover b{text-decoration:underline}
+.l-list img{flex:0 0 112px;width:112px;border-radius:5px}.l-list span span{display:block;font-size:18px;line-height:1.45;color:var(--soft)}.l-list b{font-size:20px;color:var(--link)}.l-list em{font-style:normal;display:inline-block;margin-top:4px;padding:1px 10px;border-radius:4px;background:var(--notice);color:var(--notice-ink);font-size:18px}
+.l-notes{margin-top:28px;font-size:18px;color:var(--soft)}.l-forget{font:inherit;min-height:56px;padding:0 8px;color:var(--link);background:none;border:0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+/* phone: one thing at a time, so the picture steps back while an answer is chosen */
+@media (max-width:859px){
+  .l-pic.wide{display:none}
+  .l-pic.short{height:150px;object-fit:cover;object-position:50% 28%}
+  .l-screen:has(.l-pic.wide) .l-side{display:none}
+}
+@media (max-width:359px){.l-btn{padding-inline:10px;font-size:18px}.l-btn.main,.l-play .main{font-size:19px}.l-list img{flex-basis:88px;width:88px}.l-bar{font-size:18px}.l-part{order:3;width:100%}}
+@media (min-width:860px){
+  .l-screen{grid-template-columns:1.15fr 1fr;gap:48px;align-items:start;padding-top:20px}.l-side{margin:0;position:sticky;top:20px}.l-pic{border-radius:10px}
+  .l-bubble:not(.me):before{top:30px;left:-13px;border-width:13px 14px 13px 0;border-color:transparent;border-right-color:var(--tint)}
+  .l-list ol{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.l-list li{border:0}.l-list a{display:block}.l-list img{width:100%;margin-bottom:10px}
+}
+@media (prefers-reduced-motion:reduce){.speaking .l-bars i{animation:none;opacity:.9}}
