@@ -19,10 +19,10 @@ Every day: `ceo` (board, what is stuck), `automation-watcher` (once the automati
 | Day | Agents | What for |
 | --- | --- | --- |
 | Monday | `channel-manager`, `topic-picker`, `marketing-manager`, `earning-manager` | the week's plan |
-| Tuesday | `shop-manager`, `shop-website`, `product-scout`, `template-maker` | shop and next product |
+| Tuesday | `shop-manager`, `product-manager`, `product-scout`, `shop-website` | shop and next product |
 | Wednesday | `safety-keeper`, `platform-builder`, `automation-builder`, `connection-keeper` | security, tools, sign-ins that will end |
-| Thursday | `channel-analyst`, `india-sales-watcher`, `shop-analyst`, `printable-maker` | results and market |
-| Friday | `bhaktir-pradip`, `audiobook-maker`, `flow-maker`, `shop-marketer` | next pieces of work |
+| Thursday | `channel-analyst`, `india-sales-watcher`, `shop-analyst`, `product-maker` | results and market |
+| Friday | `bhaktir-pradip`, `flow-maker`, `shop-marketer`, and in turn `audiobook-maker`, `printable-maker`, `template-maker` | next pieces of work |
 | Saturday | `product-checker`, `designer`, `uploader`, `money-keeper` | what is finished: check, look, prepare the upload, costs |
 | Sunday | `earning-manager`, `money-keeper`, `ceo` | the week on one page |
 

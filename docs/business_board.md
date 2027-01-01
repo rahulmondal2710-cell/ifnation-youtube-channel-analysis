@@ -10,6 +10,7 @@ Kept by `ceo`. Public: no amounts, buyers or account details. Updated 2027-01-01
 | Video templates, 3 languages | `template-maker`, `product-checker` | being checked | then a person tries them in a video editor |
 | Design pack | maker | being made | |
 | Shop page | `shop-website` | being made | shop name, contact, refund days from the owner |
+| Next products: research and briefs | `product-manager` | being made | then `product-maker` builds the first |
 | Brand: logo, colours, letters | `designer` | being made | then the owner picks one of three |
 | Payment, delivery, hosting | `money-keeper` | waiting for the owner | Topmate and Cloudflare Pages proposed; Topmate must first confirm in writing that AI-made files are allowed |
 | Packing, checks, publishing, daily watch | `platform-builder` | being made | |

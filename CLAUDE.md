@@ -33,7 +33,7 @@ Four projects live here and are kept apart: own folder, own agents, own commits,
 | --- | --- | --- | --- |
 | YouTube channels | everything outside `voice/`, `shop/` and `auto/` | `channel-manager` | table above |
 | Voice tool | `voice/` | `voice-tool-builder` | `voice-director`, `voice-tester`, `voice-cloner`, `model-scout` |
-| Online shop | `shop/` | `shop-manager` | makers: `voiceover-maker`, `audiobook-maker`, `template-maker`, `printable-maker`; site: `shop-website`, `platform-builder`; care: `product-scout`, `india-sales-watcher`, `shop-analyst`, `product-checker`, `order-keeper`, `safety-keeper`, `money-keeper`; marketing: `marketing-manager` (lead), `shop-marketer` |
+| Online shop | `shop/` | `shop-manager` | products: `product-manager` (decides and instructs), `product-maker` (builds); special makers: `voiceover-maker`, `audiobook-maker`, `template-maker`, `printable-maker`; site: `shop-website`, `platform-builder`; care: `product-scout`, `india-sales-watcher`, `shop-analyst`, `product-checker`, `order-keeper`, `safety-keeper`, `money-keeper`; marketing: `marketing-manager` (lead), `shop-marketer` |
 | Automation tool | `auto/` | `automation-builder` | `flow-maker`, `connection-keeper`, `automation-watcher` |
 
 `ceo` (owner, 2027-01-01) sees over all four projects and keeps `docs/business_board.md`. The leads above keep their own work and report to it. `designer` leads the look of everything and keeps `shop/brand/`.
