@@ -1,0 +1,131 @@
+/* Fonts: Tiro by Tiro Typeworks, Hind by Indian Type Foundry, SIL Open Font License 1.1 (fonts/OFL-*.txt) */
+@font-face{font-family:'Tiro Bangla';font-weight:400;font-display:swap;src:url(fonts/tiro-bangla-bengali-400-normal.woff2) format('woff2');unicode-range:U+0,U+D,U+20,U+A0,U+951-952,U+964-965,U+980-983,U+985-98C,U+98F-990,U+993-9A8,U+9AA-9B0,U+9B2,U+9B6-9B9,U+9BC-9C4,U+9C7-9C8,U+9CB-9CE,U+9D7,U+9DC-9DD,U+9DF-9E3,U+9E6-9FE,U+1CD0,U+1CD2,U+1CD5-1CD6,U+1CD8,U+1CE1,U+1CEA,U+1CED,U+1CF5-1CF7,U+200B-200D,U+20B9,U+25CC}
+@font-face{font-family:'Tiro Bangla';font-weight:400;font-display:swap;src:url(fonts/tiro-bangla-latin-400-normal.woff2) format('woff2');unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+323,U+1E4C-1E4D,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+202F,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
+@font-face{font-family:'Tiro Devanagari Hindi';font-weight:400;font-display:swap;src:url(fonts/tiro-devanagari-hindi-devanagari-400-normal.woff2) format('woff2');unicode-range:U+0,U+D,U+20,U+A0,U+900-97F,U+200B-200D,U+2044,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8FC-A8FF}
+@font-face{font-family:'Tiro Devanagari Hindi';font-weight:400;font-display:swap;src:url(fonts/tiro-devanagari-hindi-latin-400-normal.woff2) format('woff2');unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+323,U+1E4C-1E4D,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+202F,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
+@font-face{font-family:'Hind Siliguri';font-weight:400;font-display:swap;src:url(fonts/hind-siliguri-bengali-400-normal.woff2) format('woff2');unicode-range:U+20,U+964-965,U+980-983,U+985-98C,U+98F-990,U+993-9A8,U+9AA-9B0,U+9B2,U+9B6-9B9,U+9BC-9C4,U+9C7-9C8,U+9CB-9CE,U+9D7,U+9DC-9DD,U+9DF-9E3,U+9E6-9F1,U+9F3-9FB,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:'Hind Siliguri';font-weight:400;font-display:swap;src:url(fonts/hind-siliguri-latin-400-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A1-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
+@font-face{font-family:'Hind Siliguri';font-weight:600;font-display:swap;src:url(fonts/hind-siliguri-bengali-600-normal.woff2) format('woff2');unicode-range:U+20,U+964-965,U+980-983,U+985-98C,U+98F-990,U+993-9A8,U+9AA-9B0,U+9B2,U+9B6-9B9,U+9BC-9C4,U+9C7-9C8,U+9CB-9CE,U+9D7,U+9DC-9DD,U+9DF-9E3,U+9E6-9F1,U+9F3-9FB,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:'Hind Siliguri';font-weight:600;font-display:swap;src:url(fonts/hind-siliguri-latin-600-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A1-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
+@font-face{font-family:'Hind';font-weight:400;font-display:swap;src:url(fonts/hind-devanagari-400-normal.woff2) format('woff2');unicode-range:U+0,U+D,U+20,U+A0,U+2BC,U+901-903,U+905-90D,U+90F-911,U+913-928,U+92A-933,U+935-939,U+93C-945,U+947-949,U+94B-94D,U+950,U+958-95E,U+960-970,U+972,U+200B-200D,U+2044,U+20A8,U+20B9,U+25CC}
+@font-face{font-family:'Hind';font-weight:400;font-display:swap;src:url(fonts/hind-latin-400-normal.woff2) format('woff2');unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
+@font-face{font-family:'Hind';font-weight:600;font-display:swap;src:url(fonts/hind-devanagari-600-normal.woff2) format('woff2');unicode-range:U+0,U+D,U+20,U+A0,U+2BC,U+901-903,U+905-90D,U+90F-911,U+913-928,U+92A-933,U+935-939,U+93C-945,U+947-949,U+94B-94D,U+950,U+958-95E,U+960-970,U+972,U+200B-200D,U+2044,U+20A8,U+20B9,U+25CC}
+@font-face{font-family:'Hind';font-weight:600;font-display:swap;src:url(fonts/hind-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+20B9}
+@font-face{font-family:'Hind';font-weight:600;font-display:swap;src:url(fonts/hind-latin-600-normal.woff2) format('woff2');unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
+
+/* Colours come from the picture story: evening sky, Mitul's teal dress, the red paper fish, the marigold ribbon.
+   In the dark theme the sun has set and the fish is lit, as in the book. */
+:root{
+  color-scheme:light dark;
+  --bg:#fff;--ink:#20302f;--soft:#566664;--line:#cfdcda;--tint:#eaf4f3;--link:#0b5f60;--btn:#0d5c5d;--btn-ink:#fff;--buy:#b52c1a;
+  --sky1:#cfe8ec;--sky2:#fff0c4;--ground:#b4694a;--notice:#ffe49a;--notice-ink:#3b2a05;--glow:transparent;--thread:#7c5a3c;
+  --head:'Tiro Bangla',Georgia,serif;--text:'Hind',system-ui,sans-serif
+}
+:root:lang(bn){--text:'Hind Siliguri',system-ui,sans-serif}
+:root:lang(hi){--head:'Tiro Devanagari Hindi',Georgia,serif}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#101d24;--ink:#e9efec;--soft:#a9bab8;--line:#31444c;--tint:#172a32;--link:#86d3cb;--btn:#86d3cb;--btn-ink:#0c2124;--buy:#ffb199;
+  --sky1:#16243c;--sky2:#4a3358;--ground:#5b3a35;--notice:#3c3112;--notice-ink:#ffe6a6;--glow:#ff7a45;--thread:#c9a983
+}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 var(--text);overflow-wrap:break-word}
+h1,h2,h3,.logo{font-family:var(--head);font-weight:400;line-height:1.3;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,54px)}h2{font-size:clamp(26px,3vw,36px)}h3{font-size:22px}
+p{margin:10px 0;max-width:64ch}b,strong{font-weight:600}
+a{color:var(--link);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+img{max-width:100%;height:auto;display:block}
+ul,ol{margin:10px 0;padding-inline-start:22px}li{margin:6px 0;max-width:62ch}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:2px}main:focus{outline:0}
+.in{max-width:1180px;margin:auto;padding-inline:20px}
+.skip{position:absolute;inset-inline-start:12px;top:-80px;background:var(--btn);color:var(--btn-ink);padding:12px 18px;z-index:9}.skip:focus{top:8px}
+.small{font-size:15px;color:var(--soft)}
+
+/* head: the line under it is the string the fish hangs from */
+header{border-bottom:2px solid var(--thread);background:var(--bg)}
+.top{display:flex;flex-wrap:wrap;align-items:center;column-gap:28px}
+header .logo{font-size:28px;color:var(--ink);text-decoration:none;padding:10px 0;margin-inline-end:auto}
+.menu,.langs{display:flex;flex-wrap:wrap;column-gap:22px}
+.menu a,.langs>*{display:inline-flex;align-items:center;min-height:48px}
+.menu a{color:var(--ink);text-decoration:none}.menu a:hover{text-decoration:underline}
+.langs{column-gap:16px;order:3}.langs span{font-weight:600;box-shadow:inset 0 -3px var(--buy)}
+.notice{margin:0;max-width:none;background:var(--notice);color:var(--notice-ink)}.notice .in{display:block;padding-block:9px}
+
+/* home */
+.hero{background:linear-gradient(var(--sky1),var(--sky2));border-bottom:14px solid var(--ground)}
+.hero .in{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:end}
+.words{align-self:center;padding-block:56px}.lead{font-size:19px}
+.shelf{align-self:stretch;display:flex;align-items:flex-end;justify-content:flex-end;gap:20px;padding-top:0}.shelf a{margin-top:44px}
+.shelf a{flex:0 1 250px}.shelf a+a{flex-basis:212px}
+.shelf img{width:100%;border-radius:3px 6px 0 0;box-shadow:-3px 0 0 #0002,0 2px 14px #0003}
+.fish{width:112px;flex:0 0 112px;align-self:flex-start;overflow:visible;filter:drop-shadow(0 0 22px var(--glow)) drop-shadow(0 0 6px var(--glow))}
+.thread{stroke:var(--thread);stroke-width:2;fill:none}
+.swing{transform-origin:68px 0;animation:swing 5s ease-in-out infinite alternate}@keyframes swing{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.swing{animation:none}html{scroll-behavior:auto}}
+.band{padding-block:clamp(44px,6vw,80px)}.tint{background:var(--tint)}
+.btn{display:inline-block;background:var(--btn);color:var(--btn-ink);font-weight:600;text-decoration:none;padding:11px 24px;border-radius:4px}
+.btn:hover{text-decoration:underline}
+.btn.buy{font-size:20px;padding:14px 32px}
+.book{display:grid;grid-template-columns:230px 1fr 340px;gap:36px;align-items:center;padding-block:36px;border-bottom:1px solid var(--line)}
+.book:last-child{border:0;padding-bottom:0}
+.cov img,.peek img,.pic img,.shots img{border:1px solid var(--line);border-radius:3px;background:#fff}
+.book h3{font-size:30px}.book h3 a,.later-list h3 a{color:inherit;text-decoration:none}.book h3 a:hover,.later-list h3 a:hover{text-decoration:underline}
+.facts{color:var(--soft)}.facts b{color:var(--ink);display:block}
+.state{display:inline-block;background:var(--notice);color:var(--notice-ink);padding:3px 12px;border-radius:3px}.state.later{background:var(--tint);color:var(--ink)}
+.price{font-family:var(--head);font-size:30px;line-height:1.3;margin:12px 0 4px}
+.peek{display:flex;gap:14px}.peek img{flex:1 1 0;width:50%}
+.steps{list-style:none;counter-reset:n;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.steps li{counter-increment:n;margin:0;padding-top:14px;border-top:3px solid var(--link)}.steps li:before{content:counter(n,var(--digits,decimal));font:400 34px/1 var(--head);color:var(--link)}
+:root:lang(bn){--digits:bengali}
+.steps h3{margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 2fr;gap:20px 56px}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:13px 0}
+.later-band{border-top:1px solid var(--line)}
+.later-list{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.later-list li{display:flex;gap:16px;margin:0;align-items:flex-start}.later-list img{flex:0 0 92px;width:92px;border-radius:3px}.later-list p{margin:4px 0;font-size:16px}
+
+/* one product */
+.prod{padding-block:8px 72px}.back a{display:inline-block;padding:12px 0}
+.first{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:clamp(28px,5vw,64px);align-items:start}
+.pic img{width:100%}
+.box{background:var(--tint);border-radius:6px;padding:18px 22px;margin:22px 0;max-width:64ch}.box p:first-child{margin-top:0}.box p:last-child{margin-bottom:0}
+.also a{display:inline-block;padding:6px 0}
+.samples{margin-top:56px}
+.shots{display:flex;gap:20px;margin-top:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 12px}.shots a,.shots video{flex:0 1 420px;scroll-snap-align:start}.shots img{width:100%}
+.facts-grid{columns:2;column-gap:64px;margin-top:56px}
+.facts-grid section{break-inside:avoid;padding-bottom:34px}.facts-grid h2,.text h2{font-size:26px}.facts-grid h3{font-family:var(--text);font-weight:600;font-size:17px;margin-top:10px}
+dl{margin:12px 0}dl div{display:grid;grid-template-columns:minmax(110px,1fr) 2fr;gap:4px 20px;padding:9px 0;border-bottom:1px solid var(--line)}dt{font-weight:600}dd{margin:0;overflow-wrap:anywhere}
+code{font-size:13px;overflow-wrap:anywhere}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(900px,100vw);max-width:100vw;max-height:100dvh;overflow:auto}dialog::backdrop{background:#000b}
+dialog img{width:100%}dialog button{position:sticky;top:10px;float:inline-end;margin:10px;font:600 17px var(--text);background:var(--btn);color:var(--btn-ink);border:0;border-radius:4px;min-height:48px;padding:8px 20px;cursor:pointer}dialog div{clear:both}
+
+/* help and rules */
+.text{padding-block:44px 72px;max-width:800px}.text section{margin-top:38px}.text h3{font-family:var(--text);font-weight:600;font-size:18px;margin-top:14px}
+footer{background:var(--tint);border-top:1px solid var(--line)}
+.foot{display:grid;grid-template-columns:1fr 1.4fr;gap:8px 48px;padding-block:36px}.foot .logo{font-size:26px;margin:0}
+.foot nav{display:flex;flex-wrap:wrap;column-gap:24px;align-content:flex-start}.foot nav a{display:inline-flex;align-items:center;min-height:46px}
+.plain{grid-column:1/-1;font-size:15px;color:var(--soft)}
+
+/* first page and page not found */
+.pick{min-height:100dvh;background:linear-gradient(var(--sky1),var(--sky2)) fixed}
+.pick main{max-width:620px;margin:auto;padding:0 20px 48px;text-align:center}.pick .fish{margin:0 auto 20px;width:150px}
+.pick a{display:block;background:var(--bg);color:var(--ink);text-decoration:none;border-radius:6px;padding:16px 20px;margin-top:14px;font-family:system-ui,sans-serif}.pick b{display:block;font-size:24px}.pick span{display:block}.pick a:hover b{text-decoration:underline}.pick u{color:var(--link)}
+
+@media (max-width:1000px){
+  .book{grid-template-columns:200px 1fr}.peek{grid-column:1/-1;max-width:460px}
+  .steps{grid-template-columns:1fr 1fr}.later-list{grid-template-columns:1fr}
+}
+@media (max-width:800px){
+  body{font-size:16.5px}
+  .langs{order:0}.menu{order:3;width:100%;border-top:1px solid var(--line);justify-content:space-between;column-gap:12px}
+  .hero .in{grid-template-columns:1fr;gap:0}.words{padding-block:32px 8px}
+  .shelf{justify-content:center;gap:12px;margin-top:14px;border-top:2px solid var(--thread)}.shelf a{margin-top:22px}.fish{width:72px;flex-basis:72px}
+  .first{grid-template-columns:1fr}.pic{max-width:300px}.facts-grid{columns:1}.two,.foot{grid-template-columns:1fr}
+  .shots a{flex:0 0 min(78vw,420px)}
+}
+@media (max-width:600px){
+  .in{padding-inline:16px}.top{column-gap:12px}header .logo{font-size:25px}.langs{column-gap:12px;font-size:16px}
+  .book{grid-template-columns:112px 1fr;gap:18px;align-items:start}.book h3{font-size:24px}
+  .steps{grid-template-columns:1fr}.btn.buy{display:block;text-align:center}
+  dl div{grid-template-columns:1fr}
+}

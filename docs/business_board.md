@@ -9,7 +9,7 @@ Kept by `ceo`. Public: no amounts, buyers or account details. Updated 2027-01-01
 | Spreadsheets, 2 languages | maker, `product-checker` | passed the check | a person opens them in Excel, Google Sheets and on a phone; Hindi reader; licence; price |
 | Video templates, 3 languages | `template-maker`, `product-checker` | being checked | then a person tries them in a video editor |
 | Design pack | maker | being made | |
-| Shop page | `shop-website` | being made | shop name, contact, refund days from the owner |
+| Shop page | `shop-website` | built, three languages, its test passes | shop name, refund days, seller, free address, prices; native readers; not needed for the first sale |
 | Next products: research and briefs | `product-manager` | being made | then `product-maker` builds the first |
 | Brand: logo, colours, letters | `designer` | being made | then the owner picks one of three |
 | Payment, delivery, hosting | `money-keeper` | Instamojo Lite accepted by the owner on 2027-01-01 | the owner opens the free account; ask Instamojo about AI-made files and the resume templates |

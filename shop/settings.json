@@ -1,0 +1,15 @@
+{
+  "shopName": {
+    "bn": "",
+    "hi": "",
+    "en": ""
+  },
+  "refundDays": null,
+  "site": "",
+  "payHosts": [
+    "www.instamojo.com",
+    "instamojo.com",
+    "imjo.in"
+  ],
+  "buyerFee": {}
+}

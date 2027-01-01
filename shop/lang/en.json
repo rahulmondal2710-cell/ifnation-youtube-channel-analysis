@@ -1,0 +1,603 @@
+{
+ "workingName": "Swarghar",
+ "tagline": "Picture stories and activity books to download",
+ "skip": "Skip to the main part",
+ "menu": "Main menu",
+ "language": "Language",
+ "navBooks": "Books",
+ "navHow": "How to buy",
+ "navHelp": "Help",
+ "navContact": "Contact",
+ "draftNotice": "We are still setting up. Nothing is on sale yet, and the shop's name may change.",
+ "closedNotice": "Sales have not started yet. You can look at everything now.",
+ "homeTitle": "Picture stories and activity books for children",
+ "homeDesc": "Picture stories to read on a phone and activity books to print at home, for children aged 4 to 8, in English, Hindi and Bengali. See real pages first.",
+ "h1": "Small books for children, straight to your phone or printer",
+ "lead": "Read a picture story together tonight, or print a few puzzle pages for a rainy afternoon. You can look at real pages before you buy.",
+ "heroLink": "See the books",
+ "booksTitle": "The books",
+ "lookInside": "Look inside",
+ "laterTitle": "In the workshop",
+ "laterText": "We are still making these. They are for grown-ups, and there is no date yet.",
+ "howTitle": "How buying works",
+ "steps": [
+  [
+   "Look inside first",
+   "Every book has real sample pages. Check the age, the language and the kind of file."
+  ],
+  [
+   "Pay on the payment company's page",
+   "The button takes you there. We never ask for your card number, UPI PIN, password or OTP."
+  ],
+  [
+   "Download the file",
+   "When your payment has gone through, you can download the file right there. Nothing comes by post."
+  ],
+  [
+   "Write to us if something is wrong",
+   "If the file is missing or does not open, we help, or you get your money back."
+  ]
+ ],
+ "faqTitle": "Good to ask first",
+ "faq": [
+  [
+   "Will a printed book come by post?",
+   "No. You get a file. You can read it on a screen or print it yourself."
+  ],
+  [
+   "I have no printer. Can I still use an activity book?",
+   "Yes. Take the PDF to a print shop on your phone and ask for 100% size. More on the [help page](help)."
+  ],
+  [
+   "Are the three languages the same book?",
+   "The picture story is the same story, told afresh in each language. Each activity book is its own book, because Bengali, Hindi and English letters are learned differently."
+  ],
+  [
+   "Were the books made with AI?",
+   "Yes. The words and pictures were made with the help of AI, and every book's page says so."
+  ],
+  [
+   "Can I give the file to a friend?",
+   "No, please send your friend to this page instead. What you may do is on the [licence page](licence)."
+  ]
+ ],
+ "langNames": {
+  "bn": "Bengali",
+  "hi": "Hindi",
+  "en": "English"
+ },
+ "status": {
+  "coming": "Coming later",
+  "checking": "Made, being checked",
+  "ready": "Ready, not on sale yet"
+ },
+ "statusLong": {
+  "coming": "We are still making this. It is not on sale.",
+  "checking": "The files are made and we are checking them. Not on sale yet.",
+  "ready": "The book is ready. Sales have not started yet, so there is no price or buy button here."
+ },
+ "allBooks": "All books",
+ "cover": "Cover of {name}",
+ "picture": "Picture of {name}",
+ "samplesTitle": "Real pages from the book",
+ "samplesNote": "Tap a page to make it bigger. The word “sample” is not in the file you buy.",
+ "sample": "Sample page {n} from {name}",
+ "close": "Close",
+ "buy": "Buy for {price}",
+ "abroad": "Outside India: {price}",
+ "priceNote": "This is the full price. Any tax is already in it.",
+ "feeNote": "{host} adds a fee of about {fee}, so you pay about {total} in all. You see the exact amount on its page before you pay. Any tax is already in our price.",
+ "payNote": "You pay on {host}, not on our page. We never see your card or UPI details.",
+ "buyTerms": "By buying you accept the [terms](terms) and the [licence](licence).",
+ "otherLangs": "Also in",
+ "inside": "What is in it",
+ "insideComing": "What we plan to put in it",
+ "files": "Files and sizes",
+ "zipNote": "Everything comes together in one ZIP file. The [help page](help) says how to open it.",
+ "who": "Who it is for",
+ "know": "Know before you buy",
+ "knowComing": "Good to know",
+ "arrives": "How you get it",
+ "arrivesText": "Download it from the payment company's page as soon as your payment has gone through. If it does not arrive, see the [help page](help).",
+ "refund": "Money back",
+ "refundShort": "If the file is missing, does not open or does not match this page and we cannot put it right, you get all your money back. Write within {days} days. [Refund rules](refund)",
+ "refundShortNoDays": "If the file is missing, does not open or does not match this page and we cannot put it right, you get all your money back. The time limit will be written here before sales start. [Refund rules](refund)",
+ "licence": "What you may do with it",
+ "may": "You may",
+ "mayNot": "You may not",
+ "ai": "Made with AI",
+ "seller": "Seller",
+ "sellerMissing": "The seller's name and address will be here before sales start.",
+ "checksum": "ZIP file fingerprint (SHA-256)",
+ "footNote": "We show no invented reviews, sales numbers or countdowns. This site has no adverts and no trackers.",
+ "updated": "Last changed: {date}",
+ "draftPage": "Draft. Someone who knows Indian law and tax will read this page before sales start.",
+ "product": {
+  "storybook": {
+   "name": "Where Did the Ladder Go?",
+   "kind": "Picture story",
+   "facts": "Ages 5 to 8 · 19 pages · PDF and EPUB",
+   "short": "The neighborhood's only ladder is missing, and Mitul has to hang her red paper fish somewhere very high.",
+   "long": "The neighborhood's only ladder is missing! And Mitul has to hang her red paper fish somewhere very high before the evening train comes. From the tea stall to the bean yard to the tiled roof, the ladder has been passing from hand to hand. But who had it first, and why?",
+   "list": [
+    "A cover and 15 full-color picture pages",
+    "A story of about 970 words in four short chapters",
+    "A look-again game at the end, with answers"
+   ],
+   "files": [
+    [
+     "PDF",
+     "19 pages, about 6 MB. Every page looks just as we drew it."
+    ],
+    [
+     "EPUB",
+     "About 6 MB. The words can be made bigger, which helps on a phone."
+    ],
+    [
+     "Language",
+     "English (American spelling)"
+    ]
+   ],
+   "who": "Children aged 5 to 8. They can read it alone or have it read to them.",
+   "know": [
+    "This is an e-book. No printed book is sent.",
+    "The Bengali and Hindi books are separate and are not in this file."
+   ],
+   "may": [
+    "Read it yourself and with your family",
+    "Keep it on your own phone, tablet, computer or e-reader",
+    "Print one copy for use at home"
+   ],
+   "mayNot": [
+    "Sell it, send it on or post it online",
+    "Use the story or pictures in another product, video or book",
+    "Use it in a school, library or group without separate permission"
+   ],
+   "ai": "The story and pictures were made with the help of AI. The people and events are made up."
+  },
+  "activity": {
+   "name": "Pindle's Trail Book",
+   "kind": "Activity book to print",
+   "facts": "Ages 4 to 6 · 20 pages · PDF for A4 and US Letter",
+   "short": "Trace, count and solve puzzles with Pindle, a small snail. Each page has just one job.",
+   "long": "Trace, count and solve puzzles with Pindle, a small snail. Each page has just one job, with a short instruction at the top.",
+   "list": [
+    "Cover with a place for the child's name, and a page of notes for grown-ups",
+    "Tracing trails: 1 page",
+    "Writing 12 letters, big and small (S A T P I N M D G O C K), each with a picture word: 6 pages",
+    "Missing letters from A to Z, and first sounds: 2 pages",
+    "Counting and writing 1 to 10, and which group has more: 3 pages",
+    "What comes next, two the same, small to big and a maze: 4 pages",
+    "A coloring picture and an answer page"
+   ],
+   "files": [
+    [
+     "A4, color",
+     "For A4 paper, used in India and most countries"
+    ],
+    [
+     "A4, ink-saver",
+     "Outline pictures, for less ink or a black-only printer"
+    ],
+    [
+     "US Letter, color",
+     "For paper in the United States and Canada"
+    ],
+    [
+     "US Letter, ink-saver",
+     "The same outline pictures on US Letter"
+    ],
+    [
+     "Size",
+     "4 PDFs of about 1.2 MB each, the same 20 pages in each"
+    ]
+   ],
+   "who": "Children aged 4 to 6, with a parent or teacher. A child who cannot read yet needs someone to read the instructions aloud.",
+   "know": [
+    "This is a file to print. No printed book is sent.",
+    "It teaches writing for 12 letters, not all 26.",
+    "The book uses British spelling (“colour”).",
+    "Some pictures are also in our Bengali and Hindi activity books."
+   ],
+   "may": [
+    "Print it as often as you like for children in your own family",
+    "As a teacher, print it for the children of one classroom"
+   ],
+   "mayNot": [
+    "Sell the file or the printed pages, or add them to another product",
+    "Put the file online or pass it on",
+    "Take out pictures or pages for other uses"
+   ],
+   "extra": "For a whole school or more than one classroom, please ask us first.",
+   "ai": "The pictures, puzzles and words were made with AI."
+  },
+  "sheets": {
+   "name": "Money books for home and small shop",
+   "kind": "Spreadsheets",
+   "facts": "In English and Hindi · XLSX",
+   "short": "Two spreadsheets that do the adding up: one for the home, one for a small shop.",
+   "long": "Two spreadsheets that do the adding up, so that you only type what came in and what went out. Amounts are grouped the Indian way: 1,00,000.",
+   "list": [
+    "Home: budget, daily entries, a month page, a year page and savings goals",
+    "Small shop: stock, sales, costs, who still owes you, and profit by month",
+    "A simple bill to print. It is not a GST tax invoice."
+   ],
+   "know": [
+    "We have not yet tried the files in Excel, in Google Sheets or on a phone.",
+    "They are not accounting or tax software and give no tax advice."
+   ],
+   "who": "Families and small shops in India.",
+   "ai": "The spreadsheets, words and pictures were made with AI tools. All names and numbers in the samples are invented."
+  },
+  "templates": {
+   "name": "Story template pack",
+   "kind": "Video templates",
+   "facts": "Long videos and Shorts · MOV, WebM, MP4, PNG, SVG",
+   "short": "Name strips, an opening, an end screen and thumbnail layouts for channels that tell stories.",
+   "long": "Lanterns, boats, owls and open books, all drawn in one style, for people who tell stories on video.",
+   "list": [
+    "3 strips for names and titles",
+    "An owl that reminds people to subscribe or follow",
+    "An opening with a book",
+    "An end screen",
+    "4 thumbnail layouts",
+    "Extra backgrounds and cut-out pictures"
+   ],
+   "know": [
+    "We have not yet tried the pack in a video editor.",
+    "The list may still change."
+   ],
+   "who": "People who make story videos for YouTube and other places.",
+   "ai": "The artwork was made with the help of AI."
+  },
+  "designs": {
+   "name": "Indian borders and motifs",
+   "kind": "Design pack",
+   "facts": "SVG and PNG",
+   "short": "Marigold vines, lotus arches, fish and paisley as borders, motifs and patterns.",
+   "long": "Marigold vines, lotus arches, fish and paisley, drawn as borders, single motifs and repeating patterns for cards, labels and packaging.",
+   "list": [
+    "Borders as full frames, sides and corners",
+    "Single motifs",
+    "Patterns that repeat without a seam",
+    "SVG files that stay sharp at any size, and PNG files"
+   ],
+   "know": [
+    "We are still drawing. The number of designs is not fixed yet."
+   ],
+   "who": "Small businesses, makers of cards and labels, and designers.",
+   "ai": "The designs were made with the help of AI."
+  }
+ },
+ "pages": {
+  "help": {
+   "title": "Help with your file",
+   "desc": "What to do when a file does not arrive, which file suits your printer, phone or e-reader, and how to print at the right size.",
+   "sections": [
+    {
+     "h": "The file did not arrive",
+     "ol": [
+      "Go back to the payment company's page. The download is there after the payment has gone through.",
+      "Look in your email, also under spam and promotions, for a message from the payment company.",
+      "Still nothing? [Write to us](contact) with the name of the book, the day you paid and the payment number. We will send the file again or return your money."
+     ],
+     "p": [
+      "Never send us your card number, UPI PIN, password or OTP. We do not need them, and nobody who asks for them is from this shop."
+     ]
+    },
+    {
+     "h": "Money was taken, but the payment shows as failed",
+     "p": [
+      "Please do not pay again right away. First check the payment in your bank or UPI app. If the money has left your account, write to us with the payment number."
+     ]
+    },
+    {
+     "h": "How do I open the ZIP file?",
+     "table": [
+      [
+       "iPhone",
+       "Tap the ZIP file once in the Files app"
+      ],
+      [
+       "Android phone",
+       "Open the ZIP file in your files app and tap Extract"
+      ],
+      [
+       "Windows computer",
+       "Right-click the file and choose Extract All"
+      ],
+      [
+       "Mac",
+       "Double-click the file"
+      ]
+     ]
+    },
+    {
+     "h": "Which file do I print?",
+     "table": [
+      [
+       "A4 paper (India and most countries)",
+       "The file with A4 in its name"
+      ],
+      [
+       "Paper in the United States or Canada",
+       "The file with US-Letter in its name"
+      ],
+      [
+       "Black-only printer, or to save ink",
+       "The file with ink-saver in its name"
+      ],
+      [
+       "No printer",
+       "Take the PDF to a print shop on your phone"
+      ]
+     ]
+    },
+    {
+     "h": "How to print it",
+     "ol": [
+      "Open the PDF and choose Print.",
+      "Set the size to “Actual size” or 100%.",
+      "Plain white paper is fine. Print the coloring page on one side only.",
+      "Put the answer page away first. It is the last page."
+     ],
+     "p": [
+      "Inkjet and laser printers both work. Printed colors can look a little different from your screen."
+     ]
+    },
+    {
+     "h": "Which file do I read on?",
+     "table": [
+      [
+       "Phone",
+       "EPUB for bigger words, or PDF to see the page as drawn"
+      ],
+      [
+       "Tablet or computer",
+       "PDF"
+      ],
+      [
+       "iPhone or iPad",
+       "Open the EPUB in Apple Books"
+      ],
+      [
+       "Android phone",
+       "Open the EPUB in an e-book app such as Google Play Books"
+      ],
+      [
+       "Kindle",
+       "Send the EPUB with Amazon's Send to Kindle"
+      ]
+     ],
+     "p": [
+      "We have not tried every device. If the EPUB looks odd on yours, use the PDF. It is the same story."
+     ]
+    },
+    {
+     "h": "The file does not open",
+     "p": [
+      "Download it once more on a steady connection, because a file that was cut off will not open. If it still does not open, tell us which phone or computer you use and what you see."
+     ]
+    }
+   ]
+  },
+  "refund": {
+   "title": "Money back",
+   "desc": "When you get your money back, how long you have, and how to ask.",
+   "draft": true,
+   "sections": [
+    {
+     "h": "When you get all your money back",
+     "ul": [
+      "The file never reached you and we could not send it again.",
+      "The file does not open and we could not put it right.",
+      "The file does not match what its page said.",
+      "You paid twice for the same book by mistake."
+     ]
+    },
+    {
+     "h": "How long you have",
+     "days": [
+      "Write to us within {days} days of paying.",
+      "The number of days will be written here before sales start."
+     ]
+    },
+    {
+     "h": "How to ask",
+     "p": [
+      "[Write to us](contact) with the name of the book, the day you paid and the payment number. Tell us what went wrong. A screenshot helps.",
+      "The money goes back the way you paid, through the payment company. Your bank may need some days to show it."
+     ]
+    },
+    {
+     "h": "When you change your mind",
+     "p": [
+      "A file cannot be handed back once it has been downloaded, so we do not return money for a change of mind. Please look at the sample pages, the age and the language first."
+     ]
+    },
+    {
+     "h": "Your rights",
+     "p": [
+      "The rights that consumer law gives you stay as they are, whatever this page says."
+     ]
+    }
+   ]
+  },
+  "licence": {
+   "title": "What you may do with the files",
+   "desc": "The buyer's licence for each book, in plain words.",
+   "draft": true,
+   "intro": [
+    "You buy the right to use the file. The book itself stays ours. Each book has its own short list."
+   ],
+   "licences": true,
+   "sections": [
+    {
+     "h": "Letters in the files",
+     "p": [
+      "The fonts inside the files have their own licence, the SIL Open Font License 1.1. It gives you its own, wider rights to the fonts."
+     ]
+    }
+   ]
+  },
+  "terms": {
+   "title": "Terms of sale",
+   "desc": "Who sells, what you buy, how you pay and what happens when something goes wrong.",
+   "draft": true,
+   "sections": [
+    {
+     "h": "Who sells",
+     "seller": true
+    },
+    {
+     "h": "What you buy",
+     "p": [
+      "A digital file and the right to use it as its page and the [licence](licence) say. Nothing is sent by post."
+     ]
+    },
+    {
+     "h": "Who can buy",
+     "p": [
+      "Please buy only if you are 18 or older. The books are for children, the shop is for grown-ups."
+     ]
+    },
+    {
+     "h": "Price and payment",
+     "p": [
+      "Any tax is already in the price on the book's page. If the payment company adds a fee of its own, it is written beside the price. You pay on the payment company's own page, under its terms. The sale is made when your payment has gone through."
+     ]
+    },
+    {
+     "h": "Delivery",
+     "p": [
+      "You download the file from the payment company's page right after paying. If that does not work, the [help page](help) says what to do."
+     ]
+    },
+    {
+     "h": "When something is wrong",
+     "p": [
+      "We put the file right, send it again or return your money, as the [refund rules](refund) say."
+     ]
+    },
+    {
+     "h": "AI",
+     "p": [
+      "The books were made with the help of AI. Each book's page says what was made that way."
+     ]
+    },
+    {
+     "h": "Complaints and law",
+     "p": [
+      "The [contact page](contact) says where to send a complaint. Indian law applies, and your rights as a consumer stay as they are."
+     ]
+    }
+   ]
+  },
+  "privacy": {
+   "title": "Privacy",
+   "desc": "What this site knows about you, and what it does not.",
+   "draft": true,
+   "sections": [
+    {
+     "h": "When you look around",
+     "p": [
+      "This site has no cookies, no adverts, no trackers and no forms. If you choose a language, only your own device remembers it. Letters and pictures come from this site, not from another company.",
+      "Like every website, this one runs on a hosting company's computers. They see your device's internet address while they send you the page."
+     ]
+    },
+    {
+     "h": "When you buy",
+     "p": [
+      "You give your details to the payment company, under its own privacy rules. It may tell us your name, your email address or phone number, what you bought and the payment number. We never get your card number, UPI PIN or password."
+     ]
+    },
+    {
+     "h": "What we use it for",
+     "ul": [
+      "To get the file to you",
+      "To answer you and return money",
+      "To keep the records that tax law asks for"
+     ],
+     "p": [
+      "We do not sell your details, and we do not send you advertising."
+     ]
+    },
+    {
+     "h": "How long we keep it",
+     "p": [
+      "Records of sales for as long as tax law asks. Other messages only until your question is settled."
+     ]
+    },
+    {
+     "h": "What you can ask for",
+     "p": [
+      "You can ask what we hold about you, have it corrected, or have it deleted where the law lets us. [Write to us](contact)."
+     ]
+    },
+    {
+     "h": "Children",
+     "p": [
+      "The site asks children for nothing. Only grown-ups should buy."
+     ]
+    }
+   ]
+  },
+  "contact": {
+   "title": "Contact",
+   "desc": "How to reach the seller.",
+   "contact": true,
+   "sections": [
+    {
+     "h": "What to write",
+     "p": [
+      "For a question about something you bought, send the name of the book, the day you paid and the payment number. You can write in English, Hindi or Bengali.",
+      "Never send a card number, UPI PIN, password or OTP."
+     ]
+    },
+    {
+     "h": "Before you write",
+     "p": [
+      "The [help page](help) answers the most common questions: a file that did not arrive, printing and reading."
+     ]
+    }
+   ]
+  },
+  "thanks": {
+   "title": "Thank you",
+   "desc": "Where to find your file.",
+   "hidden": true,
+   "intro": [
+    "If your payment has gone through, your file is ready to download."
+   ],
+   "sections": [
+    {
+     "h": "Where your file is",
+     "ol": [
+      "On the payment company's page that you just saw.",
+      "In the message the payment company sends you. Look under spam and promotions too.",
+      "Save the file where you can find it again, and keep the payment number."
+     ]
+    },
+    {
+     "h": "Now open it",
+     "p": [
+      "The [help page](help) says which file to print and which to read on a phone. If nothing has arrived, it also says what to do."
+     ]
+    }
+   ]
+  }
+ },
+ "contactLabels": {
+  "email": "Email",
+  "phone": "Phone",
+  "seller": "Seller",
+  "address": "Address",
+  "grievance": "Complaints go to"
+ },
+ "contactMissing": "The seller's name, email address and postal address will be here before sales start.",
+ "notFound": {
+  "title": "This page is not here",
+  "text": "The address may have a typing mistake, or the page has moved.",
+  "link": "To the shop"
+ }
+}

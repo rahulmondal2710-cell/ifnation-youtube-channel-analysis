@@ -11,7 +11,7 @@ Books: **Pindle's Trail Book** (ages 4 to 6, British spelling) and **Where Did t
 **Post 1, the free page** (picture: Pindle, page 10)
 > Pindle the snail is on the trail from A to Z, and six letters have gone missing.
 >
-> A child who is just getting to know the alphabet can say it aloud, stop at the gap and write the letter in. The six letters are at the bottom of the page if they get stuck.
+> A child who is just getting to know the alphabet can say it aloud, stop at the gap and write the letter in. If your child gets stuck, the six letters are at the bottom of the page.
 >
 > It's one free page to print. The link is in our profile, and we don't ask for your email.
 >
@@ -37,7 +37,7 @@ Books: **Pindle's Trail Book** (ages 4 to 6, British spelling) and **Where Did t
 >
 > Pindle's Trail Book has 20 pages to print: 12 first letters to write, numbers 1 to 10, and puzzles like this one. There's one job on each page and the answers are at the back.
 >
-> Worth knowing first: it's a PDF, not a printed book, and it teaches writing for 12 letters, not all 26. There's an ink-saver version too.
+> Worth knowing first: it's a PDF, not a printed book, and it teaches children to write 12 letters, not all 26. There's an ink-saver version too.
 >
 > {PRICE}. Try a page free from the link in our profile. Made with AI.
 >
@@ -49,7 +49,7 @@ Books: **Pindle's Trail Book** (ages 4 to 6, British spelling) and **Where Did t
 | --- | --- | --- | --- | --- |
 | 1 | Where Did the Ladder Go? Read a free page | The pump is there. The puddle is there. Even the mark on the wall is there. A picture story set in an Indian neighborhood, for ages 5 to 8. One page free, no email needed. Made with the help of AI. | `en-story-pin.jpg` | free page |
 | 2 | Hindi vowels worksheet for kids: अ and आ | For families keeping Hindi going at home. Trace अ for अनानास (pineapple) and आ for आम (mango), then write your own. From a 20-page Hindi activity book for ages 4 to 6, with a short note in English for grown-ups. Instructions are in Hindi. PDF to print, made with AI. | Hindi book, page 4 | `{SHOP}/?lang=en&from=pin#activity` |
-| 3 | Missing letters: a free A to Z snail trail | Say the alphabet, stop at the gap, write the letter. A free page for ages 4 to 6 in A4. No email needed. Pictures made with AI. | Pindle, page 10 | free page |
+| 3 | Missing letters: a free A to Z snail trail | Say the alphabet, stop at the gap, write the letter. A free A4 page for ages 4 to 6. No email needed. Pictures made with AI. | Pindle, page 10 | free page |
 | 4 | A goat, a ladder and a train to catch: read-aloud for ages 5 to 8 | Two children, one very long ladder and a goat who came along for the walk. A short mystery to read together, with a look-again game at the end. E-book, PDF and EPUB. Made with the help of AI. | story, page 10 | `{SHOP}/?lang=en&from=pin#storybook` |
 | 5 | Small, middle, big: a size-ordering page for ages 4 to 6 | Socks, butterflies, guitars, igloos and elephants to put in order. From Pindle's Trail Book, 20 pages to print in colour or ink-saver. PDF, made with AI. | Pindle, page 17 | `{SHOP}/?lang=en&from=pin#activity` |
 
@@ -58,7 +58,7 @@ Books: **Pindle's Trail Book** (ages 4 to 6, British spelling) and **Where Did t
 **Video 1: Pindle's Trail Book, 24 seconds**
 | Seconds | Real page | Words on screen |
 | --- | --- | --- |
-| 0 to 3 | page 10, close on a gap | Parents of a 4 to 6 year old: |
+| 0 to 3 | page 10, close on a gap | Parents of a 4- to 6-year-old: |
 | 3 to 8 | page 10, D drops into the gap | six letters are missing from this trail |
 | 8 to 12 | page 4, S and A | There are letters to trace |
 | 12 to 16 | page 14 | groups to compare |

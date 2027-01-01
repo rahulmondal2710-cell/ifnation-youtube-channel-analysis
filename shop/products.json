@@ -1,0 +1,62 @@
+[
+  {
+    "id": "storybook",
+    "status": "ready",
+    "langs": ["bn", "hi", "en"],
+    "soon": [],
+    "cover": "storybook-cover-{lang}.jpg",
+    "shots": ["storybook-1-{lang}.jpg", "storybook-2-{lang}.jpg"],
+    "video": "",
+    "price": { "bn": {}, "hi": {}, "en": {} },
+    "buy": { "bn": "", "hi": "", "en": "" },
+    "checksum": { "bn": "", "hi": "", "en": "" }
+  },
+  {
+    "id": "activity",
+    "status": "ready",
+    "langs": ["bn", "hi", "en"],
+    "soon": [],
+    "cover": "activity-cover-{lang}.jpg",
+    "shots": ["activity-1-{lang}.jpg", "activity-2-{lang}.jpg"],
+    "video": "",
+    "price": { "bn": {}, "hi": {}, "en": {} },
+    "buy": { "bn": "", "hi": "", "en": "" },
+    "checksum": { "bn": "", "hi": "", "en": "" }
+  },
+  {
+    "id": "sheets",
+    "status": "coming",
+    "langs": [],
+    "soon": ["hi", "en"],
+    "cover": "sheets-cover.jpg",
+    "shots": [],
+    "video": "",
+    "price": {},
+    "buy": {},
+    "checksum": {}
+  },
+  {
+    "id": "templates",
+    "status": "coming",
+    "langs": [],
+    "soon": ["bn", "hi", "en"],
+    "cover": "templates-cover-{lang}.jpg",
+    "shots": [],
+    "video": "",
+    "price": {},
+    "buy": {},
+    "checksum": {}
+  },
+  {
+    "id": "designs",
+    "status": "coming",
+    "langs": [],
+    "soon": [],
+    "cover": "designs-cover.jpg",
+    "shots": [],
+    "video": "",
+    "price": {},
+    "buy": {},
+    "checksum": {}
+  }
+]
