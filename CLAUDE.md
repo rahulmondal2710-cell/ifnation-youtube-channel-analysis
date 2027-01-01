@@ -22,6 +22,7 @@ For channel work, act as the `channel-manager` agent (`.claude/agents/channel-ma
 | `facebook-manager` | Looks after the Facebook page and Instagram: captions, results, earning |
 | `comment-manager` | Writes a reply to each new comment on YouTube, Facebook and Instagram |
 | `bhaktir-pradip` | Runs the owner's Bengali devotional channel, ভক্তির প্রদীপ, and its Gita series |
+| `earning-manager` | Carries out the plan to earn from channels, shop and tools, by honest and permitted ways only |
 
 The owner wants work shared out (2027-01-01): give independent parts to the fitting agents at the same time instead of doing everything alone, and check their work before reporting it.
 
