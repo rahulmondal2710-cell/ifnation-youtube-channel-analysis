@@ -32,7 +32,9 @@ Three projects live here and are kept apart: own folder, own agents, own commits
 | --- | --- | --- | --- |
 | YouTube channels | everything outside `voice/` and `shop/` | `channel-manager` | table above |
 | Voice tool | `voice/` | `voice-tool-builder` | `voice-director`, `voice-tester`, `voice-cloner`, `model-scout` |
-| Online shop | `shop/` | `shop-manager` | makers: `voiceover-maker`, `audiobook-maker`, `template-maker`, `printable-maker`; site: `shop-website`, `platform-builder`; care: `product-checker`, `safety-keeper`, `money-keeper`, `shop-marketer` |
+| Online shop | `shop/` | `shop-manager` | makers: `voiceover-maker`, `audiobook-maker`, `template-maker`, `printable-maker`; site: `shop-website`, `platform-builder`; care: `shop-analyst`, `product-checker`, `safety-keeper`, `money-keeper`, `shop-marketer` |
+
+All work is divided (owner, 2027-01-01): each agent gets its own task and its own output folder, no two do the same thing, and the lead checks every result before it is reported. Files for sale go in `shop/out/`, which git ignores, never into this public repository.
 
 Nothing goes on sale before `product-checker` passes it and the owner accepts it. Recordings of anyone's real voice never go into this public repository.
 
