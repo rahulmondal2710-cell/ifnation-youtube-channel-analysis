@@ -14,7 +14,7 @@ Kept by `ceo`. Public: no amounts, buyers or account details. Updated 2027-01-01
 | Payment, delivery, hosting | `money-keeper` | waiting for the owner | Topmate and Cloudflare Pages proposed; Topmate must first confirm in writing that AI-made files are allowed |
 | Packing, checks, publishing, daily watch | `platform-builder` | being made | |
 | Office tool: money book, bills, orders, backup | maker | being made | |
-| Marketing plan and first posts | `marketing-manager` | being made | nothing is posted before the owner accepts |
+| Marketing plan and first posts | `marketing-manager` | drafts made | native readers; Pinterest account; nothing posted before the shop opens and the owner accepts |
 | Automation: uploads to three places | `automation-builder` | being attacked by a tester | then the owner connects YouTube first |
 | Automation: no-code page and more steps | `automation-builder` | being made | |
 | YouTube income, Sundarban channel | `owner-checks` | waiting for the owner | picture of Studio > Earn |
