@@ -1,6 +1,6 @@
 # Idea: a twist series that gives a reason to subscribe (proposal, 2027-01-01)
 
-Status: proposed to the owner, not accepted yet. Channel: THE SUNDARBAN EXPLORER.
+Status: accepted by the owner on 2027-01-01. The full plan for production is in the owner's private video kit. Channel: THE SUNDARBAN EXPLORER.
 
 ## What we found
 - YouTube Help: channels with popular series build viewers who keep returning, and returning viewers are recommended more of the channel. https://support.google.com/youtube/answer/10246996
