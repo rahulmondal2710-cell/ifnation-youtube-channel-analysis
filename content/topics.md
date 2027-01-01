@@ -7,4 +7,4 @@
 | 3 | What If You Woke Up a Billionaire and Couldn't Tell Anyone for 30 Days? | Planned |
 
 ## Series of Shorts
-"The Heavy Newspaper", seven Shorts for 14 to 20 February 2027. Status: proposed, waiting for the owner's yes. The plan is private, in the owner's artifact "Sundarban video kit", file `other/what-if-wes-series.md.txt`: never write its ending here or in any public text.
+"The Heavy Newspaper", seven Shorts for 14 to 20 February 2027. Status: accepted by the owner on 2027-01-01; made after 29 January, scheduled for 17:00 US Eastern each day. The plan is private, in the owner's artifact "Sundarban video kit", file `other/what-if-wes-series.md.txt`: never write its ending here or in any public text.
