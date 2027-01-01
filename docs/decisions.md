@@ -76,7 +76,7 @@ Full prices, never a crossed-out higher one. All are tests: we have no proof yet
 | No answer about AI-made books | nothing is launched there. Asked again after three working days. Orders go on, they do not need it |
 | The owner does not want Instamojo's terms on credit score and use of uploads | then the book is prepared for known people only, paid by UPI, file sent by hand; `rules-keeper` looks at it first |
 | Paid test purchase | none, its fee would cost the owner. Everything before payment is shown; payment itself is proved by the first real buyer, and the launch list says so |
-| Seller details on the page | name, email, phone, postal address, as the rules seem to ask. The owner sees this before his yes |
+| Seller details on the page | name, email, phone, postal address, as the rules seem to ask. The owner sees this before saying yes |
 | Lawyer and accountant | the questions stand in `rules_list.md`. `finance-manager` looks for a free official helpdesk. No paid advice without the owner's yes |
 | Money for orders | to the owner by UPI, no fee, each in the book |
 | Readers | Bengali: the owner. Hindi and English: one person each whom they know, 10 minutes, questions by `language-editor` |

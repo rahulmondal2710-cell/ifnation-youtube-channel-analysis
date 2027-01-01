@@ -14,7 +14,7 @@ Asked for by the owner on 2027-01-01: every agent has a time, none is left out. 
 The making and posting of the Sundarban videos has its own jobs at 18:00 and at 09:00, 10:00 and 19:00.
 
 ## CEO round
-Every day: `ceo` (board, what is stuck), `automation-watcher` (once the automation tool runs), `order-keeper` (once the shop is open), `account-helper` (while an account or an answer is open).
+Every day: `ceo` (board, what is stuck), `automation-watcher` (once the automation tool runs), `order-keeper`, `service-manager` (once the shop is open), `account-helper` (while an account or an answer is open).
 
 | Day | Agents | What for |
 | --- | --- | --- |
