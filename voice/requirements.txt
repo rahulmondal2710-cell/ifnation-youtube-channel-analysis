@@ -1,0 +1,3 @@
+# 2.x dropped the built-in Hindi reading this tool needs
+sherpa-onnx==1.13.8
+numpy
