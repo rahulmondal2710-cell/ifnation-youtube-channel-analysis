@@ -29,4 +29,5 @@ Every day: `ceo` (board, what is stuck), `automation-watcher` (once the automati
 **On hold by the owner since 2027-01-01:** `voice-tool-builder`, `voice-director`, `voice-tester`, `voice-cloner`, `model-scout`, `voiceover-maker`. They get Friday again when the owner says so.
 
 ## Limits of the CEO round
+Every task costs the owner Rs 0 (owner, 2027-01-01); otherwise it waits.
 At most four agents a day besides `ceo`, and at most 20 Zapier calls. Reading, checking, writing in the repository and preparing files need no yes. Posting, publishing, sending, buying, prices, accounts and changes on a channel always do. The owner gets one short message in simple Bengali with at most one question.
