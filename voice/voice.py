@@ -319,31 +319,50 @@ Hello! Here is a new story for you.</textarea>
 <script>
 const $=i=>document.getElementById(i);$('s').oninput=()=>$('n').textContent=$('s').value;
 $('b').onclick=async()=>{$('b').disabled=true;$('msg').textContent='Working...';try{
-const r=await fetch('/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('t').value,voice:$('v').value,speed:+$('s').value})});
+const body=JSON.stringify({text:$('t').value,voice:$('v').value,speed:+$('s').value});
+if(new Blob([body]).size>65536)throw Error('The text is too long for this page. Make it in parts.');
+const r=await fetch('/speak',{method:'POST',headers:{'Content-Type':'application/json'},body});
 if(!r.ok)throw Error(await r.text());const u=URL.createObjectURL(await r.blob());$('a').src=$('d').href=u;$('a').hidden=$('d').hidden=false;$('msg').textContent='Ready.';
 }catch(e){$('msg').textContent='Problem: '+e.message}$('b').disabled=false}</script></html>'''
 
 
 class Web(BaseHTTPRequestHandler):
+    timeout = 30
+
     def reply(self, code, kind, body):
         self.send_response(code)
         self.send_header('Content-Type', kind)
         self.send_header('Content-Length', str(len(body)))
+        self.send_header('X-Frame-Options', 'DENY')
         self.end_headers()
         self.wfile.write(body)
 
+    def ours(self):
+        # refuses other websites that are open in the same browser
+        hosts = [f'{name}:{self.server.server_port}' for name in ('127.0.0.1', 'localhost')]
+        if self.headers.get('Host') in hosts and self.headers.get('Origin') in (None, *('http://' + h for h in hosts)):
+            return True
+        self.reply(403, 'text/plain', b'No')
+
     def do_GET(self):
+        if not self.ours():
+            return
         if self.path != '/':
             return self.reply(404, 'text/plain', b'Not found')
         opts = ''.join(f'<option value="{k}">{k}: {v[3]}</option>' for k, v in VOICES.items())
         self.reply(200, 'text/html; charset=utf-8', PAGE.replace('OPTIONS', opts).encode())
 
     def do_POST(self):
+        if not self.ours():
+            return
         # JSON only: another website open in the browser cannot send that here
         if self.path != '/speak' or self.headers.get('Content-Type') != 'application/json':
             return self.reply(404, 'text/plain', b'Not found')
+        size = self.headers.get('Content-Length', '')
+        if not re.fullmatch('[0-9]{1,5}', size) or int(size) > 65536:
+            return self.reply(400, 'text/plain', b'The text is too long, or its length is missing.')
         try:
-            q = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            q = json.loads(self.rfile.read(int(size)))
             voice = q.get('voice') or None
             if voice and voice not in VOICES:
                 raise ValueError('No such voice.')
