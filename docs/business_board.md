@@ -12,7 +12,7 @@ Kept by `ceo`. Public: no amounts, buyers or account details. Updated 2027-01-01
 | Shop page | `shop-website` | being made | shop name, contact, refund days from the owner |
 | Next products: research and briefs | `product-manager` | being made | then `product-maker` builds the first |
 | Brand: logo, colours, letters | `designer` | being made | then the owner picks one of three |
-| Payment, delivery, hosting | `money-keeper` | waiting for the owner | Topmate asked for payment, so nothing is paid there; Instamojo Lite (Rs 0 a year, a share of each sale) is proposed instead |
+| Payment, delivery, hosting | `money-keeper` | Instamojo Lite accepted by the owner on 2027-01-01 | the owner opens the free account; ask Instamojo about AI-made files and the resume templates |
 | Packing, checks, publishing, daily watch | `platform-builder` | being made | |
 | Office tool: money book, bills, orders, answers, backup | `finance-manager`, `book-keeper` | built, 42 tests pass | the owner tries it on a real computer; native readers for the answers |
 | Marketing plan and first posts | `marketing-manager` | drafts made | native readers; Pinterest account; nothing posted before the shop opens and the owner accepts |
