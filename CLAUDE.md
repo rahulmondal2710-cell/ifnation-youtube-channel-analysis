@@ -26,13 +26,14 @@ For channel work, act as the `channel-manager` agent (`.claude/agents/channel-ma
 The owner wants work shared out (2027-01-01): give independent parts to the fitting agents at the same time instead of doing everything alone, and check their work before reporting it.
 
 ## Separate projects (owner, 2027-01-01)
-Three projects live here and are kept apart: own folder, own agents, own commits, own section in every report. An agent changes only its own project's folder.
+Four projects live here and are kept apart: own folder, own agents, own commits, own section in every report. An agent changes only its own project's folder.
 
 | Project | Folder | Lead | Team |
 | --- | --- | --- | --- |
-| YouTube channels | everything outside `voice/` and `shop/` | `channel-manager` | table above |
+| YouTube channels | everything outside `voice/`, `shop/` and `auto/` | `channel-manager` | table above |
 | Voice tool | `voice/` | `voice-tool-builder` | `voice-director`, `voice-tester`, `voice-cloner`, `model-scout` |
 | Online shop | `shop/` | `shop-manager` | makers: `voiceover-maker`, `audiobook-maker`, `template-maker`, `printable-maker`; site: `shop-website`, `platform-builder`; care: `shop-analyst`, `product-checker`, `safety-keeper`, `money-keeper`, `shop-marketer` |
+| Automation tool | `auto/` | `automation-builder` | `flow-maker`, `connection-keeper`, `automation-watcher` |
 
 All work is divided (owner, 2027-01-01): each agent gets its own task and its own output folder, no two do the same thing, and the lead checks every result before it is reported. Files for sale go in `shop/out/`, which git ignores, never into this public repository.
 

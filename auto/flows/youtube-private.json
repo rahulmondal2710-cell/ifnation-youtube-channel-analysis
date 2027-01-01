@@ -1,0 +1,8 @@
+{
+  "on": false,
+  "when": {"folder": "~/auto-upload", "files": "*.mp4"},
+  "steps": [
+    {"do": "youtube_upload", "name": "yt", "account": "my-channel", "channel": "UCUNPr5iDQXM-JN-wlFpcvtg", "video": "{file}", "title": "{meta.title}", "description": "{meta.description}", "tags": "{meta.tags}", "thumbnail": "{meta.thumbnail}", "made_for_kids": "{meta.made_for_kids}", "realistic_ai": "{meta.realistic_ai}", "language": "{meta.language}", "privacy": "private", "ask": true},
+    {"do": "move", "file": "{file}", "to": "{folder}/done/{name}.mp4"}
+  ]
+}
