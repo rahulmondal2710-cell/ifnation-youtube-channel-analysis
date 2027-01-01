@@ -11,7 +11,8 @@ Status: proposed to the owner, not accepted yet. Channel: THE SUNDARBAN EXPLORER
 ## The idea: "চাচার সাত গিঁট" (Uncle's seven knots)
 Old honey collector Idris Chacha gives young Shyamal a rope with seven knots. Each knot is one secret of the forest; one is untied in each episode.
 - **Two turns in each episode.** Turn 1 answers this episode's question, so every Short is a complete story. Turn 2, in the last seconds, shows something odd about the next knot.
-- **Why subscribe:** the rope is on screen with the knots that are left. Spoken reason: "আর পাঁচটা গিঁট বাকি। পরেরটা খোলার সময় থাকতে সাবস্ক্রাইব করো।"
+- **Why subscribe:** the viewer should want it without being told. The rope with the knots that are left is always in the picture, and nobody explains it. In the last seconds Shyamal touches the next knot, it moves by itself, and it is quiet. Then he says softly: "কাল এটা খুলব। সঙ্গে থাকতে চাইলে সাবস্ক্রাইব করে রেখো।"
+- **The viewer belongs to it:** Shyamal reads out a good guess from the comments in a later episode, without a name, only if it is real.
 - **Clue for the end:** one knot is tied in a different way. It can be seen from episode 1 and nobody mentions it, so viewers can find it and comment.
 - **Finale:** Chacha never tied the seventh knot. Shyamal's lost father did.
 
