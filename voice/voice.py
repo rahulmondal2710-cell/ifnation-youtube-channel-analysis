@@ -2,6 +2,7 @@
 """Bengali, Hindi and English voice tool. Free, no credits, runs on your own computer.
 
   python3 voice.py setup                          download the voices (once, about 550 MB)
+  python3 voice.py setup --human                  also the human-like Bengali voice (2.2 GB more)
   python3 voice.py web                            open the page at http://127.0.0.1:8765
   python3 voice.py say "নমস্কার" -o out.mp3
   python3 voice.py say -f story.txt -o story.mp3  also writes story.srt
@@ -13,6 +14,8 @@ from pathlib import Path
 
 import numpy as np
 
+import human
+
 HERE = Path(__file__).resolve().parent
 MODELS = Path(os.environ.get('VOICE_MODELS', HERE / 'models'))
 RATE = 24000
@@ -23,6 +26,7 @@ PACKS = {
 }
 # name: (language, speaker id, pitch, description). Pitch below 1 is a deeper voice.
 VOICES = {
+    'bn-human': ('bn', HERE / 'bn_human.wav', 1.0, 'Bengali, human-like deep woman, can show feeling (slow to make)'),
     'bn-woman': ('bn', 0, 1.0, 'Bengali, woman'),
     'bn-deep': ('bn', 0, 0.80, 'Bengali, deep (the woman\'s voice lowered)'),
     'bn-child': ('bn', 0, 1.18, 'Bengali, child-like (the woman\'s voice raised)'),
@@ -35,7 +39,10 @@ VOICES = {
     'en-man': ('en', 16, 1.0, 'American English, man'),
     'en-man2': ('en', 14, 1.0, 'American English, second man'),
 }
-DEFAULT = {'bn': 'bn-woman', 'hi': 'hi-woman', 'en': 'en-woman'}
+# your own voices: my_voices/<name>.wav with the words it says in <name>.txt. Never put in git.
+for f in sorted((HERE / 'my_voices').glob('*.wav')):
+    VOICES['my-' + f.stem] = ('bn', f, 1.0, 'Own voice: ' + f.stem)
+DEFAULT = {'bn': 'bn-human' if (MODELS / human.MODEL).exists() else 'bn-woman', 'hi': 'hi-woman', 'en': 'en-woman'}
 
 BN = ('শূন্য এক দুই তিন চার পাঁচ ছয় সাত আট নয় দশ এগারো বারো তেরো চৌদ্দ পনেরো ষোলো সতেরো আঠারো উনিশ '
       'বিশ একুশ বাইশ তেইশ চব্বিশ পঁচিশ ছাব্বিশ সাতাশ আটাশ ঊনত্রিশ ত্রিশ একত্রিশ বত্রিশ তেত্রিশ চৌত্রিশ পঁয়ত্রিশ ছত্রিশ সাঁইত্রিশ আটত্রিশ ঊনচল্লিশ '
@@ -147,9 +154,34 @@ def cut_tail(x):
     return x[:end * h]
 
 
-def speak(text, voice, speed, tone=1.0):
+def even_out(x, target=0.09):
+    """Trim silence at both ends and bring the loudness to one level."""
+    loud = np.flatnonzero(np.abs(x) > 0.01)
+    if len(loud):
+        x = x[max(0, loud[0] - RATE // 50):loud[-1] + RATE // 20]
+        x = x * min(target / max(np.sqrt(np.mean(x * x)), 1e-6), 0.9 / np.abs(x).max())
+    return x
+
+
+def human_engine():
+    with _lock:
+        if 'human' not in _engines:
+            if not all((MODELS / f).exists() for f in human.FILES):
+                raise ValueError('The human-like voice is not here yet. Run: python3 voice.py setup --human')
+            _engines['human'] = human.Human(MODELS)
+        return _engines['human']
+
+
+def speak(text, voice, speed, tone=1.0, mood='calm'):
     lang, sid, pitch, _ = VOICES[voice]
     pitch *= tone
+    if isinstance(sid, Path):
+        text = re.sub(r'\s+', ' ', bn_clean(text)).strip()
+        if not re.search(r'\w', text):
+            return np.zeros(0, 'f4')
+        with _lock:
+            x = human.bend(human_engine().speak(text, sid, mood), speed, pitch)
+        return even_out(x, {'angry': 0.11, 'sad': 0.075}.get(mood, 0.09))
     if lang == 'bn':
         # ending on a full stop and a space keeps the voice from adding a stray sound
         text = re.sub(r'[।.\s]*$', '', bn_clean(text))
@@ -165,12 +197,7 @@ def speak(text, voice, speed, tone=1.0):
     x = resample(x, int(len(x) * RATE / audio.sample_rate / pitch))
     if lang == 'bn':
         x = cut_tail(x)
-    loud = np.flatnonzero(np.abs(x) > 0.01)
-    if len(loud):
-        x = x[max(0, loud[0] - RATE // 50):loud[-1] + RATE // 20]
-        level = np.sqrt(np.mean(x * x))
-        x = x * min(0.09 / max(level, 1e-6), 0.9 / np.abs(x).max())
-    return x
+    return even_out(x)
 
 
 def make(text, voice=None, speed=1.0, pause=0.35):
@@ -189,16 +216,20 @@ def make(text, voice=None, speed=1.0, pause=0.35):
         if not line.strip():
             add(np.zeros(int(RATE * pause), 'f4'))
             continue
-        who, now = voice, {'speed': speed, 'pitch': 1.0, 'pause': pause}
+        who, now = voice, {'speed': speed, 'pitch': 1.0, 'pause': pause, 'mood': 'calm'}
         m = re.match(r'\s*\[([^\]]+)\]\s*', line)
         if m:
             line = line[m.end():]
             for word in m[1].split():
                 key, eq, value = word.partition('=')
-                if eq:
+                if key == 'mood':
+                    if value not in human.MOODS:
+                        raise ValueError(f'No mood called {value}. Choose from: {", ".join(human.MOODS)}')
+                    now['mood'] = value
+                elif eq:
                     low, high = {'speed': (0.5, 2), 'pitch': (0.6, 1.6), 'pause': (0, 10)}.get(key, (1, 0))
                     if low > high:
-                        raise ValueError(f'No setting called {key}. Choose from: speed, pitch, pause')
+                        raise ValueError(f'No setting called {key}. Choose from: speed, pitch, pause, mood')
                     if not re.fullmatch(r'\d+(\.\d+)?', value) or not low <= float(value) <= high:
                         raise ValueError(f'{key} must be a number from {low} to {high}.')
                     now[key] = float(value)
@@ -209,7 +240,7 @@ def make(text, voice=None, speed=1.0, pause=0.35):
         for sent in sentences(line):
             start = pos
             for lang, bit in runs(sent, VOICES[who][0] if who else 'en'):
-                add(speak(bit, who if who and VOICES[who][0] == lang else DEFAULT[lang], now['speed'], now['pitch']))
+                add(speak(bit, who if who and VOICES[who][0] == lang else DEFAULT[lang], now['speed'], now['pitch'], now['mood']))
             if pos > start:
                 subs.append((start / RATE, pos / RATE, sent))
                 add(np.zeros(int(RATE * now['pause']), 'f4'))
@@ -240,23 +271,34 @@ def save(x, subs, out):
     out.with_suffix('.srt').write_text(''.join(f'{i}\n{t(a)} --> {t(b)}\n{s}\n\n' for i, (a, b, s) in enumerate(subs, 1)), 'utf-8')
 
 
-def setup():
+def fetch(url, want, to):
+    print('Downloading', to.name, '...', flush=True)
+    tmp, h = to.with_name(to.name + '.part'), hashlib.sha256()
+    with urllib.request.urlopen(url, timeout=60) as r, open(tmp, 'wb') as f:
+        while block := r.read(1 << 20):
+            f.write(block); h.update(block)
+    if h.hexdigest() != want:
+        tmp.unlink()
+        sys.exit(f'{to.name}: the download is damaged or has changed. It was not installed.')
+    tmp.rename(to)
+
+
+def setup(with_human=False):
     MODELS.mkdir(parents=True, exist_ok=True)
     for name, want in PACKS.items():
         if (MODELS / name / 'model.onnx').exists():
             print(name, 'is already here')
             continue
-        print('Downloading', name, '...', flush=True)
-        tmp, h = MODELS / (name + '.part'), hashlib.sha256()
-        with urllib.request.urlopen(URL + name + '.tar.bz2', timeout=60) as r, open(tmp, 'wb') as f:
-            while block := r.read(1 << 20):
-                f.write(block); h.update(block)
-        if h.hexdigest() != want:
-            tmp.unlink()
-            sys.exit(f'{name}: the download is damaged or has changed. Nothing was installed.')
-        with tarfile.open(tmp) as tar:
+        pack = MODELS / (name + '.tar.bz2')
+        fetch(URL + pack.name, want, pack)
+        with tarfile.open(pack) as tar:
             tar.extractall(MODELS, filter='data')
-        tmp.unlink()
+        pack.unlink()
+    for name, (url, want) in human.FILES.items() if with_human else ():
+        if (MODELS / name).exists():
+            print(name, 'is already here')
+        else:
+            fetch(url, want, MODELS / name)
     print('Ready.')
 
 
@@ -267,7 +309,7 @@ h1{margin:0 0 4px}textarea{width:100%;height:220px;box-sizing:border-box;font:in
 label{display:block;margin:14px 0 4px}select,input{font:inherit;width:100%;box-sizing:border-box}
 button{font:inherit;font-weight:600;margin:18px 0;padding:12px 24px;border:0;border-radius:8px;background:#a33b20;color:#fff}button:disabled{opacity:.5}
 audio{width:100%}#msg{min-height:1.5em}</style>
-<h1>My Voice Tool</h1><p>বাংলা, हिन्दी, English. To change the speaker, start a line with a voice name, such as [hi-man]. Add settings like this: [bn-woman speed=0.9 pitch=0.95 pause=0.8].</p>
+<h1>My Voice Tool</h1><p>বাংলা, हिन्दी, English. To change the speaker, start a line with a voice name, such as [hi-man]. Add settings like this: [bn-human mood=angry speed=0.9 pause=0.8]. Moods: calm, angry, sad, happy, afraid, clear. The human-like voice takes ten to twenty times as long as the speech it makes.</p>
 <label for="t">Text</label><textarea id="t">নমস্কার! আজ একটা নতুন গল্প শুনুন।
 नमस्ते! आज एक नई कहानी सुनिए।
 Hello! Here is a new story for you.</textarea>
@@ -317,7 +359,8 @@ class Web(BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
-    sub.add_parser('setup'); sub.add_parser('voices')
+    sub.add_parser('setup').add_argument('--human', action='store_true', help='also the human-like Bengali voice')
+    sub.add_parser('voices')
     w = sub.add_parser('web'); w.add_argument('--port', type=int, default=8765)
     s = sub.add_parser('say')
     s.add_argument('text', nargs='?'); s.add_argument('-f', '--file'); s.add_argument('-o', '--out', default='voice.mp3')
@@ -325,12 +368,11 @@ def main():
     s.add_argument('--pause', type=float, default=0.35, help='seconds between sentences')
     a = ap.parse_args()
     if a.cmd == 'setup':
-        setup()
+        setup(a.human)
     elif a.cmd == 'voices':
         for k, v in VOICES.items():
             print(f'{k:11}{v[3]}')
     elif a.cmd == 'web':
-        engine('bn')
         print(f'Open http://127.0.0.1:{a.port} (Ctrl+C stops it)', flush=True)
         ThreadingHTTPServer(('127.0.0.1', a.port), Web).serve_forever()
     else:

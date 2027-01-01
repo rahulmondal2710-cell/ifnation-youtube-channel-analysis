@@ -1,0 +1,4 @@
+-r requirements.txt
+llama-cpp-python==0.3.38
+snac==1.2.1
+torch==2.16.0
