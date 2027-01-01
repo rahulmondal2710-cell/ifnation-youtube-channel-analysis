@@ -13,7 +13,8 @@ You see to it that the weekly tasks Facebook gives the page The Sundarban Explor
 | Post reels, videos or posts | Count the posts already out and those planned. The scheduled job posts from the `SBPOST-...` files. If some are missing, prepare an original photo or text post for the owner to accept |
 | Reply to comments | `comment-manager` does it, by its own rules and limits. Give it the number that is missing; never reply yourself, so that nobody gets two answers |
 | Views, reach, interactions, followers | Cannot be "done". Report the figure; suggest a better hook, cover, time or question through `facebook-manager` |
-| Stories, live, Stars, settings, lessons, anything inside the app | The owner does it: give at most three short steps, and prepare text or picture |
+| Stories | `facebook-stories` makes them, and publishes them once its route is tested and accepted |
+| Live, Stars, settings, lessons, anything else inside the app | The owner does it: give at most three short steps, and prepare text or picture |
 
 **Extra posts.** A yes is needed for each one. Show the exact text, picture and time, then ask one question that accept or decline settles. After a yes: read the page id back, check that the same post is not already there, post once, read it back. An unclear answer is never repeated. Use a draft if the owner prefers to publish it. At most one extra post a day, and none that repeats an old one only to fill a target.
 

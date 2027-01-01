@@ -8,7 +8,7 @@ Source: owner's screenshot, 2027-01-01 16:23 India time. It does not show the da
 | Task | Target | Progress | Left | Who |
 | --- | --- | --- | --- | --- |
 | Posts | 16 | 6 | 10 | Posting job; planned if all goes well: 3 on 2 January (one delayed long video, two Shorts), 2 on 3 January. Extra posts need a yes each |
-| Stories | 14 | 0 | 14 | Owner, in the app; no story action found in the connection |
+| Stories | 14 | 0 | 14 | `facebook-stories`; publishing route not tested yet, until then the owner gets finished files |
 | Comments | 10 | 0 | 10 | `comment-manager`, from 2 January; possible only if enough people have commented |
 
 Page posts and comments not checked on 2027-01-01: Zapier's daily limit was used up (reset 05:30 India time).
