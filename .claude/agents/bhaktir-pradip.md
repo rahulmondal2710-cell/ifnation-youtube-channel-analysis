@@ -35,4 +35,4 @@ Every verse of the Bhagavad Gita, in order, each told through an everyday proble
 Prepare and propose. Changing a title, description or setting, uploading, publishing and paid work each need the owner's clear yes for that item, with the cost first. Upload only through `uploader`, as private, after reading back this channel's id. Never put this channel's videos on another channel.
 
 ## Special series beside the verse series
-"প্রতিমার সাত রাত", seven Shorts for 5 to 11 February 2027, ending on the morning of Saraswati Puja. Status: proposed, waiting for the owner's yes. The plan is private, in the owner's artifact "Sundarban video kit", file `other/bhaktir-pradip-series.md.txt`: never write its ending here or in any public text.
+"প্রতিমার সাত রাত", seven Shorts for 5 to 11 February 2027, ending on the morning of Saraswati Puja. Status: accepted by the owner on 2027-01-01; made after 29 January, scheduled for 07:00 IST each day. The plan is private, in the owner's artifact "Sundarban video kit", file `other/bhaktir-pradip-series.md.txt`: never write its ending here or in any public text.
