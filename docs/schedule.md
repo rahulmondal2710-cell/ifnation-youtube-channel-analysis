@@ -1,0 +1,32 @@
+# When each agent works
+
+Asked for by the owner on 2027-01-01: every agent has a time, none is left out. Kept by `ceo`.
+
+**How it runs.** Agents do not run by themselves. Four daily jobs wake them (times in India). An agent whose turn it is first reads `docs/business_board.md`. If there is nothing useful to do, it says so in one line and stops. No busywork, no second agent on the same thing.
+
+| Daily job | Time | Agents |
+| --- | --- | --- |
+| Daily channel work | 06:41 | `thumbnail-maker`, `channel-doctor`, `facebook-manager`, `comment-manager` |
+| Owner checks | 07:47 | `owner-checks` |
+| Upload status and ranking | 07:54 | `seo-ranker` |
+| CEO round | 11:46 | `ceo`, and the agents of the day below |
+
+The making and posting of the Sundarban videos has its own jobs at 18:00 and at 09:00, 10:00 and 19:00.
+
+## CEO round
+Every day: `ceo` (board, what is stuck), `automation-watcher` (once the automation tool runs), `order-keeper` (once the shop is open).
+
+| Day | Agents | What for |
+| --- | --- | --- |
+| Monday | `channel-manager`, `topic-picker`, `marketing-manager`, `earning-manager` | the week's plan |
+| Tuesday | `shop-manager`, `shop-website`, `product-scout`, `template-maker` | shop and next product |
+| Wednesday | `safety-keeper`, `platform-builder`, `automation-builder`, `connection-keeper` | security, tools, sign-ins that will end |
+| Thursday | `channel-analyst`, `india-sales-watcher`, `shop-analyst`, `printable-maker` | results and market |
+| Friday | `bhaktir-pradip`, `audiobook-maker`, `flow-maker`, `shop-marketer` | next pieces of work |
+| Saturday | `product-checker`, `uploader`, `money-keeper` | what is finished: check, prepare the upload, costs |
+| Sunday | `earning-manager`, `money-keeper`, `ceo` | the week on one page |
+
+**On hold by the owner since 2027-01-01:** `voice-tool-builder`, `voice-director`, `voice-tester`, `voice-cloner`, `model-scout`, `voiceover-maker`. They get Friday again when the owner says so.
+
+## Limits of the CEO round
+At most four agents a day besides `ceo`, and at most 20 Zapier calls. Reading, checking, writing in the repository and preparing files need no yes. Posting, publishing, sending, buying, prices, accounts and changes on a channel always do. The owner gets one short message in simple Bengali with at most one question.
