@@ -98,3 +98,4 @@ Another free way at once; if there is none, we build it. Now open:
 | ElevenLabs voices | our own voice tool in `voice/`, or free voices with a licence for this use | on hold by the owner; looked at again before 15 January |
 | Shop page and payment | free hosting; payment company that takes only a share of a sale | waits for the company's answer |
 | Spoken English on our site | the phone's own voice | in making |
+- **What If Wes, first story (owner, 2027-01-02):** kept as it is, without like and share requests, with a subscribe button on the end screen. Only this film; rule 8 holds in full from the next one.

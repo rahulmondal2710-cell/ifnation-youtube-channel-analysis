@@ -7,7 +7,7 @@ This file is public: it does not tell the ending.
 | # | Open point | Who |
 | --- | --- | --- |
 | 1 | The video on the channel was **not read**: Zapier had used its 250 calls for the day. It opens again at 05:30 India time | `what-if-manager` |
-| 2 | The spoken and shown requests to like, share and subscribe (rule 8) are missing | owner decides |
+| 2 | **Decided by the owner, 2027-01-02:** this one film stays without the like and share requests; a subscribe button goes on the end screen, 38:31 to 38:44. End screens are set in YouTube Studio, not through our connection, so the owner does it with our steps | owner, in Studio |
 | 3 | "Made for kids" and "AI use" | owner answers in YouTube Studio |
 | 4 | Thumbnail: change F to A | owner's yes |
 | 5 | Somebody watches the uploaded video once from start to end | owner |
