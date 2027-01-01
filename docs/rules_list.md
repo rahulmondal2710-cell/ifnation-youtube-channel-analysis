@@ -1,0 +1,109 @@
+# Rules that touch us
+
+By `rules-keeper`, 2027-01-01. Not legal advice. Read again within 90 days (by 2027-04-01); older entries count as "old".
+
+**How known:** **P** = read on the company's own page on 2027-01-01. **S** = search results only, the page itself could not be opened. **K** = from knowledge, not checked. Only P is firm.
+
+## Instamojo ([terms](https://www.instamojo.com/terms/), [prices](https://www.instamojo.com/pricing/))
+
+| Rule | How |
+| --- | --- |
+| The seller is 18 or older, lives in India and gives true details. Changes, such as a new bank account, are reported within 3 days (2, 9.1, 9.6) | P |
+| Every product has a refund period of **at least 3 business days** (9.4). "No refund" is not allowed | P |
+| The page is true and complete: description, price, taxes or fees, legal notices (9.5) | P |
+| The seller needs **own terms and a privacy policy** (9.7) and **a stated way to complain** (12.2) | P |
+| Deliver at once and be able to prove it (9.8). Keep no payment data of buyers (9.10). Never press a buyer to give up the right to dispute (9.11) | P |
+| The seller pays for refunds and disputes (10). Many disputes can mean suspension or a held reserve (11) | P |
+| Instamojo may suspend without notice (17) and may hold or return money if details look wrong (5.4) | P |
+| By joining, the seller lets Instamojo fetch their **credit score** (7.2b) and gives it a permanent licence to copy and show what is uploaded (7.2a) | P |
+| Refused (Schedule I), nearest to us: **"Resume writing and Recruitment services"**, astrology, financial consultants, charities and donations, work-at-home information, unauthorised copies of media or software, hacking guides, anything against the law, US law included | P |
+| The terms have **no rule on AI-made files and no ban on digital files or children's books**. Silence is not a yes: ask | P |
+| Lite: Rs 0 a year; digital files 10% + Rs 3 a sale, plus 18% GST on the fee. Payout after 3 days | P |
+| Foreign payments only on request and after an identity check. The card is charged in rupees | P |
+| The fee is not given back after a refund | S ([help](https://support.instamojo.com/hc/en-us/articles/207843769-Refund-charges)) |
+| The payment partner has its own terms, which also bind the seller | **not read**, page blocked |
+
+## Selling files in India
+
+| Rule | How |
+| --- | --- |
+| [E-Commerce Rules 2020](https://www.khaitanco.com/sites/default/files/2026-03/Consumer%20Protection%20(E-Commerce)%20Rules,%202020.pdf): show legal name, address, contact, full price and refund terms. Name a person for complaints: answer in 48 hours, solve in one month. Private acts are exempt, regular business is not. We plan as if they apply | S |
+| [Changed rules](https://taxguru.in/corporate-law/consumer-protection-commerce-amendment-rules-2026.html), **in force from 2027-01-01**: clearer return terms, honest price cuts, no tricks in design. Law firms also report a government number for sellers, such as GST or [Udyam](https://www.barandbench.com/law-firms/view-point/consumer-protection-e-commerce-amendment-rules-2026-from-consumer-disclosure-to-platform-governance), and a yearly self-check. Whether a tiny seller is covered is **not known** | S |
+| No false claims, fake or paid-for reviews, invented old prices, false countdowns or hidden costs | S, K |
+| GST: services up to Rs 20 lakh a year (Rs 10 lakh in some states) seem free of registration, also to other states and through a platform (notification 65/2017). Sources disagree; sales abroad are unclear | S |
+| Income from sales belongs in the income tax return. The platform may deduct tax | K |
+| [Data law](https://www.taxmann.com/post/blog/analysis-indias-dpdp-act-and-rules/): main duties start 2027-05-13. Say what is collected and why, delete on request, parents' consent for data of anyone under 18. We collect nothing from children | S |
+| Copyright in work made by AI is unclear. Do not claim exclusive rights | K |
+
+## Children
+
+| Rule | How |
+| --- | --- |
+| [Advertising guidelines 2022](https://pib.gov.in/PressReleasePage.aspx?PRID=1832906): an advert must not use a child's inexperience or trust, or promise results without proof | S |
+| From 2027-05-13 no tracking of under-18s and no adverts aimed at them by their data | S |
+| Our own rule: speak to parents and teachers only. No "ask mummy", no child's name, photo or age | ours |
+
+## YouTube
+
+| Rule | How |
+| --- | --- |
+| [Mass-produced or repetitive videos](https://support.google.com/youtube/answer/1311392?hl=en) earn nothing. AI is allowed when the work is clearly original | S |
+| Poor "made for kids" videos can cost a channel its earning. Every video is marked as for children or not | S, K |
+| [Realistic AI content must be declared](https://support.google.com/youtube/answer/14328491?hl=en); clearly unreal animation need not be. We name AI in every description anyway | S |
+| No misleading titles, thumbnails or [links](https://support.google.com/youtube/answer/9054257?hl=en), no fake views. An own product or paid advert is named openly | S, K |
+
+## Facebook and Instagram
+
+| Rule | How |
+| --- | --- |
+| [Realistic AI video and sound need the AI label](https://help.instagram.com/761121959519495) | S |
+| Since December 2026 also [pictures that look like photos](https://petapixel.com/2026/12/03/ai-generated-photos-that-look-real-now-require-a-label-on-instagram/); cartoons reported as exempt | S, news only |
+| Begging for likes, comments, shares or tags, and spam, lose reach. Only our own videos, no other app's watermark | S, K |
+| No links in captions, at most five hashtags | ours, CLAUDE.md rule 12 |
+
+## Pinterest
+
+| Rule | How |
+| --- | --- |
+| [No repetitive, misleading or flooding pins](https://policy.pinterest.com/en/community-guidelines). Saving the same pin again and again can [block the account](https://help.pinterest.com/en/article/rate-limit-blocks) | S |
+| Picture and text show the real product; paid partnerships are disclosed | S |
+| [AI pictures may get a label](https://help.pinterest.com/en/article/gen-ai-labels). We say it ourselves | S |
+
+## Saying that AI was used
+
+| Rule | How |
+| --- | --- |
+| [India's IT rules since 2026-02-20](https://chambers.com/articles/who-must-label-ai-content-in-india-it-rules-2026): platforms must label realistic AI pictures, video and sound and ask the uploader. Drawn books seem outside | S |
+| Our own rule, stricter: AI is named on every product page, in every product, on free pages and in posts | ours |
+
+## Fonts, tools and voices
+
+| Rule | How |
+| --- | --- |
+| Baloo 2, Baloo Da 2, Hind, Hind Siliguri, Andika, Noto, Carlito, Liberation: SIL Open Font License. May be embedded in files for sale. Never sell a font by itself; where font files are included, add the licence text. Changed fonts do not use a reserved name | P: one copy of the licence kept with our books; the others from our product notes |
+| [Claude](https://www.anthropic.com/legal/consumer-terms): the maker passes its rights in the results to the user, if the terms are kept. Which terms fit the owner's account is not checked | P |
+| Kokoro voices: Apache 2.0; the claims about its training sound are not proved | our notes of 2027-01-01 |
+| Names such as Word, Excel or YouTube only to say what a file works with, never as if they approve | K |
+
+## What may be sold on Instamojo (state of 2027-01-01)
+Every kind first waits for Instamojo's written answer on AI-made files, a pass by `product-checker`, a reader of the language and the owner's yes.
+
+| Product | Answer | Why |
+| --- | --- | --- |
+| Activity books | allowed after the changes below | no ban found |
+| Picture stories | allowed after the same changes | no ban found; AI is named in the book |
+| Money spreadsheets | after a change | licence is a draft; not tried in Excel, Google Sheets or on a phone. Keep "no tax or financial advice" |
+| Video templates | after a change | licence is a draft; not tried in an editor |
+| Design pack | stop for now | no licence, source list or sales text yet |
+| Resume set | **stop** until a written yes | "Resume writing" is on the refused list |
+| Voice pack | **stop** | on hold by the owner; licence is a draft |
+
+**Changes needed on every sales page:** seller's legal name and contact; how to complain and when an answer comes; one short privacy text; final price with nothing added later; refund of at least 3 business days; AI notice; no draft marks in buyer files. Address and number of the seller: ask an adviser before the first sale.
+
+## Not readable here
+The payment partner's terms, Instamojo's help pages, the Indian laws and government pages, and the rule pages of YouTube, Meta and Pinterest. They must be opened by a person, or allowed in the network settings, before we rely on them.
+
+## Questions
+- **Instamojo support:** May I sell AI-made PDF books that parents buy for children? May I sell fill-in resume templates as files, without a writing service? Is the fee returned on a refund? Is anything added to the buyer's price? Can foreign buyers pay?
+- **Lawyer:** Do the e-commerce rules and the 2027 changes cover one person selling a few files? Must a home address or a government number be public? May the seller be their own complaints person?
+- **Accountant:** Is GST registration needed, also for other states and abroad? How is this income declared, and does the platform deduct tax?
