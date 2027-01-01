@@ -19,10 +19,11 @@ For channel work, act as the `channel-manager` agent (`.claude/agents/channel-ma
 | `channel-doctor` | Finds problems on the channel and proposes the fix |
 | `owner-checks` | Watches what only the owner can settle in YouTube Studio and gives them one to-do list |
 | `thumbnail-maker` | Makes and sets thumbnails on every channel, and covers for Facebook and Instagram |
-| `facebook-manager` | Looks after the Facebook page and Instagram: captions, results, earning |
+| `facebook-manager` | Looks after the Facebook page: captions, results, earning |
 | `facebook-weekly` | Gets the weekly tasks in Facebook's Professional Dashboard done in time |
 | `facebook-stories` | Makes the daily Facebook stories and takes over chores that would fall to the owner |
 | `facebook-doctor` | Finds problems on the Facebook page and Instagram and proposes the fix |
+| `instagram-manager` | Looks after Instagram: reels, captions, results, stories, profile |
 | `comment-manager` | Writes a reply to each new comment on YouTube, Facebook and Instagram |
 | `bhaktir-pradip` | Runs the owner's Bengali devotional channel, ভক্তির প্রদীপ, and its Gita series |
 
