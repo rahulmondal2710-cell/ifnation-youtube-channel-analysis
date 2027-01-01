@@ -6,11 +6,11 @@ Kept by `ceo`. Public: no amounts, buyers or account details. Updated 2027-01-01
 | --- | --- | --- | --- |
 | Activity book, 3 languages | `printable-maker` | passed the check | a reader for each language, paper print, licence, price |
 | Picture story, 3 languages | `audiobook-maker` | passed the check | a reader for each language, licence, price |
-| Spreadsheets, 2 languages | maker, `product-checker` | being checked again | then Excel, Google Sheets and phone by a person |
+| Spreadsheets, 2 languages | maker, `product-checker` | passed the check | a person opens them in Excel, Google Sheets and on a phone; Hindi reader; licence; price |
 | Video templates, 3 languages | `template-maker`, `product-checker` | being checked | then a person tries them in a video editor |
 | Design pack | maker | being made | |
 | Shop page | `shop-website` | being made | shop name, contact, refund days from the owner |
-| Payment, delivery, hosting | `money-keeper` | being chosen | then the owner opens the account |
+| Payment, delivery, hosting | `money-keeper` | waiting for the owner | Topmate and Cloudflare Pages proposed; Topmate must first confirm in writing that AI-made files are allowed |
 | Packing, checks, publishing, daily watch | `platform-builder` | being made | |
 | Office tool: money book, bills, orders, backup | maker | being made | |
 | Marketing plan and first posts | `marketing-manager` | being made | nothing is posted before the owner accepts |
