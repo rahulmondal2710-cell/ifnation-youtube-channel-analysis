@@ -1,7 +1,7 @@
 /* Fits the site: colours and fonts come from ../style.css. Here only what the lessons need.
    Their words stand on the pale tint, the learner's own words always on marigold. */
 .learn{font-size:19px;line-height:1.6;min-height:100dvh}
-.learn h1{font-size:clamp(26px,3.4vw,38px);line-height:1.35}.learn h1:focus{outline:0}
+.learn h1{font-size:clamp(26px,3.4vw,38px);line-height:1.35}.learn h1:focus,.l-ask:focus{outline:0}
 .learn h1.l-told{font:400 21px/1.55 var(--text);text-wrap:pretty}
 .learn h1.l-quiet{font:400 19px/1.5 var(--text);color:var(--soft)}
 .learn h2{font-size:25px}.learn p{margin:10px 0}
@@ -37,7 +37,7 @@ main.l-main{max-width:1120px;margin:auto;padding:0 16px 56px}
 .l-bubble.me:before{top:auto;bottom:-13px;border-width:14px 13px 0;border-color:transparent;border-top-color:var(--notice)}
 .l-line+.l-line{margin-top:14px;padding-top:14px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
 .learn .l-bubble p{margin:0}
-.l-en{font-size:25px;line-height:1.35;font-weight:600}.l-bubble.small .l-en{font-size:20px}
+.l-en{font-size:25px;line-height:1.35;font-weight:600}
 .l-sound{font-size:20px;color:var(--link)}.me .l-sound,.l-mine .l-sound{color:inherit}
 .l-mean{font-size:19px}.l-label{font-weight:600}
 .l-bars{display:flex;flex-wrap:wrap;gap:14px 10px;padding:6px 0}
@@ -46,7 +46,8 @@ main.l-main{max-width:1120px;margin:auto;padding:0 16px 56px}
 @keyframes l-say{from{opacity:.35;transform:scaleY(.7)}to{opacity:.9;transform:scaleY(1.25)}}
 
 .l-pick,.l-mine{text-align:start;font-weight:400;color:var(--ink);border-color:var(--line)}
-.l-pick[aria-pressed=true]{border-color:var(--link);background:var(--tint)}.l-pick.good{font-weight:600}
+.l-pick.not{border-style:dashed;color:var(--soft)}.learn .l-ask{font-size:23px;margin-top:2px}
+.l-whole,.l-whole section{display:flex;flex-direction:column;gap:14px}.l-whole section{scroll-margin-top:8px}.l-whole section+section{border-top:1px solid var(--line);padding-top:22px}
 .l-answer{font-size:20px;border-inline-start:5px solid var(--notice);padding-inline-start:14px}
 .l-mine{background:var(--notice);color:var(--notice-ink);border-color:var(--notice);text-decoration:none!important}.l-mine:hover{border-color:var(--link)}
 .l-mine span{display:block}.l-mine .l-en{font-size:22px}.l-mine .l-sound{font-size:19px}.l-mine .l-mean{font-size:18px}
@@ -65,6 +66,14 @@ main.l-main{max-width:1120px;margin:auto;padding:0 16px 56px}
   .l-pic.wide{display:none}
   .l-pic.short{height:150px;object-fit:cover;object-position:50% 28%}
   .l-screen:has(.l-pic.wide) .l-side{display:none}
+}
+@media (max-width:859px){
+  .l-foot{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:8px 0 10px;margin-bottom:-10px}
+}
+/* small phones: the picture gives its height to the words */
+@media (max-width:859px) and (max-height:740px){
+  .l-pic{height:190px;object-fit:cover;object-position:50% 30%}.l-pic.mid{height:140px}.l-pic.short{height:104px;object-position:50% 24%}
+  .l-screen{gap:12px}.l-talk{gap:10px}.l-bubble{padding:12px 16px}main.l-main{padding-bottom:20px}
 }
 @media (max-width:359px){.l-btn{padding-inline:10px;font-size:18px}.l-btn.main,.l-play .main{font-size:19px}.l-list img{flex-basis:88px;width:88px}.l-bar{font-size:18px}.l-part{order:3;width:100%}}
 @media (min-width:860px){
