@@ -458,7 +458,7 @@ class ByHand(Base):
         self.bad('save', 'আগে নেই', draft={**d, 'steps': d['steps'][::-1]})
 
     def test_examples_open_fully_and_come_back_the_same(self):
-        for name, old in (('all-three', {'my-page': 'fb', 'PAGE-NUMBER': '99', 'my-insta': 'ig', 'INSTAGRAM-NUMBER': '17841'}), ('youtube-private', {})):
+        for name, old in (('all-three', {'my-page': 'fb', 'PAGE-NUMBER': '99', 'my-insta': 'ig', 'INSTAGRAM-NUMBER': '17841'}), ('1-youtube', {}), ('2-facebook', {'my-page': 'fb', 'PAGE-NUMBER': '99'}), ('3-instagram', {'my-insta': 'ig', 'INSTAGRAM-NUMBER': '17841'})):
             text = (build.HERE / 'flows' / f'{name}.json.example').read_text('utf-8')
             for a, b in {'~/auto-upload': str(self.drop), 'my-channel': 'ytA', 'UCUNPr5iDQXM-JN-wlFpcvtg': 'UC-A', **old}.items():
                 text = text.replace(a, b)
@@ -467,7 +467,9 @@ class ByHand(Base):
             self.assertFalse([s for s in [d['start'], *d['steps']] if s.get('kept')], name)
             self.good('save', draft=d)
             f = self.file(name)
-            self.assertEqual(({k: v for k, v in f.items() if k != 'title'}), json.loads(text))
+            was = json.loads(text)  # saved is always switched off
+            self.assertEqual({k: f[k] for k in was}, {**was, 'on': False})
+            self.assertEqual(set(f) - set(was) - {'title'}, set())
 
     def test_random_flows_are_never_changed(self):
         rnd = random.Random(7)

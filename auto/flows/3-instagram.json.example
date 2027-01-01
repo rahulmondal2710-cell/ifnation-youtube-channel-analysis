@@ -1,0 +1,8 @@
+{
+  "title": "৩. তৃতীয় পরীক্ষা: শুধু Instagram",
+  "on": false,
+  "when": {"folder": "~/auto-upload", "files": "*.mp4"},
+  "steps": [
+    {"do": "instagram_reel", "account": "my-insta", "instagram": "INSTAGRAM-NUMBER", "video": "{file}", "caption": "{meta.instagram_caption}", "ai_label": "{meta.ai_label}"}
+  ]
+}

@@ -242,6 +242,13 @@ def instagram_reel(p, mem, keep, store):
             with contextlib.suppress(Stop):  # an upload is forgotten there after a day
                 if graph('GET', f'{c}?fields=status_code', token).get('status_code') == 'PUBLISHED':
                     return True
+        for c, text in mem.get('tries') or []:  # other tries with this film, by this run with another caption or by another one
+            state = ''
+            if c:
+                with contextlib.suppress(Stop):
+                    state = graph('GET', f'{c}?fields=status_code', token).get('status_code')
+            if state == 'PUBLISHED' or text and not same(text, p.get('caption')) and there(text):
+                raise Stop('An earlier try of this same film is on Instagram after all. It was not sent twice.')
         return False
 
     def finish(ident, link=''):

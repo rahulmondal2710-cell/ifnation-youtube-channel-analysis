@@ -14,6 +14,11 @@ RULES = [(re.compile(a + r'\Z', re.S), b) for a, b in [
     (r'Gave up after (?P<n>\d+) tries\. (?P<rest>.+)', '{n} বার চেষ্টা করেও হয়নি। {rest}'),
     (r'The video is on YouTube \((?P<id>[^)]*)\), but the thumbnail is not: (?P<rest>.+)', 'ভিডিওটা YouTube-এ উঠেছে ({id}), কিন্তু থাম্বনেল বসেনি: {rest}'),
     # files and folders
+    (r'(?P<film>.+): you said no to this film, .*', '{film}: আপনি এটাকে "না" বলেছিলেন, তারপর লেখা বা নাম বদলেছে। পাঠাতে চাইলে ওপরে এর পাশে "আবার চেষ্টা" চাপুন; সব আবার দেখিয়ে জিজ্ঞেস করা হবে।'),
+    (r'An earlier try of this same film is on Instagram after all\..*', 'এই ভিডিওটার আগের একটা চেষ্টা শেষে Instagram-এ পৌঁছে গেছে। দ্বিতীয়বার পাঠানো হয়নি।'),
+    (r'The ready flows could not be put in place: (?P<app>.+)', 'প্রথম পরীক্ষার তৈরি কাজগুলো বসানো গেল না। {app}'),
+    (r'The picture was changed in the meantime\.', 'ছবিটা এর মধ্যে বদলে গেছে।'),
+    (r'(?P<what>.+) could not be written, so a copy of the tool may go unnoticed\.', 'একটা চিহ্ন লিখে রাখা গেল না ({what})। তাই টুলের আর একটা কপি চললে এটা হয়তো টের পাবে না।'),
     (r'the folder is not there: (?P<what>.+)', 'এই ফোল্ডারটা নেই: {what}। এই নামে একটা ফোল্ডার বানান, বা কাজের ভেতরে নামটা ঠিক করুন।'),
     (r'(?P<film>.+): (?P<a>.+) must be renamed (?P<b>.+)', '{film} আটকে আছে: "{a}" নামটা বদলে "{b}" করুন। Windows শেষের অংশটা লুকিয়ে রাখে; ফোল্ডারের View মেনুতে "File name extensions" চালু করলে দেখা যাবে।'),
     (r'(?P<film>.+): the details are missing, (?P<b>.+)', '{film} আটকে আছে: এর পাশে "{b}" নামে বিবরণের ফাইলটা নেই।'),
@@ -149,7 +154,9 @@ def bengali(text):
     return ' '.join(t if re.search('[\u0980-\u09ff]', t) else f'টুল বা অ্যাপের উত্তর: {t}' for t in out)
 
 
-LINES = [('One yes for all of this:', 'একটা "হ্যাঁ" এই সব কটার জন্য:'), ('public: everyone sees it at once', 'সঙ্গে সঙ্গে সবাই দেখতে পাবে'),
+LINES = [('An earlier try with this same film ended unclear. It may be there already, or still come. Look there before you say yes.', 'সাবধান: এই ভিডিওটা আগে একবার পাঠানোর চেষ্টা হয়েছিল, পৌঁছেছে কি না নিশ্চিত নয়। পরেও এসে যেতে পারে। ওখানে গিয়ে নিজে দেখে তবেই "হ্যাঁ" দিন।'),
+         ('Another copy of this tool may have sent this already. Look there before you say yes.', 'সাবধান: টুলের অন্য কপিটা হয়তো এটা আগেই পাঠিয়েছে। ওখানে গিয়ে নিজে দেখে তবেই "হ্যাঁ" দিন।'),
+         ('One yes for all of this:', 'একটা "হ্যাঁ" এই সব কটার জন্য:'), ('public: everyone sees it at once', 'সঙ্গে সঙ্গে সবাই দেখতে পাবে'),
          ('AI label: this step cannot set it. Set it on Facebook by hand if the video needs it.', 'AI লেবেল: টুল এটা বসাতে পারে না। দরকার হলে Facebook-এ গিয়ে নিজে বসান।'),
          ('length and shape: not checked, because ffprobe is not installed', 'দৈর্ঘ্য আর মাপ: দেখা হয়নি, কারণ ffprobe বসানো নেই'),
          ('The video itself was sent already, with its earlier title and text. Only the thumbnail is still to come.', 'ভিডিওটা আগের শিরোনাম আর লেখা নিয়ে চলে গেছে। শুধু থাম্বনেল বাকি।'),

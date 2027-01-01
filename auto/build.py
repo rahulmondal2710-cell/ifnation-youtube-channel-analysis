@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 from bangla import bengali
+from places import details_of, matching
 
 HERE = Path(__file__).resolve().parent
 PAGE = HERE / 'build.html'
@@ -667,7 +668,7 @@ def sample(tool, flow):
     path = real[0][1] if real else folder / ('নমুনা ভিডিও' + Path(when.get('files', '*.mp4')).suffix)
     ctx.update(file=str(path), name=path.stem, folder=str(folder))
     if real:
-        side = path.with_suffix('.json')
+        side = details_of(path)
         ctx['meta'] = tool.read_details(side) if side.is_file() else {}
     return ctx, path.name if real else ''
 
@@ -676,7 +677,7 @@ def present(when):
     """The files in the folder that the engine would take."""
     out = []
     with contextlib.suppress(OSError, ValueError, NotImplementedError):
-        for p in sorted(Path(when['folder']).expanduser().glob(when.get('files', '*.mp4'))):
+        for p in matching(Path(when['folder']).expanduser(), when.get('files', '*.mp4')):
             with contextlib.suppress(OSError):
                 if p.is_file():
                     out.append(p)

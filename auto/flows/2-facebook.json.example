@@ -1,0 +1,8 @@
+{
+  "title": "২. দ্বিতীয় পরীক্ষা: শুধু Facebook",
+  "on": false,
+  "when": {"folder": "~/auto-upload", "files": "*.mp4"},
+  "steps": [
+    {"do": "facebook_video", "account": "my-page", "page": "PAGE-NUMBER", "video": "{file}", "title": "{meta.title}", "description": "{meta.facebook_caption}", "published": false, "ask": true}
+  ]
+}

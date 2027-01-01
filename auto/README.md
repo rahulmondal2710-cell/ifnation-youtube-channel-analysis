@@ -23,13 +23,13 @@ Addresses and sign-in kinds in `apps.json` were written from knowledge on 2027-0
 
 ## A flow: one JSON file in `auto/flows/`
 
-Git ignores your flows, because webhook addresses in them are secret. To begin, copy `youtube-private.json.example` to `youtube-private.json`, correct it and set `"on": true`.
+Git ignores your flows, because webhook addresses in them are secret. A quite new tool puts three flows in place by itself, for a first trial one place at a time: `1-youtube` (private, asks, **on**), `2-facebook` (unpublished, off) and `3-instagram` (off). See `SETUP_BN.md`.
 
 `when`, one of:
 
 | | |
 | --- | --- |
-| `{"folder": "~/auto-upload", "files": "*.mp4"}` | a file that has rested for a minute, with its details beside it as `same-name.json` (or `"needs_details": false`) |
+| `{"folder": "~/auto-upload", "files": "*.mp4"}` | a file that has rested for a minute, with its details beside it as `same-name.json` (or `"needs_details": false`). Capital letters make no difference (`clip.MP4`). Files that no flow takes are named on the page |
 | `{"daily": "07:00", "days": ["mon", "fri"]}` | also later that day if the computer was off |
 | `{"every_minutes": 30}` | |
 | `{"app": {"account": "my-notes", "path": "..."}, "list": "results", "id": "id", "every_minutes": 5}` | each new thing in an app; what is there at the first look is left alone. Only the first page of results is read, so let the newest come first; when too much came at once, the page says so. Only requests known to be reading: GET to an app that the tool knows, or a Notion query or search. For another app that surely only reads, put `"reads": true` beside the path |
@@ -43,7 +43,7 @@ Steps: `youtube_upload`, `facebook_video`, `instagram_reel`, `each`, `app`, `mes
 
 ### One video to YouTube, Facebook and Instagram
 
-Copy `flows/all-three.json.example` to `flows/all-three.json` and put in your numbers. For each video put `same-name.json` beside it, made from `video-details.json.example`.
+Only after each place has worked alone. Copy `flows/all-three.json.example` to `flows/all-three.json` and put in your numbers. For each video put `same-name.json` beside it, made from `video-details.json.example`.
 
 YouTube gets it first, privately and without a question (set `"ask": true` there if you want one). Then one question shows the whole text for Facebook and Instagram, and one yes sends both. Nothing stops or repeats another:
 
@@ -62,7 +62,7 @@ YouTube gets it first, privately and without a question (set `"ask": true` there
 
 Text from outside never decides the account, the channel, the method, the server of a `url` or which program is started: such a flow is refused.
 
-The page shows what will be sent. If the text, the address or a file in it changes after your yes, it asks again. A yes counts only for the text that your page was showing.
+The page shows what will be sent, and for each file the beginning of its sum (SHA-256); only those bytes are sent. If the text, the address or a file in it changes after your yes, it asks again. A yes counts only for the text that your page was showing.
 
 ## When something goes wrong
 
@@ -71,9 +71,13 @@ The page shows what will be sent. If the text, the address or a file in it chang
 - It cannot know whether something arrived (the line broke midway, or the other side answered with a fault of its own): it stops and asks you to look, so nothing is sent twice. A `program` that was cut off stops too. `"may_repeat": true` in a `message` or `program` step lets it repeat.
 - A mistake in the details file: correct the file, then press "আবার চেষ্টা". It is read again, as long as the video beside it is still the same one. A mistake in the flow itself is different: a run keeps the steps it began with.
 - The same video never goes twice to the same channel or page through the two upload steps. Once YouTube has it, only the thumbnail can be tried again or left out.
+- You said no: nothing goes. Correct the text or rename the film, then press "আবার চেষ্টা" beside it. The run begins afresh, and from then on every step of it that sends something asks.
+- Instagram: when an end was unclear and you sent the film afresh, the earlier try is remembered. Before the same film goes there again, also from another flow, the account is looked at, and the question says that it is not sure.
 - One bad flow, file or saved sign-in is shown on the page, and the others go on.
 - `move` never replaces a file. To another disk it copies, checks and only then removes.
-- A second copy of the program with the same `private` folder does not start.
+- A second copy of the program with the same `private` folder does not start. If another program holds the port, it says so, and that the tool is not running.
+- A copied, moved or older `private` folder stops everything until you press "এখন থেকে এটাই চালাব". Then films that lie in the folders and unfinished work are asked about. It is noticed by a small file in `~/.auto-lists` (no keys in it). **Not noticed:** the old copy on another computer.
+- A clock that shows a date before December 2026 stops everything. A list that began under such a clock asks about every film that was there. A clock that is wrong by less is not noticed, unless a film is newer than the clock.
 - A message on your phone: put `{"alert_url": "https://ntfy.sh/a-long-secret-word"}` in `auto/private/settings.json` (flow names and faults then pass through that service).
 
 ## Security: what is closed, and what is not
@@ -91,7 +95,7 @@ No app has been tried with a real account yet, and the page says so at each. Set
 
 ## Updating
 
-Stop the tool, then copy `private/` and your own `flows/*.json` from the old folder into the new one. `private/auto.db` knows which films were sent. With a new, empty list the tool asks before it touches any film that lay in the folder before.
+Stop the tool, then copy `private/` and your own `flows/*.json` from the old folder into the new one. Start the new one, press "এখন থেকে এটাই চালাব", then rename the old folder and remove its `start.bat`; delete it after a few days, because keys lie in it. `private/auto.db` knows which films were sent. With a new, empty list the tool asks before it touches any film that lay in the folder before.
 
 ## Tests
 

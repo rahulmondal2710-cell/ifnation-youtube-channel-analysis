@@ -11,6 +11,7 @@ label{display:block;margin:10px 0 2px;font-weight:600}input,select,textarea{widt
 </style>
 <h1>আমার অটোমেশন</h1><p id="live" role="status"></p>
 <p id="build" hidden><a href="/build">নিজের কাজ বানান বা বদলান</a></p>
+<div id="halt" role="alert"></div>
 <h2>কাজ</h2><div id="runs"></div>
 <h2>জোড়া অ্যাপ</h2><div id="accounts"></div><p id="joined" role="status"></p>
 <form id="form" class="row"><b>নতুন অ্যাপ জুড়ুন</b><label for="app">অ্যাপ</label><select id="app"></select><p class="mute" id="help"></p>
@@ -29,18 +30,20 @@ function row(box,parts){const d=el('div','row');d.append(...parts);box.append(d)
 function btn(r,t,u,main,ask){const b=el('button',main?'main':'',t);b.onclick=async()=>{if(ask&&!confirm(ask))return;b.disabled=true;try{const a=await post(u+r.id,{shown:r.note});if(a.status===403)location.reload();if(a.status===409)alert('এর মধ্যে কাজটা বদলে গেছে। নতুন লেখাটা পড়ে আবার চাপুন।')}catch(e){}last='';load()};return b}
 function fields(){const a=apps[$('app').value];$('help').textContent=a.help+(a.tried?'':' (এটা আসল অ্যাকাউন্ট দিয়ে এখনও পরীক্ষা হয়নি। প্রথমবার একটা ছোট private জিনিস দিয়ে দেখুন।)');$('fields').replaceChildren(...a.ask.flatMap(k=>{const l=el('label','',names[k]||k),i=el(k==='client'?'textarea':'input');i.id='f-'+k;l.htmlFor=i.id;i.required=true;i.autocomplete='off';if(k==='key'||k==='client_secret')i.type='password';if(k==='header')i.value='Authorization';return[l,i]}))}
 async function load(){let d;try{d=await(await fetch('/list')).json()}catch(e){$('live').textContent='টুলটা বন্ধ আছে। আবার চালু করুন।';$('live').className='bad';return}
-const ok=Date.now()/1000-d.beat<120;$('live').className=ok&&!d.warning?'mute':'bad';$('live').textContent=ok?'চলছে, পাহারা দিচ্ছে।':'পাহারা আটকে আছে। টুলটা একবার বন্ধ করে চালু করুন।';if(d.warning)$('live').textContent+=' '+d.warned;if(ok&&d.reading.length)$('live').textContent+=' বড় ফাইল পড়া হচ্ছে: '+d.reading.map(x=>`${x.name} ${x.percent}%`).join(', ')+'। এতে সময় লাগে, বন্ধ করবেন না।';
+const ok=Date.now()/1000-d.beat<120;$('live').className=ok&&!d.warning?'mute':'bad';$('live').textContent=ok?d.halted?'':'চলছে, পাহারা দিচ্ছে।':'পাহারা আটকে আছে। টুলটা একবার বন্ধ করে চালু করুন।';if(d.warning)$('live').textContent+=' '+d.warned;if(ok&&d.reading.length)$('live').textContent+=' বড় ফাইল পড়া হচ্ছে: '+d.reading.map(x=>`${x.name} ${x.percent}%`).join(', ')+'। এতে সময় লাগে, বন্ধ করবেন না।';
+if(($('halt').dataset.now||'')!==d.halted){$('halt').dataset.now=d.halted;$('halt').replaceChildren();if(d.halted)row($('halt'),[el('b','bad','টুল থেমে আছে'),el('p','',d.halted),...(d.moved?[btn({id:0,note:d.moved},'এখন থেকে এটাই চালাব','/here/',true,'অন্য কপিটা কি বন্ধ করেছেন?')]:[])])}
 $('build').hidden=!d.builder;$('books').hidden=!d.tables.length;
 const now=JSON.stringify([d.tables,d.flows,d.runs,d.accounts,d.joining]);if(now===last)return;last=now;
 if(!Object.keys(apps).length){apps=d.apps;for(const k in apps){const o=el('option','',apps[k].title);o.value=k;$('app').append(o)}fields()}
 const R=$('runs');R.replaceChildren();if(!d.runs.length)R.append(el('p','mute','এখনও কোনো কাজ হয়নি।'));
 for(const r of d.runs){const p=[el('b','',`${(d.flows[r.flow]||{}).title||r.flow} ${r.name}`),el('p',r.state==='failed'?'bad':'mute',`${kinds[r.do]?kinds[r.do]+' · ':''}${states[r.state]||r.state} · ধাপ ${Math.min(r.n+1,r.all)}/${r.all} · ${new Date(r.changed*1000).toLocaleString('bn-IN')}`)];if(r.note)p.push(el('p','',r.say));
-if(r.state==='asking')p.push(btn(r,'হ্যাঁ, করো','/yes/',true),btn(r,'না','/no/'));if(r.state==='failed')p.push(btn(r,'আবার চেষ্টা','/again/',true),r.up?btn(r,'ভিডিও আছে, থাম্বনেল ছাড়াই এগোও','/skip/'):btn(r,'ওখানে নেই, নতুন করে পাঠাও','/resend/',false,'আপনি কি নিজে দেখেছেন যে ওটা ওখানে নেই? থাকলে দুবার চলে যাবে।'));row(R,p)}
+if(r.state==='asking')p.push(btn(r,'হ্যাঁ, করো','/yes/',true),btn(r,'না','/no/'));if(r.fresh)p.push(btn(r,'আবার চেষ্টা','/afresh/'));if(r.state==='failed')p.push(btn(r,'আবার চেষ্টা','/again/',true),r.up?btn(r,'ভিডিও আছে, থাম্বনেল ছাড়াই এগোও','/skip/'):btn(r,'ওখানে নেই, নতুন করে পাঠাও','/resend/',false,'আপনি কি নিজে দেখেছেন যে ওটা ওখানে নেই? থাকলে দুবার চলে যাবে।'));row(R,p)}
 const A=$('accounts');A.replaceChildren();if(!d.accounts.length)A.append(el('p','mute','এখনও কোনো অ্যাপ জোড়া হয়নি।'));for(const a of d.accounts)row(A,[el('b','',a.name),el('p','mute',[a.title,a.kind,a.id,a.at].filter(Boolean).join(' · '))]);
 $('joined').textContent=Object.entries(d.joined).map(([k,v])=>`${k}: ${v==='done'?'জোড়া হয়েছে '+((d.accounts.find(a=>a.name===k)||{}).title||''):v==='waiting'?'সাইন ইন শেষ করুন':v}`).join('\n');
 $('tables').replaceChildren();for(const t of d.tables){const a=el('a','','Excel-এর জন্য নামান (CSV)');a.href='/table/'+encodeURIComponent(t.name);a.download=t.name+'.csv';row($('tables'),[el('b','',t.name),el('p','mute',t.rows.toLocaleString('bn-IN')+'টা সারি'),a])}
 const F=$('flows');F.replaceChildren();for(const k in d.flows){const f=d.flows[k],p=[el('b','',f.title||k),el('p',f.faults.length?'bad':'mute',f.faults.length?f.say.join('\n'):f.on?'চালু':'বন্ধ')];
 for(const x of f.notes)p.push(el('p','bad',x));if(f.on&&f.resting.length)p.push(el('p','mute','ফাইল এসেছে: '+f.resting.join(', ')+'। পুরোটা কপি হয়েছে কি না দেখতে এক মিনিট অপেক্ষা করছি।'));
+if(f.ignored.length)p.push(el('p','mute','এই ফাইলগুলো এই কাজ নেয় না: '+f.ignored.join(', ')+'। এটা যে ধরনের ফাইল নেয়: '+(f.when.files||'*.mp4')));
 if(d.builder){const a=el('a','','দেখুন বা বদলান');a.href='/build#id='+encodeURIComponent(k);p.push(a)}
 if(f.missed)p.push(el('p','bad',`${new Date(f.missed*1000).toLocaleString('bn-IN')}: একসঙ্গে এত নতুন জিনিস এসেছিল যে একবারে সব পড়া যায়নি। কিছু হয়তো বাদ গেছে। অ্যাপে গিয়ে নিজে মিলিয়ে নিন। এমন আবার হলে আরও ঘন ঘন দেখতে দিন (every_minutes কমান)।`));
 if(f.pages)p.push(el('p','mute','অ্যাপের তালিকাটা কয়েক পাতার, টুল শুধু প্রথম পাতা পড়ে। তালিকায় নতুনটা যেন সবার আগে থাকে।'));row(F,p)}}

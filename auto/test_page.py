@@ -35,6 +35,15 @@ const {chromium} = require('playwright'), assert = require('assert');
   assert(!p.url().includes('once'), p.url());
   await p.goto(url);
 
+  // another copy of the folder: everything stands still until the owner says that this is the right one
+  await p.locator('#halt', {hasText: 'টুল থেমে আছে'}).waitFor();
+  assert.equal((await p.textContent('#live')).includes('পাহারা দিচ্ছে'), false);
+  await wide(); await shot('0-moved');
+  p.once('dialog', d => d.accept());
+  await p.locator('#halt button').click();
+  await p.waitForFunction(() => !document.querySelector('#halt').textContent);
+  await p.locator('#flows', {hasText: 'এই কাজ নেয় না: old.avi'}).waitFor();
+
   // asking: everything that will be sent is shown, and no other button
   const ask = row('ask', 'আপনার হ্যাঁ দরকার');
   await ask.waitFor();
@@ -52,11 +61,19 @@ const {chromium} = require('playwright'), assert = require('assert');
   assert((await row('fb').textContent()).includes('থেমে গেছে'));
   p.once('dialog', d => d.accept());
   await button(row('fb'), 'ওখানে নেই').click();
+  await row('fb', 'আপনার হ্যাঁ দরকার').waitFor();  // the other copy may have sent it
+  assert((await row('fb').textContent()).includes('সাবধান'));
+  await button(row('fb'), 'হ্যাঁ').click();
   await row('fb', 'হয়ে গেছে').waitFor();
   await button(row('thumb'), 'থাম্বনেল ছাড়াই').click();
   await row('thumb', 'হয়ে গেছে').waitFor();
   await button(ask, 'হ্যাঁ').click();
   await row('ask', 'হয়ে গেছে').waitFor();
+  await button(row('no'), 'না').click();
+  await row('no', 'আপনি না বলেছেন').waitFor();
+  assert.deepEqual(await row('no').getByRole('button').allTextContents(), ['আবার চেষ্টা']);
+  await button(row('no'), 'আবার চেষ্টা').click();
+  await row('no', 'আপনার হ্যাঁ দরকার').waitFor();
   await button(row('no'), 'না').click();
   await row('no', 'আপনি না বলেছেন').waitFor();
 
@@ -103,6 +120,9 @@ class InBrowser(t.Base):
         self.film('<img src=x onerror=harm=1> a long name ' + 'ক' * 20)
         self.assertEqual({r['flow']: r['state'] for r in self.go()}, {'ask': 'asking', 'no': 'asking', 'fb': 'failed', 'thumb': 'failed'})
         t.world.fb = None
+        (self.drop / 'old.avi').write_bytes(b'x')
+        self.e.look()
+        self.e.moved = auto.MOVED.format('')
         self.e.beat = time.time()
         srv, stop = auto.web(self.e, port := t.free_port()), threading.Event()
         threading.Thread(target=srv.serve_forever, daemon=True).start()

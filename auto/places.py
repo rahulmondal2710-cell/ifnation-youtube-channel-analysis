@@ -29,6 +29,10 @@ class Stop(Exception):
     """Trying again will not help, or could send the same thing twice."""
 
 
+class Changed(Exception):
+    """Something lies there that the owner has not approved. The step begins again, and so asks again."""
+
+
 secret = set()
 
 
@@ -137,6 +141,25 @@ def keep_out(path, store):
             continue
         if st.st_nlink > 1 and real.is_file() and any(os.path.samestat(f.stat(), st) for f in home.rglob('*') if f.is_file()):  # a second name of the same file
             raise Stop('This is one of the tool\'s own files. No step may use it.')
+
+
+def matching(folder, pattern):
+    """The files of a folder, whatever capital letters their names have: clip.MP4 is a film on every system."""
+    loose = re.sub(r'\[[^\]]*\]|\w', lambda m: f'[{m[0].lower()}{m[0].upper()}]' if len(m[0]) == 1 and len(m[0].lower() + m[0].upper()) == 2 and m[0].lower() != m[0].upper() else m[0], pattern)
+    return sorted(Path(folder).glob(loose))
+
+
+def details_of(path):
+    """The file with the details beside a film. Windows makes no difference between .json and .JSON, so the others do not either."""
+    return next((p for p in map(path.with_suffix, ('.json', '.JSON', '.Json')) if p.is_file()), path.with_suffix('.json'))
+
+
+def passed_over(folder, taken):
+    """Names of files that no flow takes, without those that belong to a film or to the system."""
+    stems = {p.stem for p in taken}
+    return sorted(f.name for f in Path(folder).iterdir() if f not in taken and f.is_file() and not f.name.startswith(('.', '~$')) and f.name.lower() not in ('thumbs.db', 'desktop.ini')
+                  and f.suffix.lower() not in ('.json', '.jpg', '.jpeg', '.png', '.part', '.tmp', '.crdownload', '.download')
+                  and not (f.suffix.lower() == '.txt' and (f.stem in stems or Path(f.stem).stem in stems)))
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -714,7 +737,10 @@ def youtube_upload(p, mem, keep, store):
             pic = Path(p['thumbnail'])
             if not pic.is_file():
                 raise Stop('the picture is not there')
-            s, _, d = call('POST', GOOGLE + '/upload/youtube/v3/thumbnails/set?uploadType=media&videoId=' + urllib.parse.quote(mem['id']), pic.read_bytes(),
+            data = pic.read_bytes()
+            if mem.get('pic') and hashlib.sha256(data).hexdigest() != mem['pic']:
+                raise Changed('The picture was changed in the meantime.')
+            s, _, d = call('POST', GOOGLE + '/upload/youtube/v3/thumbnails/set?uploadType=media&videoId=' + urllib.parse.quote(mem['id']), data,
                            {**enter(), 'Content-Type': mimetypes.guess_type(pic.name)[0] or 'image/jpeg'})
             if s != 200:
                 explain(s, d)

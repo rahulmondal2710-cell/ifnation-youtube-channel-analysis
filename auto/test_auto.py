@@ -178,7 +178,7 @@ world = World(('127.0.0.1', 0), Handler)
 world.clear()
 threading.Thread(target=world.serve_forever, daemon=True).start()
 HOME = f'http://127.0.0.1:{world.server_port}'
-os.environ.update(AUTO_GOOGLE=HOME, AUTO_TOKEN=HOME + '/token', AUTO_META=HOME + '/meta', AUTO_GRAPH=HOME + '/graph', AUTO_RUPLOAD=HOME + '/rupload', AUTO_CHUNK='1000', AUTO_DATA=str(ROOT / 'none'), AUTO_FLOWS=str(ROOT / 'none2'), AUTO_SETTLE='0.05')
+os.environ.update(AUTO_GOOGLE=HOME, AUTO_TOKEN=HOME + '/token', AUTO_META=HOME + '/meta', AUTO_GRAPH=HOME + '/graph', AUTO_RUPLOAD=HOME + '/rupload', AUTO_CHUNK='1000', AUTO_DATA=str(ROOT / 'none'), AUTO_FLOWS=str(ROOT / 'none2'), AUTO_SETTLE='0.05', AUTO_REGISTER=str(ROOT / 'register'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 import auto, meta, places  # noqa: E402
@@ -827,14 +827,15 @@ class Workers(Base):
             [p.kill() for p in ps], [p.wait() for p in ps]
 
     def test_second_copy_on_the_same_port(self):
-        srv = auto.web(self.e, 0)
+        srv = auto.web(self.e, free_port())
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
             r = subprocess.run([sys.executable, auto.__file__, 'run', '--port', str(srv.server_port)], capture_output=True, text=True, timeout=10,
                                env={**os.environ, 'AUTO_DATA': str(self.dir / 'new')})
             self.assertIn('already running', r.stderr)
             self.assertFalse((self.dir / 'new').exists())
         finally:
-            srv.server_close()
+            srv.shutdown(), srv.server_close()
 
     def test_start_by_hand(self):
         self.flow('b', {'button': True}, self.line('b'))
@@ -2135,7 +2136,7 @@ class Starters(Base):
         browser = self.dir / 'browser'
         browser.write_text(f'#!/bin/sh\necho "$1" > "{seen}"\n'), browser.chmod(0o755)
         p = subprocess.Popen(['sh', str(self.here / 'start.sh'), '--port', str(port)], cwd='/', stdout=open(out := self.dir / 'out', 'wb'), stderr=subprocess.STDOUT,
-                             env={**os.environ, 'AUTO_DATA': str(self.dir / 'new'), 'AUTO_FLOWS': str(self.flows), 'BROWSER': str(browser)})
+                             env={**os.environ, 'AUTO_DATA': str(self.dir / 'new'), 'AUTO_FLOWS': str(self.flows), 'BROWSER': str(browser), 'HOME': str(self.dir)})
         try:
             end = time.time() + 10
             while not (seen.exists() and seen.read_text()) and time.time() < end:
@@ -2145,7 +2146,7 @@ class Starters(Base):
             self.assertEqual(urllib.request.urlopen(re.search('http://127[^"]+', door.read_text())[0]).status, 200)
             seen.unlink()  # started again while it runs: only the page opens
             r = subprocess.run(['sh', str(self.here / 'start.sh'), '--port', str(port)], cwd='/', capture_output=True, text=True, timeout=10,
-                               env={**os.environ, 'AUTO_DATA': str(self.dir / 'new'), 'AUTO_FLOWS': str(self.flows), 'BROWSER': str(browser)})
+                               env={**os.environ, 'AUTO_DATA': str(self.dir / 'new'), 'AUTO_FLOWS': str(self.flows), 'BROWSER': str(browser), 'HOME': str(self.dir)})
             self.assertIn('already running', r.stderr)
             end = time.time() + 5
             while not seen.exists() and time.time() < end:
@@ -2656,6 +2657,429 @@ class Attack3(Base):
         self.assertEqual((seen[-1][0][0]['name'], seen[-1][0][0]['percent']), ('big.mp4', 95))
         self.assertGreater(seen[-1][1], time.time() - 5)
         self.assertEqual(self.e.listing()['reading'], [])
+
+
+class Attack4(AllThree):
+    """What the fourth attack found. Each of these failed before the repair."""
+    def asking(self):
+        return [r for r in self.runs() if r['state'] == 'asking']
+
+    def say(self, what, r=None):
+        r = r or self.asking()[0]
+        done = self.e.answer(r['id'], what, r['note'])
+        self.work()
+        return done
+
+    # ---- 1: another copy of the list
+
+    def copied(self, to):
+        self.e.q('PRAGMA wal_checkpoint(TRUNCATE)')
+        shutil.copytree(self.data, to)
+        return to
+
+    def open(self, data):
+        auto.DATA = self.data = data
+        self.e = auto.Engine()
+        self.look()
+        self.e.work()
+
+    def test_copied_folder_asks_first(self):
+        """In both directions: the copy when it is opened, and then the old one."""
+        old, self.meta['facebook_caption'] = self.data, 'x'
+        self.film('first', FILM[::-1], **self.meta), self.go()
+        new = self.copied(self.dir / 'new')
+        self.open(new)
+        self.film(**self.meta), self.look(), self.e.work()
+        self.assertEqual(len(world.videos()), 1)
+        said = self.e.listing()
+        self.assertIn(str(old), said['moved'])
+        self.assertFalse(self.e.here('another text'))
+        self.assertTrue(self.e.here(said['moved']))
+        self.assertEqual(self.e.listing()['halted'], '')
+        self.look(), self.work()
+        r = next(r for r in self.asking() if json.loads(r['ctx'])['name'] == 'one')
+        self.assertIn('আগে থেকেই ফোল্ডারে ছিল', r['note'])
+        self.say('yes', r)
+        self.assertEqual(len(world.videos()), 2)
+        self.open(old)  # the double-click on the old start.bat
+        self.assertIn(str(new), self.e.moved)
+        self.assertEqual(len(world.videos()), 2)
+        self.assertTrue(self.e.here(self.e.moved))
+        self.look(), self.work()
+        self.assertEqual(len(world.videos()), 2, 'sent again after the yes to the folder, without a yes to the film')
+        self.open(new)
+        self.assertTrue(self.e.moved)
+        new.rename(self.dir / 'renamed')
+        self.open(self.dir / 'renamed')
+        self.assertTrue(self.e.moved)
+
+    def test_older_state_at_the_same_place(self):
+        """A safety copy from the morning is put back; the film went out at noon."""
+        keep = self.copied(self.dir / 'keep')
+        self.film(**self.meta), self.go()
+        shutil.rmtree(self.data), keep.rename(self.data)
+        self.open(self.data)
+        self.assertTrue(self.e.moved)
+        self.assertEqual(len(world.videos()), 1)
+
+    def test_old_one_still_at_work_when_the_new_one_takes_over(self):
+        old, data = self.e, self.data
+        self.open(self.copied(self.dir / 'new'))
+        self.e.here(self.e.moved)
+        self.film(**self.meta)
+        self.look(old), old.work()
+        self.assertTrue(old.moved)
+        self.assertEqual(world.videos(), [])
+
+    def test_ordinary_starts_and_power_cuts_are_no_alarm(self):
+        for _ in range(3):
+            self.e = auto.Engine()
+            self.assertEqual(self.e.moved, '')
+        with mock.patch.object(auto.os, 'replace', side_effect=KeyboardInterrupt):
+            self.assertRaises(KeyboardInterrupt, self.e.seal)
+        self.e = auto.Engine()
+        self.assertEqual(self.e.moved, '')
+        real = self.e.q
+
+        def q(sql, *a):
+            if sql.startswith('UPDATE home SET stamp'):
+                raise KeyboardInterrupt
+            return real(sql, *a)
+        with mock.patch.object(self.e, 'q', q):
+            self.assertRaises(KeyboardInterrupt, self.e.seal)
+        self.e = auto.Engine()
+        self.assertEqual(self.e.moved, '')
+
+    def test_no_place_for_the_mark(self):
+        (self.dir / 'file').write_text('')
+        with mock.patch.object(auto, 'REGISTER', self.dir / 'file' / 'x'):
+            self.e.q('DELETE FROM home')  # as on the first day
+            self.e = auto.Engine()
+            self.assertIn('টের পাবে না', self.e.listing()['warned'])
+            self.e = auto.Engine()
+            self.assertEqual(self.e.moved, '')
+            self.open(self.copied(self.dir / 'new'))
+            self.assertTrue(self.e.moved)
+
+    def test_unfinished_work_asks_after_a_move(self):
+        """Approved and daily work that the other copy may have done meanwhile."""
+        self.begin()
+        world.graph.update({'me': CUT, '17841': CUT})
+        self.press('each', 'yes')
+        self.flow('day', {'daily': '00:00'}, {'do': 'app', 'account': 'app', 'method': 'POST', 'path': 'day', 'ask': False})
+        world.api['/api/day'] = (200, {})
+        self.open(self.copied(self.dir / 'new'))
+        world.graph.clear()
+        self.e.here(self.e.moved)
+        self.e.q('UPDATE runs SET next=0')
+        self.look(), self.work()
+        self.assertEqual((self.sent(), world.paths('POST', '/api/day')), ((1, 0, 0), []))
+        self.assertEqual(len(self.asking()), 3)
+        self.assertIn('অন্য কপিটা হয়তো', next(r for r in self.e.listing()['runs'] if r['do'] == 'instagram_reel')['say'])
+
+    def test_app_list_after_a_move(self):
+        got = [{'id': 1}]
+        world.api.update({'/api/l': lambda n: (200, {'results': got}), '/api/x': (200, {})})
+        (self.flows / 'all.json').unlink()
+        self.flow('n', {'app': {'account': 'app', 'path': 'l'}, 'list': 'results'}, {'do': 'app', 'account': 'app', 'method': 'POST', 'path': 'x', 'ask': False})
+        self.e.look(), self.open(self.copied(self.dir / 'new'))
+        self.e.here(self.e.moved)
+        got.insert(0, {'id': 2})
+        self.e.slots.clear(), self.e.look(), self.work()
+        self.run1('asking')
+        got.insert(0, {'id': 3})
+        self.e.slots.clear(), self.e.look(), self.work()
+        self.assertEqual([r['state'] for r in self.runs()], ['asking', 'done'])
+
+    # ---- 2: after a no
+
+    def test_afresh_after_no(self):
+        self.begin()
+        self.assertFalse(self.e.listing()['runs'][0]['fresh'])
+        self.say('no')
+        self.assertFalse(self.e.answer(1, 'again'))
+        time.sleep(.02)
+        self.film(**{**self.meta, 'instagram_caption': 'Corrected now'}), self.go()
+        self.assertEqual(self.asking(), [])
+        said = self.e.listing()
+        self.assertTrue(said['runs'][0]['fresh'])
+        self.assertIn('আবার চেষ্টা', said['flows']['all']['say'][0])
+        self.assertTrue(self.say('afresh', self.runs()[0]))
+        self.assertIn('Corrected now', self.asking()[0]['note'])
+        self.assertEqual(self.sent(), (1, 0, 0))
+        self.say('yes')
+        self.assertEqual(self.sent(), (1, 1, 1))
+        self.assertFalse(self.e.answer(1, 'afresh'))
+
+    def test_afresh_after_a_new_name(self):
+        self.begin()
+        self.say('no')
+        for e in ('mp4', 'json'):
+            (self.drop / f'one.{e}').rename(self.drop / f'another.{e}')
+        self.go()
+        self.assertIn('another.mp4', self.e.listing()['flows']['all']['faults'][0])
+        self.say('afresh', self.runs()[0])
+        self.assertIn('another.mp4', self.asking()[0]['note'])
+        self.say('yes')
+        self.assertEqual(self.sent(), (1, 1, 1))
+
+    def test_afresh_with_a_second_name_beside_it(self):
+        self.begin()
+        self.say('no')
+        time.sleep(.02)
+        self.film('another', **{**self.meta, 'instagram_caption': 'Corrected now'}), self.go()
+        self.assertIn('another.mp4', self.e.listing()['flows']['all']['faults'][0])
+        self.say('afresh', self.runs()[0])
+        self.assertIn('Corrected now', self.asking()[0]['note'])
+        self.say('yes'), self.go()
+        self.assertEqual(self.sent(), (1, 1, 1))
+
+    def test_afresh_never_goes_by_itself(self):
+        """Also a private upload that is set to go without a question."""
+        (self.flows / 'all.json').unlink()
+        self.folder('p', self.yt())
+        os.utime(self.drop)
+        self.film()
+        self.e.reborn()
+        self.go()
+        self.say('no')
+        self.folder('p', self.yt(title='From the flow'))
+        self.say('afresh', self.runs()[0])
+        self.assertIn('From the flow', self.run1('asking')['note'])
+        self.assertEqual(world.sessions, [])
+        self.say('no')
+        self.assertEqual(world.sessions, [])
+        self.say('afresh', self.runs()[0]), self.say('yes')
+        self.assertEqual(len(world.videos()), 1)
+
+    def test_afresh_only_after_a_no(self):
+        self.e.add('f', {'steps': [self.yt()]}, 'x', {})
+        self.e.q("UPDATE runs SET state='stopped', note='The condition was not met'")
+        self.assertFalse(self.e.listing()['runs'][0]['fresh'])
+        self.assertFalse(self.e.answer(1, 'afresh'))
+
+    # ---- 3: only the approved bytes
+
+    def test_picture_swapped_after_the_yes(self):
+        (self.flows / 'all.json').unlink()
+        pic = self.drop / 'a.jpg'
+        self.folder('pub', self.yt(privacy='public', thumbnail='a.jpg'))
+        pic.write_bytes(b'approved'), self.film(), self.go()
+        st = pic.stat()
+
+        def put(n):
+            pic.write_bytes(b'swapped!'), os.utime(pic, ns=(st.st_atime_ns, st.st_mtime_ns))  # as long and as old as the approved one
+        world.put = put
+        self.say('yes')
+        self.assertEqual((len(world.videos()), world.thumbs), (1, []))
+        self.assertIn('Only the thumbnail', self.run1('asking')['note'])
+        self.say('yes')
+        self.run1('done')
+        self.assertEqual((len(world.videos()), [b for _, b in world.thumbs]), (1, [b'swapped!']))
+
+    def test_file_of_an_app_swapped_after_the_yes(self):
+        (self.flows / 'all.json').unlink()
+        world.api['/api/f'] = (200, {})
+        doc, real, swap = self.drop / 'doc.bin', places.multipart, [True]
+        self.folder('f', {'do': 'app', 'account': 'app', 'method': 'POST', 'path': 'f', 'file': '{folder}/doc.bin'})
+        doc.write_bytes(b'approved'), self.film(), self.go()
+
+        def multipart(*a):
+            if swap.pop() if swap else False:
+                doc.write_bytes(b'otherxxx')
+            return real(*a)
+        with mock.patch.object(places, 'multipart', multipart):
+            self.say('yes')
+            self.assertFalse([x for x in world.log if b'otherxxx' in x[3]])
+            self.say('again', self.run1('failed'))
+            self.say('yes', self.run1('asking'))
+        self.run1('done')
+        self.assertEqual(len([x for x in world.log if x[1] == '/api/f' and b'otherxxx' in x[3]]), 1)
+
+    # ---- 4: the clock
+
+    def test_clock_years_behind_at_the_first_start(self):
+        self.film(**self.meta)
+        accounts = self.data / 'accounts'
+        new = self.dir / 'new'
+        shutil.copytree(accounts, new / 'accounts')
+        real, was = time.time, 1577836800
+        with mock.patch.object(auto.time, 'time', lambda: was):
+            self.open(new)
+            self.e.q('UPDATE born SET time=?', was * 10 ** 9)
+            self.e.born = was * 10 ** 9
+            self.assertIn('ঘড়িতে ভুল তারিখ', self.e.listing()['halted'])
+            self.assertEqual(self.runs(), [])
+        self.assertEqual(time.time, real)
+        self.go()
+        self.assertEqual(self.e.listing()['halted'], '')
+        self.assertEqual(world.videos(), [])
+        self.assertIn('আগে থেকেই ফোল্ডারে ছিল', self.run1('asking')['note'])
+        time.sleep(.02)
+        self.film('two', FILM[::-1], **self.meta), self.go()
+        self.assertEqual(len(world.videos()), 1)  # a new film goes as always
+
+    def test_film_from_the_future(self):
+        self.film(**self.meta)
+        os.utime(self.drop / 'one.mp4', (time.time() + 9e6,) * 2)
+        self.go()
+        self.assertIn('ঘড়ি', self.run1('asking')['note'])
+        self.assertEqual(world.videos(), [])
+
+    # ---- 5: a try that appears late
+
+    def late(self):
+        """An unclear end, sent afresh, then a no. Another flow has the same film with another caption."""
+        self.begin()
+        world.graph['media_publish'] = 'quiet'
+        self.press('each', 'yes')
+        for _ in range(8):
+            self.e.q("UPDATE runs SET next=0 WHERE state='ready'"), self.work()
+        r = next(r for r in self.runs() if r['state'] == 'failed')
+        world.graph.clear(), time.sleep(.01)
+        self.film(**{**self.meta, 'instagram_caption': 'x2'})
+        self.say('resend', r), self.say('no')
+        self.assertEqual(self.e.q("SELECT 1 FROM sent WHERE place='17841'"), [])
+        f = json.loads((self.flows / 'all.json').read_text('utf-8'))
+        (self.flows / 'two.json').write_text(json.dumps({**f, 'steps': f['steps'][1]['steps'][1:]}))
+        self.go()
+        self.assertIn('An earlier try', self.asking()[0]['note'])
+        return r
+
+    def arrive(self):
+        c = next(iter(world.reels.values()))
+        c['state'] = 'PUBLISHED'
+        world.media.append({'id': '1', 'caption': c['fields']['caption'], 'permalink': ''})
+
+    def test_late_reel_and_another_flow(self):
+        self.late()
+        self.arrive()
+        self.say('yes')
+        self.assertEqual(len(world.media), 1)
+        self.assertIn('not sent twice', self.runs()[-1]['note'])
+
+    def test_late_reel_whose_upload_is_forgotten(self):
+        """Instagram forgets an upload after a day. Then its caption still tells."""
+        self.late()
+        self.arrive()
+        world.graph['state'] = lambda n: (400, {'error': {'message': 'unknown', 'code': 100}})
+        self.say('yes')
+        self.assertEqual(len(world.media), 1)
+
+    def test_late_reel_at_the_last_moment(self):
+        self.late()
+
+        def state(n):
+            if len(world.reels) > 1 and not world.media:
+                self.arrive()
+        world.graph['state'] = state
+        self.say('yes')
+        self.assertEqual(len(world.media), 1)
+
+    def test_it_never_came_so_the_yes_counts(self):
+        self.late()
+        self.say('yes')
+        self.assertEqual([x['caption'] for x in world.media], ['x2'])
+
+    def test_afresh_after_the_late_one(self):
+        r = self.late()
+        self.arrive()
+        self.say('afresh', next(x for x in self.runs() if x['id'] == r['id']))
+        q = next(x for x in self.asking() if x['id'] == r['id'])
+        self.assertIn('An earlier try', q['note'])
+        self.say('yes', q)
+        self.assertEqual(len(world.media), 1)
+
+    # ---- 6: names
+
+    def test_capital_letters(self):
+        (self.drop / 'clip.MP4').write_bytes(FILM)
+        (self.drop / 'clip.JSON').write_text(json.dumps({**META, **self.meta}))
+        self.go()
+        self.assertEqual(len(world.videos()), 1)
+        for name in ('ছবি.Mp4', 'b.mP4', 'mp4', 'x.mp45'):
+            (self.drop / name).write_bytes(b'x')
+        self.assertEqual([p.name for p in places.matching(self.drop, '*.mp4')], ['b.mP4', 'clip.MP4', 'ছবি.Mp4'])
+
+    def test_ignored_files_are_named(self):
+        for name in ('clip.mov', 'one.txt', 'a.jpg', '.hidden', 'Thumbs.db', 'half.part', 'old.avi'):
+            (self.drop / name).write_bytes(b'x')
+        self.flow('mov', {'folder': str(self.drop), 'files': '*.mov'}, self.yt())
+        self.film(**self.meta), self.go()
+        self.assertEqual(self.e.listing()['flows']['all']['ignored'], ['old.avi'])
+
+    # ---- 7: the port
+
+    def begin_at(self, port, data=None, more=()):
+        return subprocess.run([sys.executable, auto.__file__, 'run', '--port', str(port), *more], capture_output=True, text=True, timeout=20,
+                              env={**os.environ, 'AUTO_DATA': str(data or self.data), 'AUTO_FLOWS': str(self.flows), 'BROWSER': 'true'})
+
+    def test_stranger_on_the_port(self):
+        (self.data / 'open.html').write_text('old link')
+        with socket.socket() as dumb:
+            dumb.bind(('127.0.0.1', 0)), dumb.listen()
+            for port in (world.server_port, dumb.getsockname()[1]):
+                r = self.begin_at(port, more=['--open'])
+                self.assertEqual(r.returncode, 1)
+                self.assertIn('NOT running', r.stderr)
+                self.assertNotIn('already running', r.stderr)
+
+    def test_who_is_at_work(self):
+        srv = auto.web(self.e, free_port())
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close), self.addCleanup(srv.shutdown)
+        self.assertIn('another folder', self.begin_at(srv.server_port).stderr)
+        lock = auto.only_one()
+        self.addCleanup(lock.close)
+        r = self.begin_at(srv.server_port)
+        self.assertIn('already running', r.stderr)
+        self.assertNotIn('another folder', r.stderr)
+
+    # ---- 8: the first trial
+
+    def test_first_start_has_only_youtube_on(self):
+        home, flows = self.dir / 'home', self.dir / 'none' / 'flows'
+        home.mkdir()
+        env = {'HOME': str(home), 'USERPROFILE': str(home)}
+        with mock.patch.dict(os.environ, env), mock.patch.object(auto, 'FLOWS', flows):
+            self.assertEqual(auto.first_flows(), '')
+            got = auto.load_flows()
+            self.assertEqual({k: (f['on'], f['faults']) for k, f in got.items()}, {'1-youtube': (True, []), '2-facebook': (False, []), '3-instagram': (False, [])})
+            step, = got['1-youtube']['steps']
+            self.assertEqual((step['do'], step['privacy'], step['ask']), ('youtube_upload', 'private', True))
+            self.assertTrue((home / 'auto-upload').is_dir())
+            (flows / '2-facebook.json').unlink(), (flows / '1-youtube.json').write_text('{}')
+            auto.first_flows()
+            self.assertEqual((flows / '1-youtube.json').read_text(), '{}')
+            self.assertFalse((flows / '2-facebook.json').exists())
+        world.owners['ig-secret'] = ('17841', 'my.insta')
+        text = (Path(auto.__file__).parent / 'flows' / '1-youtube.json.example').read_text('utf-8')
+        for a, b in (('~/auto-upload', str(self.drop)), ('my-channel', 'ytA'), ('UCUNPr5iDQXM-JN-wlFpcvtg', 'UC-A')):
+            text = text.replace(a, b)
+        (self.flows / 'all.json').write_text(text, 'utf-8')
+        self.film(**self.meta), self.go()
+        self.assertEqual(self.sent(), (0, 0, 0))
+        self.run1('asking')
+        self.say('yes')
+        self.assertEqual((self.sent(), world.videos()[0]['meta']['status']['privacyStatus']), ((1, 0, 0), 'private'))
+
+    def test_new_tool_by_the_real_command(self):
+        """Ready flows come only into a quite new tool, never into one that was used before."""
+        home = self.dir / 'home'
+        home.mkdir()
+        for data, there in ((self.dir / 'fresh', True), (self.data, False)):
+            flows = self.dir / f'flows-{there}'
+            p = subprocess.Popen([sys.executable, auto.__file__, 'run', '--port', str(free_port())], stdout=subprocess.PIPE, text=True,
+                                 env={**os.environ, 'AUTO_DATA': str(data), 'AUTO_FLOWS': str(flows), 'HOME': str(home), 'USERPROFILE': str(home)})
+            try:
+                self.assertIn('Running', p.stdout.readline())
+                self.assertEqual(len(list(flows.glob('*.json'))), 3 if there else 0)
+            finally:
+                p.kill(), p.wait(), p.stdout.close()
+
+
+for name in [k for k in dir(AllThree) if k.startswith('test_')]:
+    setattr(Attack4, name, None)  # only its helpers are wanted
 
 
 if __name__ == '__main__':
