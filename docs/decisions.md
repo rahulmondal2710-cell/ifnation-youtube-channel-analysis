@@ -82,3 +82,9 @@ Full prices, never a crossed-out higher one. All are tests: we have no proof yet
 | Readers | Bengali: the owner. Hindi and English: one person each whom they know, 10 minutes, questions by `language-editor` |
 | The owner's channels | no shop adverts for now |
 | Our tools for other people | not before 30 days of our own use without a fault |
+
+## The owner's order, evening of 2027-01-01
+- **Ready-made products for people who run a shop or small business come first,** in very simple language, easy to run and safe. This goes before the second-script book and before more children's products. The activity book is rebuilt in the new design, which the owner accepted.
+- First two tools, one file each, without internet or account: **price list and notice maker**, and **simple bill maker**. Beside them the simple credit book that is being made as the order sample; it is also prepared as a ready-made product.
+- New agents: `app-maker`, `simple-tester`.
+- Listings are written and put into the private preview only. Nothing goes live before the owner has tried it and said yes.
