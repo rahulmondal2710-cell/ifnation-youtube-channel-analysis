@@ -9,7 +9,7 @@ This file is public: it does not tell the ending.
 | 1 | The video on the channel was **not read**: Zapier had used its 250 calls for the day. It opens again at 05:30 India time | `what-if-manager` |
 | 2 | **Decided by the owner, 2027-01-02:** this one film stays without the like and share requests; a subscribe button goes on the end screen, 38:31 to 38:44. End screens are set in YouTube Studio, not through our connection, so the owner does it with our steps | owner, in Studio |
 | 3 | "Made for kids" and "AI use" | owner answers in YouTube Studio |
-| 4 | Thumbnail: change F to A | owner's yes |
+| 4 | Thumbnail: **A, "HE KNOWS", chosen by the owner, 2027-01-02.** To be set on the private video after its state has been read; keep a copy of the one it replaces | `thumbnail-maker` |
 | 5 | Somebody watches the uploaded video once from start to end | owner |
 
 Still to read at point 1: is it there, how many copies, private, processed, length 38:44, title, description, tags, audience, AI setting, thumbnail, blocked. A copyright claim may show only in YouTube Studio, under Restrictions.
