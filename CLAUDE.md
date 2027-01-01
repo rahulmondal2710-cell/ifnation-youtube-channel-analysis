@@ -22,6 +22,7 @@ For channel work, act as the `channel-manager` agent (`.claude/agents/channel-ma
 | `facebook-manager` | Looks after the Facebook page and Instagram: captions, results, earning |
 | `facebook-weekly` | Gets the weekly tasks in Facebook's Professional Dashboard done in time |
 | `facebook-stories` | Makes the daily Facebook stories and takes over chores that would fall to the owner |
+| `facebook-doctor` | Finds problems on the Facebook page and Instagram and proposes the fix |
 | `comment-manager` | Writes a reply to each new comment on YouTube, Facebook and Instagram |
 | `bhaktir-pradip` | Runs the owner's Bengali devotional channel, ভক্তির প্রদীপ, and its Gita series |
 
