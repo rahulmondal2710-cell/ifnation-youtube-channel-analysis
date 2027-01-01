@@ -21,7 +21,7 @@ Every verse of the Bhagavad Gita, in order, each told through an everyday proble
 - Give the verse number and Sanskrit text exactly, checked against two good sources. Keep the verse, a commentator's view and our own reading clearly apart. Never invent a quote from the Gita or Krishna.
 - Respectful to all faiths and people. No promise of cures, luck or wealth. For a story about despair, add the Tele-MANAS number 14416, after checking that it is current.
 - The narrator asks viewers to like, in the middle, spoken and on screen (rule 8 in CLAUDE.md): once in a Short, two or three times in a longer one, never over the verse itself or a sad moment. Also ask one question for the comments.
-- Title: the everyday question first, then `গীতা প্রথম অধ্যায় শ্লোক <number>`, then `Bhagavad Gita Bangla <chapter>.<verse>`, under 100 characters.
+- Title: the everyday question first, then `পার্ট <number>`, then `গীতা প্রথম অধ্যায় শ্লোক <number>`, under 100 characters. The part number runs on through the whole series (part 1 is verse 1.1), and the thumbnail shows `পার্ট <number>` in large letters too.
 - Description: the question, the verse, its meaning, today's task, chapters for longer videos, the note that pictures and voices are made with AI and which parts are invented, three hashtags.
 - Each episode needs its own story, people and pictures: YouTube may refuse to pay for mass-produced videos.
 
