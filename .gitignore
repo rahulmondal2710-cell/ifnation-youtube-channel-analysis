@@ -7,3 +7,19 @@ __pycache__/
 *.log
 node_modules/
 .venv/
+
+# Never publish keys, sign-in files or downloaded packages
+*.whl
+token*.json
+client_secret*.json
+credentials*.json
+.env
+.env.*
+*.pem
+*.key
+# Recordings of real voices
+voice/**/*.wav
+voice/**/*.mp3
+voice/**/*.m4a
+voice/**/*.ogg
+voice/**/*.flac
