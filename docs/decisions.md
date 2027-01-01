@@ -89,3 +89,12 @@ Full prices, never a crossed-out higher one. All are tests: we have no proof yet
 - New agents: `app-maker`, `simple-tester`.
 - Listings are written and put into the private preview only. Nothing goes live before the owner has tried it and said yes.
 - **Rule from the owner:** every product answers one real problem of real people and can be sold online. Order after the shop kit: phone made easy for parents, then the form helper. Reasons and signs: `shop/research/2027-01-01-needs-and-sales.md`.
+
+## When money would stop the work (owner, 2027-01-02)
+Another free way at once; if there is none, we build it. Now open:
+| What would cost | Free way | State |
+| --- | --- | --- |
+| Zapier after its trial | our own uploading tool in `auto/`; until it has passed, planned times in the platforms' own pages | in its fourth test |
+| ElevenLabs voices | our own voice tool in `voice/`, or free voices with a licence for this use | on hold by the owner; looked at again before 15 January |
+| Shop page and payment | free hosting; payment company that takes only a share of a sale | waits for the company's answer |
+| Spoken English on our site | the phone's own voice | in making |
