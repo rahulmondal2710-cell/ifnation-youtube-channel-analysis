@@ -16,13 +16,15 @@ The making and posting of the Sundarban videos has its own jobs at 18:00 and at 
 ## CEO round
 Every day: `ceo` (board, what is stuck), `automation-watcher` (once the automation tool runs), `order-keeper`, `service-manager` (once the shop is open), `account-helper` (while an account or an answer is open).
 
+**Channels, every day in turn** (owner, 2027-01-01): `what-if-manager` Monday and Thursday, `sundarban-manager` Tuesday, Friday and Sunday, `bhaktir-pradip` Wednesday and Saturday. They come before the agents of the day.
+
 | Day | Agents | What for |
 | --- | --- | --- |
 | Monday | `channel-manager`, `topic-picker`, `marketing-manager`, `earning-manager` | the week's plan |
 | Tuesday | `product-manager`, one of `topic-finder-learning`, `topic-finder-work`, `topic-finder-life`, `product-scout` in turn, `originality-keeper`, `shop-manager` and `shop-website` in turn | shop and next product |
 | Wednesday | `rules-keeper`, `safety-keeper`, `bill-watcher`, and `automation-builder`, `platform-builder`, `connection-keeper` in turn | security, tools, sign-ins that will end |
 | Thursday | `channel-analyst`, `india-sales-watcher` and `world-sales-watcher` in turn, `shop-analyst`, `product-maker`, `app-maker`, `simple-tester` | results and market |
-| Friday | `bhaktir-pradip`, `flow-maker`, `shop-marketer`, and in turn `audiobook-maker`, `printable-maker`, `template-maker` | next pieces of work |
+| Friday | `flow-maker`, `shop-marketer`, and in turn `audiobook-maker`, `printable-maker`, `template-maker` | next pieces of work |
 | Saturday | `product-checker`, `designer`, `uploader`, `book-keeper` and `money-keeper` in turn | what is finished: check, look, prepare the upload, costs |
 | Sunday | `earning-manager`, `finance-manager`, `language-editor`, `listing-writer`, `ceo` | the week on one page; texts for what passed the check |
 

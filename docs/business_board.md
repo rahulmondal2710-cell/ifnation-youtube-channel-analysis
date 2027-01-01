@@ -36,3 +36,10 @@ Kept by `ceo`. Public: no amounts earned, buyers or account details. Updated 202
 | Design pack | licence, sources and sales text are missing |
 | Voice tool, voice pack | on hold by the owner |
 | Study planner, tuition book | see `decisions.md` |
+
+## Channels, seen on the public pages on 2 January 2027, 00:20 IST
+| Channel | Subscribers | State |
+| --- | --- | --- |
+| The Sundarban Explorer | 6,060 | posting daily; newest four Shorts 1,315 to 1,515 views each, the long video of 31 December 40 |
+| What If Wes | 27 | no public video; the first story is finished and waits |
+| ভক্তির প্রদীপ | 2 | four public videos, 221 views in all; nothing new since 31 December |
