@@ -2,8 +2,15 @@
 
 Kept by the `facebook-weekly` agent. Tasks come only from the owner's screenshot of the Professional Dashboard. Newest week on top. This file is public: no earnings or account figures.
 
-## Current week
-Waiting for the owner's first screenshot.
+## Week with 2027-01-01
+Source: owner's screenshot, 2027-01-01 16:23 India time. It does not show the day the week ends or what exactly counts as a comment; ask for the screen behind "This week >".
 
-| Task | Target | Progress | Deadline | Who | Source and date |
-| --- | --- | --- | --- | --- | --- |
+| Task | Target | Progress | Left | Who |
+| --- | --- | --- | --- | --- |
+| Posts | 16 | 6 | 10 | Posting job; planned if all goes well: 3 on 2 January (one delayed long video, two Shorts), 2 on 3 January. Extra posts need a yes each |
+| Stories | 14 | 0 | 14 | Owner, in the app; no story action found in the connection |
+| Comments | 10 | 0 | 10 | `comment-manager`, from 2 January; possible only if enough people have commented |
+
+Page posts and comments not checked on 2027-01-01: Zapier's daily limit was used up (reset 05:30 India time).
+
+Facebook's own hint in the same screenshot: the video about the women of the Sundarbans got about three times the views of the other recent videos.
