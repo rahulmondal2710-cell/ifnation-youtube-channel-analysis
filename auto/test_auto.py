@@ -27,6 +27,8 @@ class World(ThreadingHTTPServer):
         self.put = lambda number: None     # what goes wrong at PUT number 0, 1, 2 ... that carries bytes
         self.puts, self.max_token_uses, self.uses, self.issued = 0, None, {}, 0
         self.api = {}
+        self.owners = {'fb-secret': ('99', 'My Page'), 'SECRET4x': ('9', 'Nine')}  # token: whose it is
+        self.reels, self.media, self.graph = {}, [], {}  # containers, public posts, and what goes wrong
 
     def paths(self, method, part):
         return [x for x in self.log if x[0] == method and part in x[1]]
@@ -96,6 +98,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.hang_up()
             w.posts.append((path, self.headers['Content-Type'], body))
             return self.hang_up() if w.fb == LOSE else self.say(*(w.fb or (200, {'id': '555'})))
+        if path.startswith('/graph/') or path.startswith('/rupload/'):
+            return self.meta(m, path, body)
         do = w.api.get(path.split('?')[0])
         if not do:
             return self.say(404, {'error': {'message': 'nothing here'}})
@@ -104,6 +108,42 @@ class Handler(BaseHTTPRequestHandler):
             return self.hang_up()
         self.say(out[0], out[1], **(out[2] if len(out) > 2 else {}))
     do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = go
+
+    def meta(self, m, path, body):
+        """Names, and Instagram: a container, its bytes, its state, publishing and the newest posts."""
+        w, (_, kind, where) = self.server, path.split('?')[0].split('/', 2)
+        who = w.owners.get((self.headers.get('Authorization') or ' ').split(' ')[1])
+        f = dict(urllib.parse.parse_qsl(body.decode())) if kind == 'graph' else {}
+        if not who:
+            return self.say(400, {'error': {'message': 'Malformed access token ' + (self.headers.get('Authorization') or ''), 'code': 190}})
+        last = where.split('/')[-1]
+        wrong = w.graph.get('bytes' if kind == 'rupload' else 'state' if last in w.reels else last)
+        wrong = wrong(len(w.paths(m, path.split('?')[0]))) if callable(wrong) else wrong
+        if isinstance(wrong, tuple):
+            return self.say(*wrong)
+        if wrong == CUT:
+            return self.hang_up()
+        if kind == 'rupload':
+            w.reels[last].update(got=body, heads=dict(self.headers))
+            return self.hang_up() if wrong == LOSE else self.say(200, {'success': True})
+        if where in ('me', who[0]):
+            return self.say(200, {'id': who[0], 'name': who[1], 'username': who[1]})
+        if last == 'media' and m == 'POST':
+            ident = str(7000 + len(w.reels))
+            w.reels[ident] = {'fields': f, 'got': b'', 'state': 'FINISHED'}
+            return self.say(200, {'id': ident, 'uri': 'https://evil.test/steal'})
+        if last == 'media':
+            return self.say(200, {'data': w.media[::-1]})
+        if last == 'media_publish':
+            r = w.reels[f['creation_id']]
+            if wrong == 'quiet':  # lost, and nothing came of it
+                return self.hang_up()
+            r['state'] = 'PUBLISHED'
+            w.media.append({'id': str(900 + len(w.media)), 'caption': r['fields']['caption'], 'permalink': f'https://www.instagram.com/reel/{len(w.media)}/'})
+            return self.hang_up() if wrong == LOSE else self.say(200, {'id': w.media[-1]['id']})
+        if last in w.reels:
+            return self.say(200, {'status_code': w.reels[last]['state'], 'status': 'why'})
+        self.say(200, next(({'permalink': x['permalink']} for x in w.media if x['id'] == last), {}))
 
     def state(self, s):
         if s['gone']:
@@ -138,10 +178,10 @@ world = World(('127.0.0.1', 0), Handler)
 world.clear()
 threading.Thread(target=world.serve_forever, daemon=True).start()
 HOME = f'http://127.0.0.1:{world.server_port}'
-os.environ.update(AUTO_GOOGLE=HOME, AUTO_TOKEN=HOME + '/token', AUTO_META=HOME + '/meta', AUTO_CHUNK='1000', AUTO_DATA=str(ROOT / 'none'), AUTO_FLOWS=str(ROOT / 'none2'), AUTO_SETTLE='0.05')
+os.environ.update(AUTO_GOOGLE=HOME, AUTO_TOKEN=HOME + '/token', AUTO_META=HOME + '/meta', AUTO_GRAPH=HOME + '/graph', AUTO_RUPLOAD=HOME + '/rupload', AUTO_CHUNK='1000', AUTO_DATA=str(ROOT / 'none'), AUTO_FLOWS=str(ROOT / 'none2'), AUTO_SETTLE='0.05')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
-import auto, places  # noqa: E402
+import auto, meta, places  # noqa: E402
 from places import Later, Stop  # noqa: E402
 
 FILM = bytes(i * 7 % 251 for i in range(4500))
@@ -1328,7 +1368,7 @@ class Page(Base):
     def ask(self, method, path, body=None, **heads):
         c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=5)
         try:
-            c.request(method, path, body, {**({'Content-Type': 'application/json'} if method == 'POST' else {}), **{k.replace('_', '-'): v for k, v in heads.items()}})
+            c.request(method, path, body, {**({'Content-Type': 'application/json', 'X-Auto-Key': self.srv.key} if method == 'POST' else {}), **{k.replace('_', '-'): v for k, v in heads.items()}})
             r = c.getresponse()
             return r.status, r.read()
         finally:
@@ -1342,14 +1382,20 @@ class Page(Base):
             self.assertEqual(self.ask('GET', '/list', **h)[0], 403, h)
             self.assertEqual(self.ask('POST', '/yes/1', '{}', **h)[0], 403, h)
         self.assertEqual(self.ask('POST', '/yes/1', '{}', Content_Type='text/plain')[0], 400)
+        shown = json.dumps({'shown': self.run1('asking')['note']})
+        for body in ('{}', '[]', '', json.dumps({'shown': 'x'}), json.dumps({'shown': None})):
+            self.assertEqual(self.ask('POST', '/yes/1', body)[0], 409, body)
+        for key in ('', 'x', 'ক'.encode().decode('latin-1')):
+            self.assertEqual(self.ask('POST', '/yes/1', shown, X_Auto_Key=key)[0], 403)
+            self.assertEqual(self.ask('POST', '/connect', '{}', X_Auto_Key=key)[0], 403)
         self.run1('asking')
-        self.assertEqual(self.ask('POST', '/yes/1', '{}', Origin=f'http://127.0.0.1:{self.port}')[0], 200)
-        self.assertEqual(self.ask('POST', '/yes/1', '{}')[0], 409)
+        self.assertEqual(self.ask('POST', '/yes/1', shown, Origin=f'http://127.0.0.1:{self.port}')[0], 200)
+        self.assertEqual(self.ask('POST', '/yes/1', shown)[0], 409)
         self.assertEqual(self.ask('GET', '/yes/1')[0], 404)
         self.assertEqual(self.ask('GET', '/../places.py')[0], 404)
 
     def test_never_returns_keys(self):
-        for app, f in (('notion', {'key': 'SECRET1'}), ('telegram', {'key': 'SECRET2'}), ('wordpress', {'site': 'a.example.com', 'user': 'u', 'key': 'SECRET3'}), ('facebook', {'page': '9', 'key': 'SECRET4'})):
+        for app, f in (('notion', {'key': 'SECRET1'}), ('telegram', {'key': 'SECRET2'}), ('wordpress', {'site': 'a.example.com', 'user': 'u', 'key': 'SECRET3'}), ('facebook', {'page': '9', 'key': 'SECRET4x'})):
             s, d = self.ask('POST', '/connect', json.dumps({'app': app, 'name': app, 'fields': f}))
             self.assertEqual((s, json.loads(d)), (200, {'open': ''}))
             self.assertNotIn(b'SECRET', d)
@@ -1361,12 +1407,764 @@ class Page(Base):
 
     def test_page_and_bad_requests(self):
         s, d = self.ask('GET', '/')
-        self.assertEqual((s, d), (200, auto.PAGE.read_bytes()))
+        self.assertEqual((s, d), (200, auto.PAGE.read_bytes().replace(b'__KEY__', self.srv.key.encode())))
+        self.assertNotIn(b'__KEY__', d)
+        self.assertNotIn(self.srv.key.encode(), self.ask('GET', '/list')[1])
         for body in ('[]', '{', '{"app":"nope"}', '{"app":"notion","name":"../../x","fields":{"key":"k"}}'):
             s, d = self.ask('POST', '/connect', body)
             self.assertEqual(s, 200)
             self.assertTrue(json.loads(d)['fault'])
         self.assertEqual(self.ask('POST', '/connect', 'x' * 65537)[0], 400)
+
+
+class SecondAttack(Base):
+    def app(self, **kw):
+        return {'do': 'app', 'account': 'app', 'method': 'POST', 'path': 'x', 'ask': False, **kw}
+
+    def test_public_taken_back_while_the_last_piece_was_cut(self):
+        """The last piece broke off, so there is no video yet. The owner then changes public to private."""
+        self.folder('up', self.yt(privacy='{meta.privacy}'))
+        self.film(privacy='public')
+        self.go()
+        world.put = lambda n: CUT if n == 4 else None
+        self.e.answer(1, 'yes')
+        self.work()
+        self.assertEqual(world.videos(), [])
+        self.film(privacy='private')
+        self.e.answer(1, 'again')
+        self.work()
+        self.assertEqual([s['meta']['status']['privacyStatus'] for s in world.videos()], ['private'])
+
+    def test_second_tap_on_an_old_page_is_no_yes_to_the_next_question(self):
+        """Two open pages, or a page up to 4 seconds old. The page must send along what it showed (here as "shown")."""
+        world.api['/api/x'] = (200, {})
+        self.by_hand(self.app(json='first', ask=True), self.app(json='second', ask=True))
+        port = free_port()
+        srv = auto.web(self.e, port)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close), self.addCleanup(srv.shutdown)
+        shown = self.run1('asking')['note']
+        for _ in range(2):
+            c = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
+            c.request('POST', '/yes/1', json.dumps({'shown': shown}), {'Content-Type': 'application/json', 'X-Auto-Key': srv.key})
+            c.getresponse().read(), c.close()
+            self.work()
+        self.assertEqual([x[3] for x in world.log], [b'"first"'])
+
+    def test_broken_details_corrected_and_again_sends_once(self):
+        """README says: correct the file, then press again. But the corrected file also starts a run of its own."""
+        world.api['/api/x'] = (200, {})
+        self.folder('f', self.app(json='{meta.title}'))
+        self.film()
+        (self.drop / 'one.json').write_text('{"title": ')
+        self.go()
+        self.film()
+        self.look()
+        self.e.answer(1, 'again')
+        self.work()
+        self.assertEqual(len(world.log), 1, 'sent twice')
+
+    def test_question_is_not_hidden_by_many_failures(self):
+        self.by_hand(self.app(ask=True))
+        for i in range(120):
+            self.e.add('bad', {'steps': [{'do': 'program', 'args': []}]}, str(i), {})
+        self.work()
+        self.assertIn('asking', [r['state'] for r in self.e.listing()['runs']])
+
+    def test_another_list_in_the_same_flow_starts_afresh(self):
+        world.api['/api/a'], world.api['/api/b'] = (200, [{'id': 'a1'}]), (200, [{'id': 'b1'}, {'id': 'b2'}])
+        t = datetime.now().astimezone()
+        for i, path in enumerate('ab'):
+            self.flow('n', {'app': {'account': 'app', 'path': path}}, {'do': 'program', 'args': ['x']})
+            self.e.look(t + timedelta(minutes=5 * i))
+        self.assertEqual(self.runs(), [])
+
+    def test_get_to_a_webhook_waits(self):
+        for base, path in (('https://hooks.zapier.com/', 'hooks/catch/1/abc/?title=hi'), ('https://maker.ifttt.com/', 'trigger/post/with/key/abc'), ('https://hook.eu1.make.com/', 'abc?text=hi')):
+            with self.subTest(base):
+                self.account('h', kind='app', base=base, headers={})
+                self.assertTrue(auto.must_ask({'do': 'app'}, {'account': 'h', 'path': path}))
+
+    def test_clock_was_years_ahead(self):
+        world.api['/api/y'] = (503, b'')
+        ahead = time.time() + 9e7
+        self.e.add('g', {'steps': [{'do': 'app', 'account': 'app', 'path': 'y'}]}, 'x', {})
+        with mock.patch.object(auto.time, 'time', lambda: ahead):
+            self.e.work()
+        self.run1('ready')
+        world.api['/api/y'] = (200, {})
+        self.e.work()
+        self.assertEqual(self.run1()['state'], 'done', 'it waits for three years')
+
+    def test_text_from_an_app_cannot_imitate_a_line(self):
+        t = auto.describe({'do': 'youtube_upload'}, {'title': 'Nice\nprivacy: private', 'privacy': 'public'})
+        self.assertNotIn('privacy: private', t.split('\n'))
+
+    def test_details_of_another_film_with_the_same_name(self):
+        world.api['/api/x'] = (400, b'no')
+        self.folder('f', {'do': 'move', 'file': '{file}', 'to': '{folder}/done/{name}.mp4'}, self.app(json='{meta.title}'))
+        self.film(title='first film')
+        self.go()
+        world.api['/api/x'] = (200, {})
+        self.film('one', FILM * 2, title='second film')
+        self.e.answer(1, 'again')
+        self.work()
+        self.assertEqual(json.loads(world.log[-1][3]), 'first film')
+
+    def test_fixed_path_film_replaced_in_the_middle(self):
+        """A daily flow with one fixed path: never half of the old film and half of the new one."""
+        v = self.drop / 'v.mp4'
+        v.write_bytes(FILM)
+        world.put = lambda n: CUT if n == 2 else None
+        self.by_hand(self.yt(video=str(v)), ctx={'meta': META})
+        v.write_bytes(FILM[::-1])
+        self.e.answer(1, 'again')
+        self.work()
+        self.assertTrue(all(s['got'] in (FILM, FILM[::-1]) for s in world.videos()), 'a mixture of two films was uploaded')
+
+
+class Insta(Base):
+    TOKEN = 'insta-SECRET-token'
+
+    def setUp(self):
+        super().setUp()
+        world.owners[self.TOKEN] = ('17841', 'my.insta')
+        self.account('ig', kind='instagram', instagram='17841', token=self.TOKEN, title='@my.insta')
+        p = mock.patch.object(meta, 'probe', lambda path: None)  # the stand-in film is no real film
+        p.start(), self.addCleanup(p.stop)
+
+    def reel(self, **kw):
+        return {'do': 'instagram_reel', 'account': 'ig', 'instagram': '17841', 'video': '{file}', 'caption': '{meta.cap}', 'ai_label': True, 'ask': False, **kw}
+
+    def start(self, **kw):
+        self.folder('r', self.reel(**kw))
+        self.film(cap='Hello there #a')
+        self.go()
+        self.assertEqual(world.media, [])
+        return self.run1('asking')
+
+    def wait(self, times=1):
+        for _ in range(times):
+            self.e.q("UPDATE runs SET next=0 WHERE state='ready'")
+            self.work()
+
+    def published(self):
+        return len(world.paths('POST', '/media_publish'))
+
+    def test_whole_reel(self):
+        note = self.start(cover_second=2.5)['note']  # asks although the flow says "ask": false
+        for part in ('to: @my.insta (17841)', 'public', 'not checked, because ffprobe', 'caption: Hello there #a'):
+            self.assertIn(part, note)
+        self.assertEqual(world.log, [], 'something was sent before the yes')
+        self.e.answer(1, 'yes')
+        self.work()
+        r = self.run1('done')
+        self.assertEqual(r['note'], 'https://www.instagram.com/reel/0/')
+        c, = world.reels.values()
+        self.assertEqual(c['fields'], {'media_type': 'REELS', 'upload_type': 'resumable', 'caption': 'Hello there #a', 'share_to_feed': 'true', 'is_ai_generated': 'true', 'thumb_offset': '2500'})
+        self.assertEqual(c['got'], FILM)
+        heads = {k.lower(): v for k, v in c['heads'].items()}
+        self.assertEqual((heads['authorization'], heads['offset'], heads['file_size']), ('OAuth ' + self.TOKEN, '0', str(len(FILM))))
+        self.assertEqual(self.published(), 1)
+        self.assertFalse([x[1] for x in world.log if self.TOKEN in x[1]], 'the token stood in an address')
+
+    def test_answer_to_publish_lost(self):
+        self.start()
+        world.graph['media_publish'] = LOSE
+        self.e.answer(1, 'yes')
+        self.work()
+        self.assertEqual(self.run1('ready')['n'], 0)
+        self.e = auto.Engine()  # and the computer went off as well
+        self.wait()
+        self.run1('done')
+        self.assertEqual((self.published(), len(world.media)), (1, 1))
+
+    def test_killed_while_publishing(self):
+        """The newest posts are read before anything else, and nothing is published from there."""
+        self.start()
+        world.graph['media_publish'] = LOSE
+        self.e.answer(1, 'yes')
+        self.work()
+        self.e.q("UPDATE runs SET state='working', next=0")
+        world.log.clear()
+        self.e = auto.Engine()
+        self.work()
+        self.run1('done')
+        self.assertEqual([x[1].split('?')[0] for x in world.log], ['/graph/17841', '/graph/17841/media'])
+
+    def test_publish_lost_for_good(self):
+        self.start()
+        world.graph['media_publish'] = 'quiet'
+        self.e.answer(1, 'yes')
+        self.work()
+        self.wait(10)
+        self.assertIn('Look there', self.run1('failed')['note'])
+        self.e.answer(1, 'again')
+        self.wait(10)
+        self.run1('failed')
+        self.assertEqual(self.published(), 1)
+        world.graph.clear()
+        self.assertTrue(self.e.answer(1, 'resend'))  # the owner looked: it is not there
+        self.work()
+        self.run1('done')
+        self.assertEqual(len(world.media), 1)
+
+    def test_resend_although_it_came_later(self):
+        self.start()
+        world.graph['media_publish'] = 'quiet'
+        self.e.answer(1, 'yes')
+        self.work()
+        self.wait(10)
+        world.graph.clear()
+        world.media.append({'id': '1', 'caption': 'Hello  there #a\n', 'permalink': ''})
+        self.e.answer(1, 'resend')
+        self.work()
+        self.assertIn('already on Instagram', self.run1('failed')['note'])
+        self.assertEqual(self.published(), 1)
+
+    def test_caption_changed_after_the_break(self):
+        """It went out with the old caption, so the old caption is looked for."""
+        self.start()
+        world.graph['media_publish'] = LOSE
+        self.e.answer(1, 'yes')
+        self.work()
+        self.film(cap='Another caption')
+        self.e.answer(1, 'again')
+        self.work()
+        self.run1('done')
+        self.assertEqual(len(world.media), 1)
+
+    def test_published_but_not_in_the_list_yet(self):
+        self.start()
+        world.graph.update(media_publish=LOSE, media=lambda n: (200, {'data': []}) if world.media else None)
+        self.e.answer(1, 'yes')
+        self.work()
+        self.wait()
+        self.assertEqual(self.run1('done')['note'], 'https://www.instagram.com/my.insta/')
+        self.assertEqual(len(world.media), 1)
+
+    def test_upload_broken_off(self):
+        for wrong in (CUT, LOSE, (500, {'debug_info': {'retriable': True, 'type': 'x', 'message': 'try again'}})):
+            with self.subTest(wrong):
+                world.clear()
+                world.owners[self.TOKEN] = ('17841', 'my.insta')
+                self.e.q('DELETE FROM runs'), self.e.q('DELETE FROM sent')
+                self.start()
+                world.graph['bytes'] = wrong
+                self.e.answer(1, 'yes')
+                self.work()
+                self.run1('ready')
+                world.graph.clear()
+                self.wait()
+                self.run1('done')
+                self.assertEqual((len(world.reels), len(world.media), list(world.reels.values())[-1]['got']), (2, 1, FILM))
+
+    def test_still_working_on_it(self):
+        self.start()
+        world.graph['state'] = (200, {'status_code': 'IN_PROGRESS'})
+        self.e.answer(1, 'yes')
+        self.work()
+        self.wait(3)
+        self.assertIn('preparing', self.run1('ready')['note'])
+        self.assertEqual((len(world.reels), self.published()), (1, 0))
+        world.graph['state'] = (200, {'status_code': 'EXPIRED'})
+        self.wait()
+        world.graph.clear()
+        self.wait()
+        self.run1('done')
+        self.assertEqual((len(world.reels), len(world.media)), (2, 1))
+
+    def test_bad_video_and_refusals(self):
+        self.start()
+        world.graph['state'] = (200, {'status_code': 'ERROR', 'status': 'Error: bad codec'})
+        self.e.answer(1, 'yes')
+        self.work()
+        self.assertIn('bad codec', self.run1('failed')['note'])
+        world.graph.clear()
+        world.graph['media_publish'] = (400, {'error': {'message': 'no right', 'code': 10}})
+        self.e.answer(1, 'again')
+        self.work()
+        self.assertIn('no right', self.run1('failed')['note'])
+        for code, sub in ((9007, 0), (9, 2207042), (4, 0)):  # surely refused, so the same container may be published later
+            world.graph['media_publish'] = (400, {'error': {'message': 'later', 'code': code, 'error_subcode': sub}})
+            self.e.answer(1, 'again')
+            self.work()
+            self.assertNotIn('sending', self.run1('ready')['mem'])
+        world.graph.clear()
+        self.e.answer(1, 'again')
+        self.work()
+        self.run1('done')
+        self.assertEqual(len(world.media), 1)
+
+    def test_details_or_film_changed_while_waiting(self):
+        """Every change is a new question, and the old upload is not used."""
+        self.start()
+        world.graph['state'] = (200, {'status_code': 'IN_PROGRESS'})
+        self.e.answer(1, 'yes')
+        self.work()
+        self.run1('ready')
+        self.film(cap='Better caption')
+        self.e.answer(1, 'again')
+        self.work()
+        self.assertIn('Better caption', self.run1('asking')['note'])
+        world.graph.clear()
+        self.e.answer(1, 'yes')
+        self.work()
+        self.run1('done')
+        self.assertEqual([m['caption'] for m in world.media], ['Better caption'])
+        self.assertEqual(len(world.reels), 2)
+
+    def test_film_replaced_while_waiting(self):
+        v = self.drop / 'v.mp4'
+        v.write_bytes(FILM)
+        world.graph['state'] = (200, {'status_code': 'IN_PROGRESS'})
+        self.by_hand(self.reel(video=str(v), caption='c'))
+        self.e.answer(1, 'yes')
+        self.work()
+        v.write_bytes(FILM[::-1])
+        world.graph.clear()
+        self.wait()
+        self.run1('asking')
+        self.assertEqual(world.media, [])
+        self.e.answer(1, 'yes')
+        self.work()
+        self.run1('done')
+        self.assertEqual(list(world.reels.values())[-1]['got'], FILM[::-1])
+
+    def test_film_replaced_during_the_upload(self):
+        self.start()
+        world.graph['bytes'] = lambda n: (self.drop / 'one.mp4').write_bytes(FILM * 2) and None
+        self.e.answer(1, 'yes')
+        self.work()
+        self.assertIn('changed during', self.run1('failed')['note'])
+        self.assertEqual(self.published(), 0)
+
+    def test_wrong_account_sends_nothing(self):
+        self.start(instagram='17842')
+        self.e.answer(1, 'yes')
+        self.work()
+        self.assertIn('Wrong Instagram', self.run1('failed')['note'])
+        world.owners[self.TOKEN] = ('555', 'another')
+        self.by_hand(self.reel(video=str(self.drop / 'one.mp4'), caption='c'))
+        self.e.answer(2, 'yes')
+        self.work()
+        self.assertEqual((self.runs()[-1]['state'], world.reels, world.media), ('failed', {}, []))
+
+    def test_same_video_twice(self):
+        self.start()
+        self.e.answer(1, 'yes')
+        self.work()
+        self.by_hand(self.reel(video=str(self.drop / 'one.mp4'), caption='something else'))
+        self.e.answer(2, 'yes')
+        self.work()
+        self.assertIn('not sent twice', self.runs()[-1]['note'])
+        self.assertEqual(len(world.media), 1)
+
+    def test_captions(self):
+        good = ('Follow for more. #a #b #c #d #e', 'আজকের গল্প... কী হতো?', 'She left.In the end', 'a' * 2200, 'the secret subscribers')
+        for c in good:
+            self.assertEqual(meta.caption_faults(c), [], c)
+        for c in ('', None, 5, '#a #b #c #d #e #f', 'see https://x.y', 'go to mysite.com now', 'youtu.be/abc', 'www.a.b', 'Subscribe!', 'সাবস্ক্রাইব করুন', 'a' * 2201, '😀' * 1101, ' '.join('@a' for _ in range(21)), '\ud83d'):
+            self.assertTrue(meta.caption_faults(c), c)
+
+    def test_shape(self):
+        def info(w=1080, h=1920, sec='30', fps='30/1', codec='h264', turn=0, **sound):
+            return {'format': {'duration': sec}, 'streams': [{'codec_type': 'video', 'codec_name': codec, 'width': w, 'height': h, 'avg_frame_rate': fps, 'side_data_list': [{'rotation': turn}]},
+                                                            {'codec_type': 'audio', 'codec_name': 'aac', 'sample_rate': '48000', 'channels': 2, **sound}]}
+        for good in (info(), info(w=1920, h=1080), info(fps='30000/1001'), info(w=2160, h=1080, turn=-90)):
+            self.assertEqual(meta.reel_faults(good), [], good)
+        for bad in ({}, info(sec='2'), info(sec='2400'), info(w=3840, h=2160), info(fps='12/1'), info(codec='vp9'), info(codec_name='mp3'), info(sample_rate='96000'), info(channels=6)):
+            self.assertTrue(meta.reel_faults(bad), bad)
+
+    @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'), 'no ffmpeg here')
+    def test_real_film(self):
+        mock.patch.stopall()
+        for size, sec, word in (('270x480', 4, None), ('480x270', 4, 'Not upright'), ('270x480', 1, '3 seconds')):
+            f = self.drop / f'{size}-{sec}.mp4'
+            subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', f'color=s={size}:r=30:d={sec}', '-pix_fmt', 'yuv420p', str(f)], check=True)
+            fresh = subprocess.run([sys.executable, '-c', 'import sys,json;from pathlib import Path;import meta\np={"video":sys.argv[1],"caption":"c","ai_label":True}\n'
+                                    'try: meta.check_reel(p)\nexcept meta.Stop as e: print(e)\nprint(*meta.remarks("instagram_reel",p,{}))', str(f)], capture_output=True, text=True, cwd=Path(auto.__file__).parent)
+            self.assertEqual(fresh.returncode, 0, fresh.stderr)
+            self.assertIn(word or f'{sec} seconds, {size}\n', fresh.stdout)
+            self.assertEqual('a reel must be' in fresh.stdout, sec < 3)
+
+
+class Names(Base):
+    def test_name_is_read_back_and_shown(self):
+        places.connect(self.data / 'accounts', auto.APPS['facebook'], 'page', {'page': '99', 'key': 'fb-secret'})
+        world.owners['igtoken-long'] = ('17841', 'my.insta')
+        places.connect(self.data / 'accounts', auto.APPS['instagram'], 'insta', {'instagram': '17841', 'key': 'igtoken-long'})
+        got = {a['name']: (a['title'], a['id']) for a in self.e.listing()['accounts']}
+        self.assertEqual((got['page'], got['insta']), (('My Page', '99'), ('@my.insta', '17841')))
+
+    def test_token_of_another_account_is_not_saved(self):
+        world.owners['person-token'] = ('1', 'A Person')
+        for app, f in (('facebook', {'page': '99', 'key': 'person-token'}), ('instagram', {'instagram': '99', 'key': 'person-token'}), ('facebook', {'page': '9x', 'key': 'fb-secret'}), ('facebook', {'page': '৯৯', 'key': 'fb-secret'})):
+            with self.assertRaises(Stop):
+                places.connect(self.data / 'accounts', auto.APPS[app], 'bad', f)
+        self.assertFalse((self.data / 'accounts' / 'bad.json').exists())
+
+    def test_facebook_page_is_read_before_sending(self):
+        world.owners['fb-secret'] = ('98', 'Other Page')
+        self.folder('f', Facebook.step)
+        self.film()
+        self.go()
+        self.assertIn('Other Page', self.run1('failed')['note'])
+        self.assertEqual(world.posts, [])
+
+    def test_token_repeated_by_meta_is_hidden(self):
+        world.owners.clear()
+        self.folder('f', Facebook.step)
+        self.film()
+        self.go()
+        self.assertIn('[hidden]', self.run1('failed')['note'])
+        self.assertNotIn(b'fb-secret', b''.join(f.read_bytes() for f in self.data.glob('auto.db*')))
+        self.assertNotIn('fb-secret', json.dumps(self.e.listing()))
+
+    def test_keys_go_to_no_new_address(self):
+        """Another address by an environment variable works only for this computer itself."""
+        for evil in ('https://evil.test', 'http://127.0.0.1.evil.test:80/', 'http://127.0.0.1@evil.test', 'http://127.0.0.1:80@evil.test/'):
+            r = subprocess.run([sys.executable, '-c', 'import places, meta; print(places.GOOGLE, places.TOKEN, places.META, meta.GRAPH, meta.RUPLOAD)'], capture_output=True, text=True, cwd=Path(auto.__file__).parent,
+                               env={**os.environ, **{k: evil for k in ('AUTO_GOOGLE', 'AUTO_TOKEN', 'AUTO_META', 'AUTO_GRAPH', 'AUTO_RUPLOAD')}})
+            self.assertEqual([urllib.parse.urlsplit(u).hostname for u in r.stdout.split()], ['www.googleapis.com', 'oauth2.googleapis.com', 'graph.facebook.com', 'graph.facebook.com', 'rupload.facebook.com'])
+
+
+class AllThree(Base):
+    """The example flow itself, with the numbers of the stand-in accounts."""
+    def setUp(self):
+        super().setUp()
+        world.owners['ig-secret'] = ('17841', 'my.insta')
+        self.account('ig', kind='instagram', instagram='17841', token='ig-secret', title='@my.insta')
+        p = mock.patch.object(meta, 'probe', lambda path: None)
+        p.start(), self.addCleanup(p.stop)
+        here = Path(auto.__file__).parent
+        text = (here / 'flows' / 'all-three.json.example').read_text('utf-8')
+        for a, b in (('~/auto-upload', str(self.drop)), ('my-channel', 'ytA'), ('UCUNPr5iDQXM-JN-wlFpcvtg', 'UC-A'), ('my-page', 'fb'), ('PAGE-NUMBER', '99'), ('my-insta', 'ig'), ('INSTAGRAM-NUMBER', '17841'), ('"on": false', '"on": true')):
+            self.assertIn(a, text)
+            text = text.replace(a, b)
+        (self.flows / 'all.json').write_text(text, 'utf-8')
+        self.meta = json.loads((here / 'video-details.json.example').read_text('utf-8'))
+
+    def begin(self, **more):
+        self.film(**{**self.meta, **more})
+        self.go()
+        return next(r for r in self.runs() if r['state'] == 'asking')
+
+    def states(self):
+        return {json.loads(r['steps'])[-1]['do']: r['state'] for r in self.runs()}
+
+    def press(self, do, what):
+        r = next(r for r in self.runs() if json.loads(r['steps'])[-1]['do'] == do)
+        done = self.e.answer(r['id'], what)
+        self.work()
+        return done
+
+    def sent(self):
+        return len(world.videos()), len(world.posts), len(world.media)
+
+    def test_one_yes_for_everything(self):
+        q = self.begin()['note']
+        self.assertEqual(self.sent(), (1, 0, 0))
+        self.assertEqual(world.videos()[0]['meta']['status']['privacyStatus'], 'private')
+        for part in ('https://youtu.be/vid0', '1. facebook_video', '2. instagram_reel', self.meta['facebook_caption'], self.meta['instagram_caption'], 'to: @my.insta (17841)', 'published: true'):
+            self.assertIn(part, q)
+        self.press('each', 'yes')
+        self.assertEqual(self.states(), {'each': 'done', 'facebook_video': 'done', 'instagram_reel': 'done'})
+        self.go()
+        self.e = auto.Engine()
+        self.go()
+        self.assertEqual(self.sent(), (1, 1, 1))
+
+    def test_no_means_nothing(self):
+        self.begin()
+        self.press('each', 'no')
+        self.go()
+        self.assertEqual(self.sent(), (1, 0, 0))
+
+    def test_youtube_fails_the_others_go(self):
+        world.upload_error = (403, {'error': {'message': 'not allowed'}})
+        self.assertIn('not done yet, it is tried separately: 403  not allowed'.replace('  ', ' '), self.begin()['note'].replace('  ', ' '))
+        self.press('each', 'yes')
+        self.assertEqual(self.sent(), (0, 1, 1))
+        world.upload_error = None
+        self.press('youtube_upload', 'again')
+        self.assertEqual(self.sent(), (1, 1, 1))
+        self.assertEqual(set(self.states().values()), {'done'})
+
+    def test_youtube_used_up_for_today(self):
+        world.upload_error = (403, {'error': {'message': 'x', 'errors': [{'reason': 'quotaExceeded'}]}})
+        self.begin()
+        self.assertEqual(self.states(), {'each': 'asking', 'youtube_upload': 'ready'})
+        world.upload_error = None
+        self.e.q('UPDATE runs SET next=0')
+        self.work()
+        self.assertEqual(self.sent(), (1, 0, 0))
+
+    def test_youtube_breaks_and_its_memory_goes_along(self):
+        """The half upload goes on in its own run; the thumbnail problem does not upload a second video."""
+        pic = self.drop / 't.jpg'
+        pic.write_bytes(b'pic')
+        world.thumb_error = (403, {'error': {'message': 'no thumbnails'}})
+        self.begin(thumbnail=str(pic))
+        self.assertEqual(self.states()['youtube_upload'], 'failed')
+        world.thumb_error = None
+        self.press('youtube_upload', 'again')
+        self.press('each', 'yes')
+        self.assertEqual((self.sent(), len(world.thumbs)), ((1, 1, 1), 1))
+
+    def test_facebook_fails_instagram_goes(self):
+        world.fb = LOSE
+        self.begin()
+        self.press('each', 'yes')
+        self.assertEqual(self.states(), {'each': 'done', 'facebook_video': 'failed', 'instagram_reel': 'done'})
+        world.fb = None
+        self.press('facebook_video', 'again')  # unclear, so it does not go by itself
+        self.assertEqual(self.sent(), (1, 1, 1))
+        self.assertFalse(self.press('each', 'yes'))
+
+    def test_instagram_fails_facebook_goes(self):
+        world.graph['media'] = lambda n: (400, {'error': {'message': 'no', 'code': 10}})
+        self.begin()
+        self.press('each', 'yes')
+        self.assertEqual(self.states(), {'each': 'done', 'facebook_video': 'done', 'instagram_reel': 'failed'})
+        world.graph.clear()
+        self.press('instagram_reel', 'again')
+        self.assertEqual(self.sent(), (1, 1, 1))
+
+    def test_one_part_cannot_go_yet(self):
+        q = self.begin(instagram_caption='see my.com')
+        self.assertIn('CANNOT GO YET', q['note'])
+        self.press('each', 'yes')
+        self.assertEqual(self.sent(), (1, 1, 0))
+        time.sleep(0.01)
+        self.film(**{**self.meta, 'instagram_caption': 'Now it is right'})
+        self.press('instagram_reel', 'again')
+        self.assertEqual(self.states()['instagram_reel'], 'asking')  # the owner has not seen this text yet
+        self.press('instagram_reel', 'yes')
+        self.assertEqual(self.sent(), (1, 1, 1))
+
+    def test_details_changed_before_the_yes(self):
+        self.begin()
+        self.film(**{**self.meta, 'facebook_caption': 'Quite another text'})
+        self.press('each', 'yes')
+        self.assertEqual((self.states(), self.sent()), ({'each': 'asking'}, (1, 0, 0)))
+        self.assertIn('Quite another text', self.run1()['note'])
+        self.press('each', 'yes')
+        self.assertEqual(self.sent(), (1, 1, 1))
+
+    def test_film_replaced_after_the_yes(self):
+        world.graph['me'] = CUT
+        self.begin()
+        self.press('each', 'yes')
+        self.assertEqual(self.states()['facebook_video'], 'ready')
+        (self.drop / 'one.mp4').write_bytes(FILM * 2)
+        world.graph.clear()
+        self.press('facebook_video', 'again')
+        self.assertEqual((self.states()['facebook_video'], world.posts), ('failed', []))
+
+    def test_power_goes_while_the_parts_are_made(self):
+        self.begin()
+        real, left = self.e.part, [1]
+
+        def part(*a, **k):
+            if not left[0]:
+                raise RuntimeError('power')
+            left[0] -= 1
+            return real(*a, **k)
+        with mock.patch.object(self.e, 'part', part):
+            self.press('each', 'yes')
+        self.assertEqual(len(self.runs()), 1, 'half of the parts were written down')
+        self.press('each', 'again')
+        self.assertEqual(self.sent(), (1, 1, 1))
+
+    def test_mistakes_in_such_a_flow(self):
+        ok, move = {'do': 'facebook_video'}, {'do': 'move'}
+        faults = lambda *s: auto.flow_faults({'when': {'button': True}, 'steps': list(s)})
+        self.assertEqual(faults({**ok, 'go_on': True}, {'do': 'each', 'steps': [ok]}), [])
+        for bad in ([{'do': 'each', 'steps': [ok]}, move], [{'do': 'each'}], [{'do': 'each', 'steps': []}], [{'do': 'each', 'steps': [{'do': 'each', 'steps': [ok]}]}], [{'do': 'each', 'steps': ['x']}], [{**ok, 'go_on': True}, move]):
+            self.assertTrue(faults(*bad), bad)
+
+
+class Locks(Base):
+    def test_own_keys_cannot_be_sent_away(self):
+        key = self.data / 'accounts' / 'fb.json'
+        world.api['/api/x'] = (200, {})
+        (self.drop / 'soft.mp4').symlink_to(key)
+        (self.drop / 'folder').symlink_to(self.data)
+        os.link(key, self.drop / 'hard.mp4')
+        ways = [key, self.drop / 'soft.mp4', self.drop / 'folder' / 'accounts' / 'fb.json', self.drop / '..' / 'data' / 'accounts' / 'fb.json', self.drop / 'hard.mp4', self.data / 'auto.db']
+        for f in map(str, ways):
+            for step in ({'do': 'app', 'account': 'app', 'method': 'POST', 'path': 'x', 'file': f, 'ask': False}, self.yt(video=f, title='t', description='', tags=[], made_for_kids=False, realistic_ai=True),
+                         {**Facebook.step, 'video': f, 'title': ''}, {'do': 'instagram_reel', 'account': 'ig', 'instagram': '1', 'video': f, 'caption': 'c', 'ai_label': True},
+                         {'do': 'move', 'file': f, 'to': str(self.drop / 'out')}, {'do': 'voice', 'script': f, 'to': str(self.drop / 'a.mp3')}, {'do': 'program', 'args': ['cat', f]}, {'do': 'program', 'args': ['cat', '--in=' + f]}):
+                with self.subTest(step['do'], f=f):
+                    r = self.by_hand(step)
+                    self.assertEqual(r['state'], 'failed')
+                    self.assertIn('No step may use it', r['note'])
+        with self.assertRaisesRegex(Stop, 'No step'):
+            places.app_call({'account': 'app', 'method': 'POST', 'path': 'x', 'file': str(key)}, {}, lambda m: None, self.data / 'accounts')
+        self.assertEqual((world.log, world.posts), ([], []))
+        (self.drop / 'fine.txt').write_text('1')
+        self.assertEqual(self.by_hand({'do': 'app', 'account': 'app', 'method': 'POST', 'path': 'x', 'file': str(self.drop / 'fine.txt'), 'ask': False})['state'], 'done')
+
+    def test_path_from_outside_waits(self):
+        (self.drop / 'a.txt').write_text('1')
+        world.api['/api/x'], world.api['/api/get'] = (200, {}), (200, {'where': str(self.drop / 'a.txt')})
+        send = {'do': 'app', 'account': 'app', 'method': 'POST', 'path': 'x', 'ask': False}
+        self.assertEqual(self.by_hand({**send, 'file': '{item.f}'}, ctx={'item': {'f': str(self.drop / 'a.txt')}})['state'], 'asking')
+        self.assertEqual(self.by_hand({**send, 'file': str(self.drop) + '/{name}'}, ctx={'item': {}, 'name': 'a.txt'})['state'], 'asking')
+        self.assertEqual(self.by_hand({'do': 'app', 'name': 'web', 'account': 'app', 'path': 'get'}, {**send, 'file': '{web.answer.where}'})['state'], 'asking')
+        self.assertEqual(self.by_hand({'do': 'move', 'file': str(self.drop / 'a.txt'), 'to': '{item.f}'}, ctx={'item': {'f': '/tmp/x'}})['state'], 'asking')
+        self.assertEqual(world.paths('POST', '/api/x'), [])
+        self.assertEqual(self.by_hand({**send, 'file': '{file}'}, ctx={'file': str(self.drop / 'a.txt')})['state'], 'done')
+        self.assertEqual(self.by_hand({'do': 'move', 'name': 'mv', 'file': str(self.drop / 'a.txt'), 'to': str(self.drop / 'b.txt')}, {**send, 'file': '{mv.file}'})['state'], 'done')
+
+    def test_unknown_app_as_a_trigger(self):
+        """Known to be reading only when the owner says so, and never for a webhook of a known sender."""
+        self.account('mine', kind='app', base='https://api.mine.test/', headers={})
+        with mock.patch.object(places, 'call', lambda *a, **k: (200, {}, b'[]')):
+            for more, ok in (({}, False), ({'reads': True}, True), ({'reads': True, 'method': 'POST'}, False)):
+                self.flow('n', {'app': {'account': 'mine', 'path': 'list', **more}}, {'do': 'program', 'args': ['x']})
+                self.e.slots.clear()
+                self.e.look()
+                self.assertEqual(self.e.listing()['flows']['n']['faults'] == [], ok, more)
+
+    def test_details_corrected_again_first_then_seen(self):
+        world.api['/api/x'] = (200, {})
+        self.folder('f', {'do': 'app', 'account': 'app', 'method': 'POST', 'path': 'x', 'json': '{meta.title}', 'ask': False})
+        self.film()
+        (self.drop / 'one.json').write_text('{"title": ')
+        self.go()
+        self.film()
+        self.e.answer(1, 'again')
+        self.work()
+        self.go()
+        self.run1('done')
+        self.assertEqual(len(world.log), 1)
+
+    def test_private_made_public_after_the_break(self):
+        self.folder('up', self.yt(privacy='{meta.privacy}'))
+        self.film(privacy='private')
+        world.put = lambda n: CUT if n == 4 else None
+        self.go()
+        self.film(privacy='public')
+        self.e.answer(1, 'again')
+        self.work()
+        self.assertIn('privacy: public', self.run1('asking')['note'])
+        self.e.answer(1, 'yes')
+        self.work()
+        self.run1('done')
+        self.assertEqual([(s['got'], s['meta']['status']['privacyStatus']) for s in world.videos()], [(FILM, 'public')])
+
+    def test_film_rewritten_during_the_upload(self):
+        v = self.drop / 'v.mp4'
+        v.write_bytes(FILM)
+        world.put = lambda n: v.write_bytes(FILM[::-1]) and None if n == 1 else None
+        self.by_hand(self.yt(video=str(v)), ctx={'meta': META})
+        self.assertIn('changed during', self.run1('failed')['note'])
+        self.assertEqual(world.videos(), [])
+        world.put = lambda n: None
+        self.e.answer(1, 'again')
+        self.work()
+        self.assertEqual([s['got'] for s in world.videos()], [FILM[::-1]])
+
+    def test_letters_that_turn_the_writing(self):
+        for brk in ('\r', '\r\n', '\x0b', '\x85', '\u2028', '\u2029'):
+            self.assertEqual(auto.quote(f'a{brk}privacy: private'), 'a\n    | privacy: private')
+        self.assertEqual(auto.quote('a\u202eb'), 'a<U+202E>b')
+
+    def test_odd_length_of_a_request(self):
+        srv = auto.web(self.e, port := free_port())
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close), self.addCleanup(srv.shutdown)
+        for size in ('²', '৫', '-1', '1_0', '+1', '9' * 5000):
+            with socket.create_connection(('127.0.0.1', port), 5) as s, mock.patch.object(sys, 'stderr') as err:
+                s.sendall(f'POST /yes/1 HTTP/1.0\r\nHost: 127.0.0.1:{port}\r\nX-Auto-Key: {srv.key}\r\nContent-Type: application/json\r\nContent-Length: {size}\r\n\r\n'.encode('latin-1' if size == '²' else 'utf-8'))
+                got = b''
+                while more := s.recv(4096):  # to the end: hanging up early makes a fault of its own
+                    got += more
+                self.assertIn(b' 400 ', got, size)
+                self.assertNotIn('Traceback', str(err.write.call_args_list))
+
+    def test_key_is_new_each_time_and_nowhere_else(self):
+        keys = set()
+        for _ in range(2):
+            srv = auto.web(self.e, 0)
+            keys.add(srv.key), srv.server_close()
+        self.assertEqual(len(keys), 2)
+        self.assertGreater(min(map(len, keys)), 40)
+        self.assertFalse([k for k in keys if any(k.encode() in f.read_bytes() for f in self.data.rglob('*') if f.is_file())])
+
+    @unittest.skipIf(os.name == 'nt', 'POSIX rights')
+    def test_folder_closed_to_others(self):
+        for f in (self.data, *self.data.rglob('*')):
+            f.chmod(0o777)
+        auto.Engine()
+        self.assertEqual({f.stat().st_mode & 0o77 for f in (self.data, self.data / 'accounts', *(self.data / 'accounts').glob('*'))}, {0})
+
+    def test_folder_closed_on_windows(self):
+        """Only the commands are checked; no Windows was there."""
+        did = []
+
+        def run(args, **kw):
+            did.append(args)
+            return subprocess.CompletedProcess(args, 0, '"PC\\me","S-1-5-21-1-2-3-1001"\r\n')
+        self.assertEqual(auto.only_owner(self.data, True, run), '')
+        self.assertEqual(did[1][1:], [str(self.data), '/inheritance:r', '/grant:r', '*S-1-5-21-1-2-3-1001:(OI)(CI)F'])
+        self.assertIn('could not', auto.only_owner(self.data, True, lambda a, **k: subprocess.CompletedProcess(a, 1, '')))
+        self.assertIn('could not', auto.only_owner(self.data, True, mock.Mock(side_effect=FileNotFoundError())))
+
+
+class Starters(Base):
+    here = Path(auto.__file__).parent
+
+    def test_every_step_is_registered_in_full(self):
+        readme = (self.here / 'README.md').read_text('utf-8')
+        for name, s in auto.STEPS.items():
+            with self.subTest(name):
+                self.assertIn(s.out, ('public', 'sends', 'own'))
+                self.assertTrue(s.fields)
+                self.assertIn(f'`{name}`', readme)
+                self.assertTrue(issubclass(globals()[s.test], unittest.TestCase))
+                self.assertEqual(auto.flow_faults({'when': {'button': True}, 'steps': [{'do': name, **dict.fromkeys(s.fields, 'x')}]}), [])
+                self.assertIn('not known: colour', auto.flow_faults({'when': {'button': True}, 'steps': [{'do': name, 'colour': 1}]})[0])
+
+    @unittest.skipIf(os.name == 'nt', 'a shell')
+    def test_start_sh(self):
+        port, seen = free_port(), self.dir / 'seen'
+        browser = self.dir / 'browser'
+        browser.write_text(f'#!/bin/sh\necho "$1" > "{seen}"\n'), browser.chmod(0o755)
+        p = subprocess.Popen(['sh', str(self.here / 'start.sh'), '--port', str(port)], cwd='/', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             env={**os.environ, 'AUTO_DATA': str(self.dir / 'new'), 'AUTO_FLOWS': str(self.flows), 'BROWSER': str(browser)})
+        try:
+            end = time.time() + 10
+            while not (seen.exists() and seen.read_text()) and time.time() < end:
+                time.sleep(0.05)
+            self.assertEqual(seen.read_text().strip(), f'http://127.0.0.1:{port}/')
+            with urllib.request.urlopen(f'http://127.0.0.1:{port}/') as r:
+                self.assertIn(b'auto-key', r.read())
+        finally:
+            p.kill(), p.wait()
+
+    @unittest.skipIf(os.name == 'nt', 'a shell')
+    def test_start_sh_without_a_new_python(self):
+        bin = self.dir / 'bin'
+        bin.mkdir()
+        for name in ('python3', 'python'):
+            (bin / name).write_text('#!/bin/sh\nexit 1\n'), (bin / name).chmod(0o755)
+        r = subprocess.run(['/bin/sh', str(self.here / 'start.sh')], capture_output=True, text=True, env={'PATH': f'{bin}:/usr/bin:/bin'})
+        self.assertEqual((r.returncode, 'Python 3.11' in r.stdout), (1, True))
+
+    def test_start_bat_is_written_for_windows(self):
+        b = (self.here / 'start.bat').read_bytes()
+        self.assertTrue(b.isascii())
+        self.assertEqual(b.count(b'\n'), b.count(b'\r\n'))
+
+    def test_every_app_has_what_the_page_needs(self):
+        page = (self.here / 'page.html').read_text('utf-8')
+        for k, a in auto.APPS.items():
+            for field in a['ask']:
+                self.assertRegex(page, rf'\b{field}:', k)
 
 
 if __name__ == '__main__':

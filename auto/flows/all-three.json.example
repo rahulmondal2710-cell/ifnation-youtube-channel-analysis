@@ -1,0 +1,11 @@
+{
+  "on": false,
+  "when": {"folder": "~/auto-upload", "files": "*.mp4"},
+  "steps": [
+    {"do": "youtube_upload", "name": "yt", "account": "my-channel", "channel": "UCUNPr5iDQXM-JN-wlFpcvtg", "video": "{file}", "title": "{meta.title}", "description": "{meta.description}", "tags": "{meta.tags}", "thumbnail": "{meta.thumbnail}", "made_for_kids": "{meta.made_for_kids}", "realistic_ai": "{meta.realistic_ai}", "language": "{meta.language}", "privacy": "private", "ask": false, "go_on": true},
+    {"do": "each", "steps": [
+      {"do": "facebook_video", "account": "my-page", "page": "PAGE-NUMBER", "video": "{file}", "title": "{meta.title}", "description": "{meta.facebook_caption}", "published": true},
+      {"do": "instagram_reel", "account": "my-insta", "instagram": "INSTAGRAM-NUMBER", "video": "{file}", "caption": "{meta.instagram_caption}", "ai_label": "{meta.ai_label}"}
+    ]}
+  ]
+}

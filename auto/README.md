@@ -2,22 +2,24 @@
 
 Our own small Zapier, free, on your own computer. It watches folders, the clock and connected apps, and does the steps of each flow. Python 3.11 or newer, nothing else to install.
 
+**First time:** install Python 3.11 or newer from https://www.python.org/downloads/ (Windows: tick "Add python.exe to PATH"). Copy the whole `auto` folder into your own user folder, not to a USB stick, a shared folder or a folder that OneDrive or Google Drive copies, because the keys will lie inside it. Then double-click `start.bat` on Windows, or type `sh start.sh` in a terminal on Mac or Linux. The page opens by itself. Keep the black window open: closing it stops the tool. How to get the keys: `SETUP_BN.md`. **Not tried on a real Windows or Mac computer yet.**
+
 ```bash
 python3 auto/auto.py run      # then open http://127.0.0.1:8770
 python3 auto/auto.py check    # mistakes in the flows
 python3 auto/test_auto.py     # tests against stand-in servers; test_page.py does the page in a browser
 ```
 
-Connect apps, say yes or no, and see what failed on that page. Keys stay in `auto/private/`, readable by you only, and git ignores that folder.
+Connect apps, say yes or no, and see what failed on that page. Keys stay in `auto/private/`, and git ignores that folder.
 
 ## Apps
 
-- **Own steps:** YouTube upload (goes on where it stopped after a broken connection) and Facebook page video.
+- **Own steps:** YouTube upload (goes on where it stopped after a broken connection) Facebook page video, and Instagram reels (professional accounts only).
 - **Ready in the list:** Google Drive, Sheets, Calendar, Gmail (sending), Telegram, Notion, Slack, Airtable, GitHub, Shopify, WordPress.
 - **Any other app** that has a web API, with a key or a sign-in.
 - **Not possible:** apps without a public API, such as a personal WhatsApp account or a personal Facebook profile. Some apps ask for a developer account or a paid plan of their own.
 
-Addresses and sign-in kinds in `apps.json` were written from knowledge on 2027-01-01. None has been tried with a real account yet.
+Addresses and sign-in kinds in `apps.json` were written from knowledge on 2027-01-01. The permissions of Google, Meta, Slack, Shopify and WordPress were compared that day with search extracts of the official pages, because the pages themselves could not be opened. None has been tried with a real account yet.
 
 ## A flow: one JSON file in `auto/flows/`
 
@@ -30,35 +32,61 @@ Git ignores your flows, because webhook addresses in them are secret. To begin, 
 | `{"folder": "~/auto-upload", "files": "*.mp4"}` | a file that has rested for a minute, with its details beside it as `same-name.json` (or `"needs_details": false`) |
 | `{"daily": "07:00", "days": ["mon", "fri"]}` | also later that day if the computer was off |
 | `{"every_minutes": 30}` | |
-| `{"app": {"account": "my-notes", "path": "..."}, "list": "results", "id": "id", "every_minutes": 5}` | each new thing in an app; what is there at the first look is left alone. Only requests known to be reading: GET, or a Notion query or search |
+| `{"app": {"account": "my-notes", "path": "..."}, "list": "results", "id": "id", "every_minutes": 5}` | each new thing in an app; what is there at the first look is left alone. Only requests known to be reading: GET to an app that the tool knows, or a Notion query or search. For another app that surely only reads, put `"reads": true` beside the path |
 | `{"button": true}` | `auto.py start FLOW` |
 
-Steps: `youtube_upload`, `facebook_video`, `app`, `message` (webhook), `voice`, `move`, `program`. `{file}`, `{name}`, `{folder}`, `{today}`, `{meta.title}`, `{item...}` and earlier results such as `{yt.link}` can be used in any setting.
+Steps: `youtube_upload`, `facebook_video`, `instagram_reel`, `each`, `app`, `message` (webhook), `voice`, `move`, `program`. `{file}`, `{name}`, `{folder}`, `{today}`, `{meta.title}`, `{item...}` and earlier results such as `{yt.link}` can be used in any setting.
 
 ```json
 {"do": "app", "account": "my-bot", "method": "POST", "path": "sendMessage", "json": {"chat_id": "123", "text": "Done: {yt.link}"}}
 ```
 
+### One video to YouTube, Facebook and Instagram
+
+Copy `flows/all-three.json.example` to `flows/all-three.json` and put in your numbers. For each video put `same-name.json` beside it, made from `video-details.json.example`.
+
+YouTube gets it first, privately and without a question (set `"ask": true` there if you want one). Then one question shows the whole text for Facebook and Instagram, and one yes sends both. Nothing stops or repeats another:
+
+- `"go_on": true`: when YouTube fails, or has to wait long, that step moves to a run of its own, with its half upload, and the rest goes on.
+- `"each"`: after the yes every part has a run of its own, with its own "try again". If its text or film has changed since the yes, that part asks again. It must be the last step, and the file stays where it is, because a part may still need it.
+
+**Instagram:** always public, so it always asks. 3 seconds to 15 minutes, at most 300 MB, mp4 or mov, best upright 9:16; `ffprobe`, if installed, checks this first. After a break during the upload the film is sent again from the start (nothing was visible yet). After a break while publishing, the newest posts are read, and nothing is published again by itself. A caption that is already among the newest 25 posts is refused. `"ai_label": true` sets Meta's AI label. On Facebook this step cannot set that label; do it there by hand.
+
+**Captions** for both: at most five hashtags, no outside links, "follow" and not "subscribe".
+
 ## It asks before others can see something
 
-- **Always waits for your yes:** public, unlisted or planned videos, and every `app` or `message` step to YouTube, Facebook, Instagram, Threads, X, TikTok, LinkedIn, Pinterest and similar places, unless it is known to be only reading.
+- **Always waits for your yes:** public, unlisted or planned videos, every Instagram reel, a step whose file path came from a message, an app or a program, and every `app` or `message` step to YouTube, Facebook, Instagram, Threads, X, TikTok, LinkedIn, Pinterest and similar places, unless it is known to be only reading.
 - **Waits unless the step says `"ask": false`:** private uploads, messages and changes in other apps, also those that send on GET, such as Telegram.
-- **Does not wait unless `"ask": true`:** reading, `program`, `voice`, `move`.
+- **Does not wait unless `"ask": true`:** reading from a known app (a GET to any other address counts as sending), `program`, `voice`, `move`.
 
-The page shows what will be sent. If the text, the address or a file in it changes after your yes, it asks again.
+The page shows what will be sent. If the text, the address or a file in it changes after your yes, it asks again. A yes counts only for the text that your page was showing.
 
 ## When something goes wrong
 
 - No connection, a busy server or a used-up daily limit: it waits and tries again, up to 30 times.
 - The computer went off: it goes on where it was. A long upload gets a new key by itself when the old one ends.
 - It cannot know whether something arrived (the line broke midway, or the other side answered with a fault of its own): it stops and asks you to look, so nothing is sent twice. A `program` that was cut off stops too. `"may_repeat": true` in a `message` or `program` step lets it repeat.
-- A mistake in the details file: correct the file, then press "আবার চেষ্টা". It is read again. A mistake in the flow itself is different: a run keeps the steps it began with.
+- A mistake in the details file: correct the file, then press "আবার চেষ্টা". It is read again, as long as the video beside it is still the same one. A mistake in the flow itself is different: a run keeps the steps it began with.
 - The same video never goes twice to the same channel or page through the two upload steps. Once YouTube has it, only the thumbnail can be tried again or left out.
 - One bad flow, file or saved sign-in is shown on the page, and the others go on.
 - `move` never replaces a file. To another disk it copies, checks and only then removes.
 - A second copy of the program with the same `private` folder does not start.
 - A message on your phone: put `{"alert_url": "https://ntfy.sh/a-long-secret-word"}` in `auto/private/settings.json` (flow names and faults then pass through that service).
 
+## Security: what is closed, and what is not
+
+- The page listens only on this computer, refuses other websites, and wants a secret with every button press. The secret is new at each start and stands only in the page.
+- The folder with the keys is closed to other users: `chmod` on Mac and Linux, `icacls` on Windows. No step may read or send a file from it, also not through links or "..".
+- Keys are blacked out in faults, questions and messages. They go only to the address they belong to, never along a redirect.
+- **Not stopped:** a program that runs under your own user name can read the page, its secret and the key files. Another user of the same computer can open the page while the tool runs, and press its buttons. An administrator can read everything. The keys are not encrypted on the disk. A `program` step can do whatever you can. On a USB stick without file rights (FAT, exFAT) the folder cannot be closed. So use it only on your own computer with a password, and keep the disk encrypted.
+
+## A new kind of step
+
+One line in `STEPS` in `auto.py`: its name, what it does, its fields, whether it sends something out (`public`, `sends` or `own`), its checks before the question, and the class with its tests in `test_auto.py`. A test fails when something of this is missing.
+
+## Starting it every day
+
 It works only while the computer is on, connected and the program runs. Start it at sign-in: Windows, a Task Scheduler task "At log on"; Linux, `@reboot` in `crontab -e`.
 
-Google ends the sign-in of a project in "Testing" after 7 days, so set the project to "In production". YouTube's machine-readable API description, read on 2027-01-01, allows 100 uploads a day for each project and says uploads from unverified projects are not held private. Facebook's rules for an own app were not fully confirmed.
+Google ends the sign-in of a project in "Testing" after 7 days, so set the project to "In production". YouTube's machine-readable API description, read on 2027-01-01, allows 100 uploads a day for each project and says uploads from unverified projects are not held private. For Meta see `SETUP_BN.md`.

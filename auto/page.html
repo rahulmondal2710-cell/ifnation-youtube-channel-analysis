@@ -1,4 +1,4 @@
-<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>আমার অটোমেশন</title>
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="auto-key" content="__KEY__"><title>আমার অটোমেশন</title>
 <style>
 :root{color-scheme:light dark;--bg:#f4f6f3;--card:#fff;--ink:#17211b;--mute:#566259;--line:#d5dcd6;--go:#1d6b45;--bad:#a3271f}
 @media(prefers-color-scheme:dark){:root{--bg:#141a16;--card:#1d2520;--ink:#e9efea;--mute:#a5b1a9;--line:#354039;--go:#7fd0a5;--bad:#ff9d93}}
@@ -17,23 +17,24 @@ label{display:block;margin:10px 0 2px;font-weight:600}input,select,textarea{widt
 <button class="main">জুড়ুন</button><p id="said" role="alert"></p><p class="mute">চাবিগুলো শুধু এই কম্পিউটারেই থাকে।</p></form>
 <h2>নিয়ম</h2><div id="flows"></div>
 <script>
-const $=i=>document.getElementById(i),names={client:'Google client ফাইলের লেখা',page:'পেজের নম্বর',key:'গোপন চাবি (token)',site:'সাইটের ঠিকানা',user:'ইউজারের নাম',address:'API ঠিকানা',header:'হেডারের নাম',auth_url:'সাইন ইন ঠিকানা',token_url:'Token ঠিকানা',client_id:'Client ID',client_secret:'Client secret',scopes:'অনুমতি (scopes)'};
+const $=i=>document.getElementById(i),names={client:'Google client ফাইলের লেখা',page:'পেজের নম্বর',instagram:'Instagram অ্যাকাউন্টের নম্বর',key:'গোপন চাবি (token)',site:'সাইটের ঠিকানা',user:'ইউজারের নাম',address:'API ঠিকানা',header:'হেডারের নাম',auth_url:'সাইন ইন ঠিকানা',token_url:'Token ঠিকানা',client_id:'Client ID',client_secret:'Client secret',scopes:'অনুমতি (scopes)'};
 const states={ready:'লাইনে আছে',working:'চলছে',asking:'আপনার হ্যাঁ দরকার',failed:'থেমে গেছে',done:'হয়ে গেছে',stopped:'আপনি না বলেছেন'};
+const kinds={youtube_upload:'YouTube',facebook_video:'Facebook',instagram_reel:'Instagram',each:'সব জায়গা একসঙ্গে'};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Auto-Key':document.querySelector('meta[name=auto-key]').content},body:JSON.stringify(b||{})});
 let apps={},last='';
 function row(box,parts){const d=el('div','row');d.append(...parts);box.append(d)}
-function btn(t,u,main,ask){const b=el('button',main?'main':'',t);b.onclick=async()=>{if(ask&&!confirm(ask))return;b.disabled=true;try{await post(u)}catch(e){}last='';load()};return b}
+function btn(r,t,u,main,ask){const b=el('button',main?'main':'',t);b.onclick=async()=>{if(ask&&!confirm(ask))return;b.disabled=true;try{const a=await post(u+r.id,{shown:r.note});if(a.status===403)location.reload();if(a.status===409)alert('এর মধ্যে কাজটা বদলে গেছে। নতুন লেখাটা পড়ে আবার চাপুন।')}catch(e){}last='';load()};return b}
 function fields(){const a=apps[$('app').value];$('help').textContent=a.help;$('fields').replaceChildren(...a.ask.flatMap(k=>{const l=el('label','',names[k]||k),i=el(k==='client'?'textarea':'input');i.id='f-'+k;l.htmlFor=i.id;i.required=true;i.autocomplete='off';if(k==='key'||k==='client_secret')i.type='password';if(k==='header')i.value='Authorization';return[l,i]}))}
 async function load(){let d;try{d=await(await fetch('/list')).json()}catch(e){$('live').textContent='টুলটা বন্ধ আছে। আবার চালু করুন।';$('live').className='bad';return}
-const ok=Date.now()/1000-d.beat<120;$('live').className=ok?'mute':'bad';$('live').textContent=ok?'চলছে, পাহারা দিচ্ছে।':'পাহারা আটকে আছে। টুলটা একবার বন্ধ করে চালু করুন।';
+const ok=Date.now()/1000-d.beat<120;$('live').className=ok&&!d.warning?'mute':'bad';$('live').textContent=ok?'চলছে, পাহারা দিচ্ছে।':'পাহারা আটকে আছে। টুলটা একবার বন্ধ করে চালু করুন।';if(d.warning)$('live').textContent+=' '+d.warning;
 const now=JSON.stringify([d.flows,d.runs,d.accounts,d.joining]);if(now===last)return;last=now;
 if(!Object.keys(apps).length){apps=d.apps;for(const k in apps){const o=el('option','',apps[k].title);o.value=k;$('app').append(o)}fields()}
 const R=$('runs');R.replaceChildren();if(!d.runs.length)R.append(el('p','mute','এখনও কোনো কাজ হয়নি।'));
-for(const r of d.runs){const p=[el('b','',`${r.flow} ${r.name}`),el('p',r.state==='failed'?'bad':'mute',`${states[r.state]||r.state} · ধাপ ${Math.min(r.n+1,r.all)}/${r.all} · ${new Date(r.changed*1000).toLocaleString('bn-IN')}`)];if(r.note)p.push(el('p','',r.note));
-if(r.state==='asking')p.push(btn('হ্যাঁ, করো','/yes/'+r.id,true),btn('না','/no/'+r.id));if(r.state==='failed')p.push(btn('আবার চেষ্টা','/again/'+r.id,true),r.up?btn('ভিডিও আছে, থাম্বনেল ছাড়াই এগোও','/skip/'+r.id):btn('ওখানে নেই, নতুন করে পাঠাও','/resend/'+r.id,false,'আপনি কি নিজে দেখেছেন যে ওটা ওখানে নেই? থাকলে দুবার চলে যাবে।'));row(R,p)}
+for(const r of d.runs){const p=[el('b','',`${r.flow} ${r.name}`),el('p',r.state==='failed'?'bad':'mute',`${kinds[r.do]?kinds[r.do]+' · ':''}${states[r.state]||r.state} · ধাপ ${Math.min(r.n+1,r.all)}/${r.all} · ${new Date(r.changed*1000).toLocaleString('bn-IN')}`)];if(r.note)p.push(el('p','',r.note));
+if(r.state==='asking')p.push(btn(r,'হ্যাঁ, করো','/yes/',true),btn(r,'না','/no/'));if(r.state==='failed')p.push(btn(r,'আবার চেষ্টা','/again/',true),r.up?btn(r,'ভিডিও আছে, থাম্বনেল ছাড়াই এগোও','/skip/'):btn(r,'ওখানে নেই, নতুন করে পাঠাও','/resend/',false,'আপনি কি নিজে দেখেছেন যে ওটা ওখানে নেই? থাকলে দুবার চলে যাবে।'));row(R,p)}
 const A=$('accounts');A.replaceChildren();if(!d.accounts.length)A.append(el('p','mute','এখনও কোনো অ্যাপ জোড়া হয়নি।'));for(const a of d.accounts)row(A,[el('b','',a.name),el('p','mute',[a.title,a.kind,a.id,a.at].filter(Boolean).join(' · '))]);
-$('joined').textContent=Object.entries(d.joining).map(([k,v])=>`${k}: ${v==='done'?'জোড়া হয়েছে':v==='waiting'?'সাইন ইন শেষ করুন':v}`).join('\n');
+$('joined').textContent=Object.entries(d.joining).map(([k,v])=>`${k}: ${v==='done'?'জোড়া হয়েছে '+((d.accounts.find(a=>a.name===k)||{}).title||''):v==='waiting'?'সাইন ইন শেষ করুন':v}`).join('\n');
 const F=$('flows');F.replaceChildren();for(const k in d.flows){const f=d.flows[k];row(F,[el('b','',k),el('p',f.faults.length?'bad':'mute',f.faults.length?f.faults.join('; '):f.on?'চালু':'বন্ধ')])}}
 $('app').onchange=fields;
 $('form').onsubmit=async e=>{e.preventDefault();const w=apps[$('app').value].ask.some(k=>k==='client'||k==='client_id')?open('about:blank'):null,f={};for(const k of apps[$('app').value].ask)f[k]=$('f-'+k).value;

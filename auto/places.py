@@ -1,12 +1,19 @@
-"""The apps that the tool talks to: YouTube, a Facebook page, and any app with a web API. Standard library only."""
+"""The apps that the tool talks to: YouTube and any app with a web API (Facebook and Instagram are in meta.py). Standard library only."""
 import base64, collections, hashlib, http.client, json, mimetypes, os, re, secrets, threading, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-GOOGLE = os.environ.get('AUTO_GOOGLE', 'https://www.googleapis.com')
-TOKEN = os.environ.get('AUTO_TOKEN', 'https://oauth2.googleapis.com/token')
-META = os.environ.get('AUTO_META', 'https://graph-video.facebook.com/v25.0')
+
+def address(name, real):
+    """Another address only for the tests, and only on this computer, so that no key can be led elsewhere."""
+    other = os.environ.get(name, '')
+    return other if re.match(r'http://127\.0\.0\.1:\d+(/|$)', other) else real
+
+
+GOOGLE = address('AUTO_GOOGLE', 'https://www.googleapis.com')
+TOKEN = address('AUTO_TOKEN', 'https://oauth2.googleapis.com/token')
+META = address('AUTO_META', 'https://graph.facebook.com/v25.0')
 CHUNK = int(os.environ.get('AUTO_CHUNK', 8 << 20))  # YouTube wants multiples of 256 KB
 SCOPES = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly'
 
@@ -20,6 +27,45 @@ class Later(Exception):
 
 class Stop(Exception):
     """Trying again will not help, or could send the same thing twice."""
+
+
+secret = set()
+
+
+def hide(text):
+    """Some apps repeat a wrong key in their answer. It must not reach the page, the run list or the phone."""
+    for s in sorted(list(secret), key=len, reverse=True):
+        text = text.replace(s, '[hidden]')
+    return text
+
+
+def remember(acc):
+    found = [acc.get(k) for k in ('token', 'refresh_token', 'client_secret', 'key')] + re.findall(r'/bot([^/]+)', str(acc.get('base') or ''))
+    for v in (acc.get('headers') or {}).values() if isinstance(acc.get('headers'), dict) else ():
+        found.append(str(v).split(' ')[-1])
+    secret.update(s for s in found if isinstance(s, str) and len(s) >= 8)
+
+
+def keep_out(path, store):
+    """The tool's own folder, with the keys, is closed to every step, whatever way the path takes there."""
+    for home in (Path(store).parent, Path(__file__).resolve().parent / 'private'):
+        try:
+            ours = home.stat()
+        except OSError:
+            continue
+        real = Path(path).expanduser().resolve()
+        for p in (real, *real.parents):
+            try:
+                if os.path.samestat(p.stat(), ours):
+                    raise Stop('This is in the folder of the tool\'s own keys. No step may use it.')
+            except (OSError, ValueError):
+                pass
+        try:
+            st = real.stat()
+        except (OSError, ValueError):
+            continue
+        if st.st_nlink > 1 and real.is_file() and any(os.path.samestat(f.stat(), st) for f in home.rglob('*') if f.is_file()):  # a second name of the same file
+            raise Stop('This is one of the tool\'s own files. No step may use it.')
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -105,6 +151,11 @@ PUBLIC = ('facebook.com', 'fb.com', 'instagram.com', 'threads.net', 'threads.com
           'linkedin.com', 'pinterest.com', 'reddit.com', 'tumblr.com', 'bsky.social', 'bsky.app', 'snapchat.com', 'vimeo.com', 'dailymotion.com', 'medium.com', 'wordpress.com', 'blogger.com')
 
 
+# a GET is trusted to be only reading where we know the app; a webhook does its work on GET too
+KNOWN = ('googleapis.com', 'api.telegram.org', 'slack.com', 'api.notion.com', 'api.airtable.com', 'api.github.com', 'myshopify.com', 'graph.facebook.com', 'graph.instagram.com',
+         re.sub(r'.*//|:.*', '', GOOGLE))
+
+
 def plain(text):
     while (new := urllib.parse.unquote(text)) != text:
         text = new
@@ -127,6 +178,11 @@ def public_place(url):
             or (host.endswith('googleapis.com') and bool(re.search('youtube|blogger|batch', path))))
 
 
+def known_app(url):
+    host, path, _ = parts(url)
+    return any(('.' + host).endswith('.' + h) for h in KNOWN) or path.startswith('/wp-json/wp/v2/')
+
+
 def only_reads(method, url, p):
     """Known to change nothing, so it may go without a yes and may be repeated."""
     host, path, query = parts(url)
@@ -139,7 +195,7 @@ def only_reads(method, url, p):
         return last.startswith('get')
     if host == 'slack.com':
         return bool(re.search(r'\.(list|info|history|replies|members|test|lookupbyemail|get\w*)$', last))
-    return not re.search('send|publish|create|delete|remove', last)
+    return known_app(url) and not re.search('send|publish|create|delete|remove', last)
 
 
 def explain(status, data):
@@ -151,7 +207,7 @@ def explain(status, data):
     except (ValueError, KeyError, TypeError, AttributeError):
         text, reason = data[:200].decode('utf-8', 'replace'), ''
     reason = str(reason)
-    text = f'{status} {reason} {text}'.strip()
+    text = hide(f'{status} {reason} {text}'.strip())
     if reason in ('quotaExceeded', 'uploadLimitExceeded', 'dailyLimitExceeded'):
         raise Later("Today's limit is used up. " + text, 6 * 60)
     if status in (408, 429) or status >= 500 or 'ateLimitExceeded' in reason:
@@ -168,6 +224,7 @@ def load(store, name):
     try:
         acc = json.loads(f.read_text('utf-8'))
         if isinstance(acc, dict):
+            remember(acc)
             return acc
     except ValueError:
         pass
@@ -192,6 +249,7 @@ def token_call(url, fields):
     d = json.loads(d)
     if 'access_token' not in d:
         raise Stop('The app gave no access: ' + str(d.get('error', '')))
+    remember({'token': d['access_token'], 'refresh_token': d.get('refresh_token')})
     return d
 
 
@@ -285,10 +343,10 @@ def connect(store, app, name, f):
         if k != 'client' and re.search(r'[\r\n]', f[k]):
             raise Stop(f'{k} must be one line')
     kind = app['kind']
-    if kind == 'facebook':
-        if not f['page'].isdigit():
-            raise Stop('The page number has digits only.')
-        return save(store, name, {'kind': 'facebook', 'page': f['page'], 'token': f['key']})
+    remember(f)
+    if kind in ('facebook', 'instagram'):
+        import meta  # it needs this file itself
+        return save(store, name, meta.connect(kind, f))
     if kind in ('youtube', 'google', 'signin'):
         c = {'client_id': f['client_id'], 'client_secret': f['client_secret'], 'auth_url': web_address(f['auth_url']).rstrip('/'), 'token_url': web_address(f['token_url']).rstrip('/'),
              'scopes': f['scopes']} if kind == 'signin' else {**google_client(f['client']), 'scopes': SCOPES if kind == 'youtube' else app['scopes']}
@@ -340,7 +398,7 @@ def multipart(fields, field, path):
 def app_request(acc, p):
     """(method, address) of an app step."""
     if not acc.get('base'):
-        raise Stop('This connection has its own step: youtube_upload or facebook_video.')
+        raise Stop('This connection has its own step: youtube_upload, facebook_video or instagram_reel.')
     path = str(p.get('path', '')).lstrip('/')
     if '..' in plain(path) or re.search(r'[\s\\#]', path):
         raise Stop('The path is not valid.')
@@ -355,14 +413,16 @@ def app_call(p, mem, keep, store, must_read=False):
     acc = load(store, p['account'])
     method, url = app_request(acc, p)
     reads = only_reads(method, url, p)
-    if must_read and not reads:
-        raise Stop('"when" may only read from an app, and this request is not known to be reading.')
+    if must_read and not reads and not (p.get('reads') is True and method == 'GET' and not known_app(url) and not public_place(url)):
+        raise Stop('"when" may only read from an app, and this request is not known to be reading. If you are sure that it only reads, put "reads": true beside the path.')
+    reads = reads or must_read
     heads = dict(acc.get('headers', {}))
     if acc.get('refresh_token'):
         heads['Authorization'] = 'Bearer ' + fresh(store, p['account'])
     body = None
     if p.get('file'):
         f = Path(p['file'])
+        keep_out(f, store)
         if not f.is_file():
             raise Stop(f'The file is not there: {f}')
         body, more = multipart(p.get('form') or {}, p.get('file_field', 'file'), f)
@@ -450,6 +510,9 @@ def youtube_upload(p, mem, keep, store):
             raise Stop(f'Wrong channel: this sign-in is for {title} ({real}). Nothing was sent.')
         return {'Authorization': 'Bearer ' + token}
 
+    for k in ('video', 'thumbnail'):
+        if p.get(k):
+            keep_out(p[k], store)
     if 'id' not in mem:
         if not mem.get('sent_all'):
             check_video(p)
@@ -474,6 +537,14 @@ def youtube_upload(p, mem, keep, store):
                 mem['id'] = json.loads(d)['id']
             elif s == 308:
                 pos = int(h['Range'].split('-')[1]) + 1 if h.get('Range') else 0
+                if pos >= size:
+                    raise Later('YouTube has the whole video and is still working on it.')
+                if mem.get('about') != mark:  # corrected after the last piece broke off; a half upload never becomes a video
+                    check_video(p)
+                    for k in ('url', 'sent_all', 'about', 'size'):
+                        mem.pop(k, None)
+                    keep(mem)
+                    pos = 0
             elif s in (404, 410):
                 if mem.get('sent_all'):
                     raise Stop('YouTube no longer knows this upload, but the whole video had been sent. Look at the channel before sending it again.')
@@ -487,11 +558,16 @@ def youtube_upload(p, mem, keep, store):
                 explain(s, d)
             mem.update(url=h['Location'], size=size, about=mark)
             keep(mem)
-        renewed = False
+        renewed, film = False, (path.stat().st_size, path.stat().st_mtime_ns)
         with open(path, 'rb') as f:
             while 'id' not in mem:
                 f.seek(pos)
                 part = f.read(CHUNK)
+                if (path.stat().st_size, path.stat().st_mtime_ns) != film or not part:  # before the last piece it is no video yet
+                    if not mem.get('sent_all'):
+                        mem.pop('url', None)
+                        keep(mem)
+                    raise Stop('The video file was changed during the upload. Look at the channel before sending it again.')
                 if pos + len(part) >= size and not mem.get('sent_all'):
                     mem['sent_all'] = True
                     keep(mem)
@@ -522,16 +598,3 @@ def youtube_upload(p, mem, keep, store):
         mem['thumb'] = True
         keep(mem)
     return {'id': mem['id'], 'link': 'https://youtu.be/' + mem['id']}
-
-
-def facebook_video(p, mem, keep, store):
-    path = Path(p['video'])
-    if not path.is_file() or not 0 < path.stat().st_size < 1 << 30:
-        raise Stop('The video is not there, or is over 1 GB.')
-    if not isinstance(p.get('published', False), bool):
-        raise Stop('published must be true or false, without quotes.')
-    acc = load(store, p['account'])
-    if not acc.get('token') or acc.get('page') != p.get('page'):
-        raise Stop('Wrong page. Nothing was sent.')
-    body, heads = multipart({'access_token': acc['token'], 'description': p.get('description', ''), 'title': p.get('title', ''), 'published': 'true' if p.get('published') else 'false'}, 'source', path)
-    return {'id': json.loads(send_once(mem, keep, 'POST', f'{META}/{p["page"]}/videos', body, heads, 1800))['id']}
