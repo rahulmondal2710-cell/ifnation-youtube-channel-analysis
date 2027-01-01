@@ -11,7 +11,7 @@ By `shop-analyst`. Seen on the site's own page unless marked.
 
 From search results only: Bengali story PDFs at Rs 50 (Pothi); printed alphabet books Rs 359 to 430 (Flipkart); ElevenLabs $6 and $22 a month. Motion Array and Videohive could not be read.
 
-**Left from a Rs 199 sale, before income tax and any GST on the sale (our sums):** Razorpay 194.30 (2% and GST); Instamojo payment link 190.76; Instamojo Smart Page 183.72; Instamojo Lite store 171.98; Gumroad about 97 (fixed fee makes cheap items loss-making). GST on Instamojo's sale fees is assumed. Not confirmed: whether Razorpay or Instamojo accept an unregistered individual.
+**Left from a Rs 199 sale, before income tax and any GST on the sale (our sums):** Razorpay 194.30 (2% and GST); Instamojo payment link 190.76; Instamojo Smart Page 183.72; Instamojo Lite store 171.98; Gumroad about 97 (fixed fee makes cheap items loss-making). GST on Instamojo's sale fees is assumed. Razorpay takes an unregistered individual but its terms speak against digital downloads, see `2027-01-01-where-to-sell.md`; Instamojo is not confirmed.
 
 **First price ideas (guesses, not accepted by the owner):** activity PDF Rs 49 to 99; picture story Rs 49 to 99; template pack Rs 199 to 399 (weakest evidence); voice pack Rs 149 to 299.
 
