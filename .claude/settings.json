@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__Gmail__send_message",
+      "mcp__Gmail__reply",
+      "mcp__Gmail__forward",
+      "mcp__Google_Drive__share_file",
+      "mcp__Zapier__google_drive_add_file_sharing_preference",
+      "mcp__Zapier__google_drive_delete_file_permanent",
+      "mcp__Adobe__asset_license_and_download_stock",
+      "mcp__ElevenLabs__account_create_upgrade_link"
+    ]
+  }
+}
