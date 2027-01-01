@@ -14,7 +14,7 @@ Kept by `ceo`. Public: no amounts, buyers or account details. Updated 2027-01-01
 | Brand: logo, colours, letters | `designer` | being made | then the owner picks one of three |
 | Payment, delivery, hosting | `money-keeper` | waiting for the owner | Topmate asked for payment, so nothing is paid there; Instamojo Lite (Rs 0 a year, a share of each sale) is proposed instead |
 | Packing, checks, publishing, daily watch | `platform-builder` | being made | |
-| Office tool: money book, bills, orders, backup | maker | being made | |
+| Office tool: money book, bills, orders, answers, backup | `finance-manager`, `book-keeper` | built, 42 tests pass | the owner tries it on a real computer; native readers for the answers |
 | Marketing plan and first posts | `marketing-manager` | drafts made | native readers; Pinterest account; nothing posted before the shop opens and the owner accepts |
 | Automation: uploads to three places | `automation-builder` | being attacked by a tester | then the owner connects YouTube first |
 | Automation: no-code page and more steps | `automation-builder` | being made | |

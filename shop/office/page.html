@@ -1,0 +1,184 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="office-key" content="__KEY__"><title>আমার অফিস</title>
+<style nonce="__NONCE__">
+:root{color-scheme:light dark;--bg:#f4f6f3;--card:#fff;--ink:#17211b;--mute:#566259;--line:#d5dcd6;--go:#1d6b45;--on:#fff;--soft:#e2ede6;--bad:#a3271f;--badsoft:#fbeae8}
+@media(prefers-color-scheme:dark){:root{--bg:#141a16;--card:#1d2520;--ink:#e9efea;--mute:#a5b1a9;--line:#354039;--go:#7fd0a5;--on:#10201a;--soft:#25382e;--bad:#ff9d93;--badsoft:#3a2321}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,"Nirmala UI","Kohinoor Bangla","Noto Sans Bengali","Noto Sans Devanagari",sans-serif}
+h1{font-size:28px;line-height:1.3;margin:0}h2{font-size:19px;margin:28px 0 8px}p{margin:4px 0;overflow-wrap:anywhere}
+.mute{color:var(--mute)}.bad{color:var(--bad)}.pre{white-space:pre-wrap}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-bottom:1px solid var(--line)}
+nav a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:4px;color:var(--ink);text-decoration:none;font-size:16px;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--go);font-weight:700;border-color:var(--go)}
+main{max-width:940px;margin:0 auto;padding:20px 16px 72px}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+button,.button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--go);background:none;color:var(--go);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.main{background:var(--go);color:var(--on)}button.danger{border-color:var(--bad);color:var(--bad)}button:disabled{opacity:.55;cursor:default}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:8px}.list:empty{display:none}
+.row{padding:14px 16px;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.line{display:flex;justify-content:space-between;gap:4px 16px;align-items:baseline}.line>:first-child{min-width:0;overflow-wrap:anywhere}
+.tag{font-size:15px;font-weight:600;color:var(--mute)}.tag.good{color:var(--go)}.tag.bad{color:var(--bad)}
+.warn{background:var(--badsoft);color:var(--bad);border-radius:8px;padding:12px 16px;margin:0 0 16px;font-weight:600}
+.sums{display:grid;grid-template-columns:1fr auto;gap:4px 16px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0}.sums dd{margin:0;text-align:right}.sums .big{font-size:21px;font-weight:700;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+label{display:block;margin:12px 0 2px;font-weight:600}input,select,textarea{width:100%;min-height:44px;font:inherit;padding:9px 10px;border:1px solid var(--mute);border-radius:6px;background:var(--bg);color:var(--ink)}textarea{min-height:84px;resize:vertical}
+summary{min-height:44px;padding:8px 0;cursor:pointer;font-weight:600}
+input[type=checkbox]{width:22px;min-height:22px;vertical-align:-5px;margin-right:8px}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+dialog{width:min(620px,100%);max-width:100%;max-height:100dvh;margin:auto;padding:20px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);overflow:auto}dialog::backdrop{background:#0008}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.item{border:1px solid var(--line);border-radius:8px;padding:0 12px 12px;margin:10px 0}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.pick button{min-height:42px;border-color:var(--line);color:var(--ink);font-weight:400}.pick button[aria-pressed=true]{background:var(--soft);border-color:var(--go);color:var(--go);font-weight:700}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+#period{margin-bottom:10px}p+.list,p+.wide2,p+.pick,.pick+.wide2{margin-top:12px}
+#said{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;max-width:calc(100% - 32px);z-index:5}
+@media(min-width:900px){body{display:grid;grid-template-columns:200px 1fr;min-height:100vh}nav{display:flex;flex-direction:column;border-bottom:0;border-right:1px solid var(--line);padding:20px 0;position:sticky;top:0;height:100vh}nav a{justify-content:flex-start;padding:4px 20px;border-bottom:0;border-left:4px solid transparent;font-size:17px}main{width:100%;padding:28px 32px 72px}.wide2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}dialog{padding:24px}}
+@media(max-width:899px){.wide2>*+*{margin-top:12px}}
+</style>
+<nav aria-label="পাতা"></nav>
+<main><div id="warn" class="warn" role="alert" hidden></div><div id="view"></div></main>
+<dialog id="box" aria-labelledby="boxname"></dialog><div id="said" role="status" hidden></div>
+<script type="application/json" id="answers">__ANSWERS__</script>
+<script nonce="__NONCE__">
+'use strict';
+const $=i=>document.getElementById(i),KEY=document.querySelector('meta[name=office-key]').content,ANSWERS=JSON.parse($('answers').textContent);
+const TABS={today:['আজ','আজকের কাজ'],money:['টাকা','টাকার খাতা'],bills:['বিল','বিল ও কোটেশন'],orders:['অর্ডার','অর্ডার'],answers:['উত্তর','ক্রেতার প্রশ্ন'],people:['ক্রেতা','ক্রেতা'],backup:['ব্যাকআপ','ব্যাকআপ'],settings:['সেটিং','সেটিং']};
+const LANGS={bn:'বাংলা',hi:'हिन्दी',en:'English'};
+const WORKS=[{bn:'সাবটাইটেল তৈরি',hi:'सबटाइटल बनाना',en:'Subtitles'},{bn:'থাম্বনেল ডিজাইন',hi:'थंबनेल डिज़ाइन',en:'Thumbnail design'},{bn:'ভিডিও এডিটিং',hi:'वीडियो एडिटिंग',en:'Video editing'}];
+// every text goes in as text, never as HTML
+const el=(t,p,...kids)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(p||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else if(k==='value')e.value=v;else e.setAttribute(k,v===true?'':v)}e.append(...kids.flat(Infinity).filter(k=>k!=null&&k!==false&&k!==''));return e};
+const btn=(t,f,c)=>el('button',{type:'button',class:c,onclick:f},t),link=(t,h,x)=>el('a',{class:'button',href:h,...x},t);
+const uid=()=>crypto.randomUUID();
+let sayT;function say(t){$('said').textContent=t;$('said').hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>$('said').hidden=true,5000)}
+class Fault extends Error{}
+async function call(path,init){let r;try{r=await fetch(path,init)}catch(e){throw new Fault('টুলটা বন্ধ আছে। start.bat বা start.sh আবার চালু করুন। এখানে যা লিখেছেন সেভ হয়নি।')}
+ if(r.status===403)throw new Fault('টুলটা নতুন করে চালু হয়েছে বা ব্যাকআপ ফেরানো হয়েছে। এই পাতাটা বন্ধ করে নতুন করে খুলুন।');
+ if(!r.ok){let f;try{f=(await r.json()).fault}catch(e){}throw new Fault(f||'কাজটা হলো না। পাতাটা আবার খুলুন।')}return r}
+const get=async p=>(await call(p)).json();
+const post=async(p,b)=>(await call(p,{method:'POST',headers:{'Content-Type':'application/json','X-Office-Key':KEY},body:JSON.stringify(b)})).json();
+// the same press sent twice carries the same rid, so it counts once
+const act=async(b,name,data,ask,done)=>{if(ask&&!confirm(ask))return;b.disabled=true;try{const r=await post('/api/'+name,{rid:uid(),...data});say(typeof done==='function'?done(r):done||'সেভ হয়েছে।')}catch(e){alert(e.message)}b.disabled=false;draw()};
+
+// ---- the form window
+let dirty=false;const box=$('box');
+function field(f,v){const id='f-'+f.k;let i;
+ if(f.type==='select'){i=el('select',{id});for(const[a,b]of f.of)i.append(el('option',{value:a},b))}
+ else if(f.type==='lines')i=el('textarea',{id,maxlength:f.max||500});
+ else i=el('input',{id,type:f.type||'text',inputmode:f.money?'decimal':null,maxlength:f.type?null:f.max||200,autocomplete:'off',accept:f.accept,list:f.list&&id+'-l',placeholder:f.hold});
+ if(f.type==='checkbox')return[el('label',{for:id},i,f.name)];
+ if(f.type!=='file'&&v!=null)i.value=v;
+ return[el('label',{for:id},f.name),f.help&&el('p',{class:'mute'},f.help),i,f.list&&el('datalist',{id:id+'-l'},f.list.map(x=>el('option',{value:x})))].filter(Boolean)}
+function open(title,body,save,word){dirty=false;const fault=el('p',{class:'bad',role:'alert'}),go=el('button',{class:'main'},word||'সেভ করুন'),rid=uid();
+ const form=el('form',{novalidate:true,oninput:()=>{dirty=true}},el('h1',{id:'boxname'},title),...body,fault,el('div',{class:'acts'},save&&go,btn(save?'থাক':'বন্ধ করুন',shut)));
+ form.onsubmit=async e=>{e.preventDefault();if(!save)return;go.disabled=true;fault.textContent='';try{const r=await save(rid);dirty=false;box.close();if(r!==false)say(typeof r==='string'?r:'সেভ হয়েছে।');draw()}catch(x){fault.textContent=x instanceof Fault?x.message:'পাতায় ভুল হয়েছে। পাতাটা আবার খুলুন।';fault.scrollIntoView({block:'nearest'})}go.disabled=false};
+ box.replaceChildren(form);if(!box.open)box.showModal();box.scrollTop=0}
+function shut(){if(dirty&&!confirm('যা লিখেছেন সেভ হয়নি। বন্ধ করবেন?'))return;dirty=false;box.close()}
+box.addEventListener('cancel',e=>{e.preventDefault();shut()});addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+const val=k=>{const i=$('f-'+k);return i.type==='checkbox'?i.checked:i.value},vals=ks=>Object.fromEntries(ks.map(k=>[k,val(k)]));
+const b64=async f=>{if(f.size>5*1024*1024)throw new Fault('ফাইল 5 MB-র বেশি হবে না।');const b=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
+const buyer=(people,v)=>{const a=field({k:'person',name:'ক্রেতা',type:'select',of:[['','নতুন ক্রেতা'],...people.map(p=>[p.id,p.contact?`${p.name} (${p.contact})`:p.name])]},v||''),n=el('div',{},field({k:'new_name',name:'নতুন ক্রেতার নাম',max:100}),field({k:'new_contact',name:'ফোন বা ইমেল (দরকার হলে)',max:120}));const s=a[1];s.onchange=()=>{n.hidden=!!s.value};s.onchange();return[...a,n]};
+
+// ---- views
+const at={money:{},bills:{which:'unpaid'},orders:{which:'open'},answers:{n:0,lang:'bn',fill:{}}};
+const pick=(of,now,f)=>el('div',{class:'pick'},Object.entries(of).map(([k,t])=>el('button',{type:'button','aria-pressed':String(k===now),onclick:()=>{f(k)}},t)));
+const none=t=>el('p',{class:'mute'},t),head=(t,...b)=>el('div',{class:'head'},el('h1',{},t),el('div',{class:'acts'},b));
+const more=(d,s)=>d.more&&el('div',{class:'acts'},btn('আরও দেখান',()=>{s.most=(s.most||100)+200;draw()}));
+const VIEWS={
+ async today(){const d=await get('/show/today'),go={order:['orders','অর্ডার দেখুন'],bill:['bills','বিল দেখুন'],backup:['backup','ব্যাকআপে যান']};
+  return[head('আজকের কাজ',btn('কাজ লিখে রাখুন',()=>note({date:d.date}),'main')),el('p',{class:'mute'},d.day),
+   el('div',{class:'list',id:'todo'},d.rows.map(r=>el('div',{class:'row'},el('b',{},r.what),el('p',{class:r.late?'bad':'mute'},r.why),r.hint&&el('p',{},r.hint),el('div',{class:'acts'},r.kind==='note'?btn('হয়ে গেছে',e=>act(e.target,'note_done',{id:r.id,ver:r.ver},'','ভালো, কাজটা শেষ।')):link(go[r.kind][1],'#'+go[r.kind][0],{onclick:()=>{if(r.kind==='bill')at.bills.which='unpaid';if(r.kind==='order')at.orders.which='open'}}))))),
+   !d.rows.length&&none('আজ আর কোনো কাজ বাকি নেই।'),d.later>0&&el('p',{class:'mute'},`আরও ${d.later}টা বিলের টাকা বাকি আছে, তবে শেষ তারিখ এখনও আসেনি।`),
+   el('h2',{},`${d.month} মাসের টাকা`),el('dl',{class:'sums'},el('dt',{},'এসেছে'),el('dd',{class:'num'},d.in),el('dt',{},'গেছে'),el('dd',{class:'num'},d.out),el('dt',{class:'big'},d.profit.startsWith('-')?'লোকসান':'লাভ'),el('dd',{class:'big num'},d.profit)),
+   d.notes.length>0&&el('h2',{},'পরের কাজ'),el('div',{class:'list'},d.notes.map(n=>el('div',{class:'row'},el('b',{},n.what),el('p',{class:'mute'},n.day),el('div',{class:'acts'},btn('বদলান',()=>note(n)),btn('মুছুন',e=>act(e.target,'note_delete',{id:n.id,ver:n.ver},'কাজটা মুছে দেবেন?','মোছা হয়েছে।'),'danger')))))]},
+ async money(){const s=at.money,d=await get(`/show/money?period=${encodeURIComponent(s.period||'')}&most=${s.most||100}`),sel=el('select',{id:'period','aria-label':'কোন সময়ের হিসেব'});
+  for(const[g,l]of d.periods){const o=g?el('optgroup',{label:g}):sel;for(const[v,t]of l)o.append(el('option',{value:v},t));if(g)sel.append(o)}
+  s.period=s.period||'m:'+d.today.slice(0,7);sel.value=s.period;sel.onchange=()=>{s.period=sel.value;s.most=100;draw()};const k={in:'এসেছে',refund:'ফেরত দেওয়া',out:'খরচ',fee:'ফি'};
+  return[head('টাকার খাতা',btn('টাকা এলো',()=>entry('in',null,d),'main'),btn('টাকা গেল',()=>entry('out',null,d),'main')),
+   el('div',{class:'wide2'},el('div',{},sel,el('dl',{class:'sums',id:'sums'},Object.entries(k).flatMap(([a,t])=>[el('dt',{},t),el('dd',{class:'num'},d.sums[a])]),el('dt',{class:'big'},d.loss?'লোকসান':'লাভ'),el('dd',{class:'big num'+(d.loss?' bad':'')},d.sums.profit))),
+    el('div',{},el('div',{class:'list'},d.cats.map(c=>el('div',{class:'row line'},el('span',{},c.name,' ',el('span',{class:'tag'},k[c.kind])),el('span',{class:'num'},c.sum)))))),
+   el('div',{class:'acts'},btn('দোকানের বিক্রির ফাইল তুলুন',sales),btn('ফেরত লিখুন',()=>entry('refund',null,d)),d.rows.length>0&&link('CSV নামান','/book.csv?period='+encodeURIComponent(s.period),{download:true})),
+   el('h2',{},'লেখা'),!d.rows.length&&none('এই সময়ে কিছু লেখা নেই।'),
+   el('div',{class:'list',id:'entries'},d.rows.map(r=>el('div',{class:'row'},el('div',{class:'line'},el('b',{},r.category),el('b',{class:'num'+(r.kind==='in'?'':' bad')},(r.kind==='in'?'+ ':'− ')+r.shown)),el('p',{class:'mute'},[r.day,k[r.kind],r.source,r.fee&&'ফি '+r.fee_shown].filter(Boolean).join(' · ')),r.note&&el('p',{class:'pre'},r.note),
+    el('div',{class:'acts'},btn('বদলান',()=>entry(r.kind,r,d)),r.file&&link('বিলের ফাইল','/file/'+r.file,{target:'_blank',rel:'noopener'}),btn('মুছুন',e=>act(e.target,'entry_delete',{id:r.id,ver:r.ver},`${r.category}, ${r.shown} মুছে দেবেন? ফেরানো যাবে না।`,'মোছা হয়েছে।'),'danger'))))),more(d,s)]},
+ async bills(){const s=at.bills,d=await get(`/show/bills?which=${s.which}&most=${s.most||100}`),st={paid:['সব টাকা এসেছে','good'],part:['',''],unpaid:['টাকা বাকি',''],late:['তারিখ পেরিয়েছে','bad'],cancelled:['বাতিল','bad'],quote:['কোটেশন',''],accepted:['বিল হয়েছে','good']};
+  return[head('বিল ও কোটেশন',d.ready&&btn('নতুন বিল',()=>bill(d,{kind:'invoice'}),'main'),d.ready&&btn('নতুন কোটেশন',()=>bill(d,{kind:'quote'}))),!d.ready&&el('p',{},'বিল বানানোর আগে নিজের বা দোকানের নাম লিখুন। ',el('a',{href:'#settings'},'সেটিংয়ে যান')),
+   pick({unpaid:'টাকা বাকি',invoice:'সব বিল',quote:'কোটেশন'},s.which,k=>{s.which=k;s.most=100;draw()}),!d.rows.length&&none('এখানে কিছু নেই।'),
+   el('div',{class:'list',id:'bills'},d.rows.map(b=>el('div',{class:'row'},el('div',{class:'line'},el('b',{},b.name),el('b',{class:'num'},b.total)),el('p',{class:'mute'},`${b.no} · ${b.day} · ${b.kind==='quote'?'দাম চলবে':'শেষ তারিখ'} ${b.due_day}`),
+    el('p',{class:'tag '+st[b.state][1]},[b.state!=='part'&&st[b.state][0]+(b.next?`: ${b.next}`:''),b.paid&&b.state!=='paid'&&`এসেছে ${b.paid}, বাকি ${b.left}`].filter(Boolean).join(', ')),
+    el('div',{class:'acts'},['part','unpaid','late'].includes(b.state)&&btn('টাকা এলো',()=>pay(b,'in'),'main'),b.state==='quote'&&btn('রাজি, বিল বানান',e=>act(e.target,'bill_from_quote',{id:b.id,ver:b.ver},`${b.no} থেকে বিল বানাবেন?`,'বিল তৈরি হয়েছে।'),'main'),link('দেখুন ও ছাপুন','/bill/'+b.id,{target:'_blank',rel:'noopener'}),b.free&&btn('বদলান',()=>bill(d,b)),b.paid&&btn('টাকা ফেরত',()=>pay(b,'refund')),
+     ['quote','unpaid','late'].includes(b.state)&&btn('বাতিল',e=>act(e.target,'bill_cancel',{id:b.id,ver:b.ver},`${b.no} বাতিল করবেন? নম্বরটা আর ব্যবহার হবে না।`,'বাতিল হয়েছে।'),'danger'))))),more(d,s)]},
+ async orders(){const s=at.orders,d=await get(`/show/orders?which=${s.which}&most=${s.most||100}`);
+  return[head('অর্ডার',btn('নতুন অর্ডার',()=>order(d,{}),'main')),pick({open:'চলছে',done:'শেষ বা বাতিল'},s.which,k=>{s.which=k;s.most=100;draw()}),!d.rows.length&&none('এখানে কোনো অর্ডার নেই।'),
+   el('div',{class:'list',id:'orders'},d.rows.map(o=>el('div',{class:'row'},el('div',{class:'line'},el('b',{},o.what),el('b',{class:'num'},o.shown)),el('p',{class:'mute'},[o.name,o.due&&'দিতে হবে '+o.due_day,o.no].filter(Boolean).join(' · ')),el('p',{class:'tag'},o.stage_name),o.warn&&el('p',{class:'bad'},el('b',{},o.warn)),o.hint&&el('p',{},'এরপর: '+o.hint),o.files&&el('p',{class:'pre mute'},'ফাইল: '+o.files),
+    el('div',{class:'acts'},s.which==='open'&&btn('পরের ধাপ',e=>act(e.target,'order_step',{id:o.id,ver:o.ver},'','পরের ধাপে গেছে।'),'main'),btn('বদলান',()=>order(d,o)),o.bill?link('বিল দেখুন','/bill/'+o.bill,{target:'_blank',rel:'noopener'}):[btn('কোটেশন বানান',()=>bill(d,{kind:'quote',order:o.id,person:o.person,lines:[{what:o.what,qty:'1',price:o.price}]})),btn('বিল বানান',()=>bill(d,{kind:'invoice',order:o.id,person:o.person,lines:[{what:o.what,qty:'1',price:o.price}]}))],btn('মুছুন',e=>act(e.target,'order_delete',{id:o.id,ver:o.ver},`"${o.what}" মুছে দেবেন? ফেরানো যাবে না।`,'মোছা হয়েছে।'),'danger'))))),more(d,s)]},
+ async answers(){const d=await get('/show/settings'),s=at.answers,a=ANSWERS[s.n],t=a[s.lang],slots=[...new Set([...t.matchAll(/\{(.+?)\}/g)].map(m=>m[1]))],ta=el('textarea',{id:'answer',rows:12,lang:s.lang,'aria-label':'উত্তর'}),left=el('p',{class:'mute',role:'status'});
+  if(!s.fill['আমার নাম'])s.fill['আমার নাম']=d.name;const make=()=>{ta.value=t.replace(/\{(.+?)\}/g,(m,k)=>(s.fill[k]||'').trim()||m);count()};
+  const copy=btn('কপি করুন',async()=>{try{await navigator.clipboard.writeText(ta.value);say('কপি হয়েছে। এবার ক্রেতার মেসেজে বসান।')}catch(e){ta.select();alert('নিজে থেকে কপি হলো না। লেখাটা বাছা আছে, Ctrl+C (Mac-এ ⌘C) চাপুন।')}},'main');
+  const count=()=>{const n=new Set(ta.value.match(/\{.+?\}/g)||[]).size;copy.disabled=n>0;left.textContent=n?`আরও ${n}টা ঘর খালি। ভরলে কপি করা যাবে।`:'পড়ে দেখে নিন, তারপর কপি করুন।'};ta.oninput=count;make();
+  return[head('ক্রেতার প্রশ্ন'),el('p',{class:'mute'},'টুল নিজে কাউকে কিছু পাঠায় না। ঘরগুলো ভরুন, কপি করুন, তারপর নিজে পাঠান।'),pick(Object.fromEntries(ANSWERS.map((x,i)=>[i,x.title])),String(s.n),k=>{s.n=+k;draw()}),pick(LANGS,s.lang,k=>{s.lang=k;draw()}),a.note&&el('p',{class:'bad'},a.note),
+   el('div',{class:'wide2'},el('div',{},slots.map((k,i)=>[el('label',{for:'slot'+i},k),el('input',{id:'slot'+i,value:s.fill[k]||'',maxlength:300,autocomplete:'off',oninput:e=>{s.fill[k]=e.target.value;make()}})])),el('div',{},el('label',{for:'answer'},'উত্তর'),ta,left,el('div',{class:'acts'},copy,btn('ঘর খালি করুন',()=>{s.fill={};draw()}))))]},
+ async people(){const d=await get('/show/people');
+  return[head('ক্রেতা',btn('নতুন ক্রেতা',()=>person({}),'main')),el('p',{class:'mute'},'শুধু যতটুকু লাগে ততটুকু লিখুন। কাজ শেষে দরকার না থাকলে মুছে দিন।'),!d.rows.length&&none('এখনও কোনো ক্রেতা নেই।'),
+   el('div',{class:'list',id:'people'},d.rows.map(p=>el('div',{class:'row'},el('b',{},p.name),p.contact&&el('p',{class:'mute'},p.contact),p.address&&el('p',{class:'mute pre'},p.address),el('p',{class:'mute'},`বিল ও কোটেশন ${p.bills}টা, চলতি অর্ডার ${p.orders}টা`),
+    el('div',{class:'acts'},btn('বদলান',()=>person(p)),btn('তথ্য মুছুন',e=>act(e.target,'person_delete',{id:p.id,ver:p.ver},`${p.name}-এর নাম, ফোন, ঠিকানা আর তাঁর বিল ও অর্ডারের নোট মুছে যাবে। বিলের নম্বর আর টাকার অঙ্ক থাকবে। ফেরানো যাবে না।${p.orders?' চলতি অর্ডার আছে!':''}\n\nআগে নামানো ব্যাকআপ বা PDF-এ নামটা থেকে যাবে। সেগুলো নিজে মুছবেন।`,r=>r.left?`মোছা হয়েছে। তবে আপনার নিজের লেখা ${r.left} জায়গায় নামটা এখনও আছে, খুঁজে মুছুন।`:'মোছা হয়েছে।'),'danger')))))]},
+ async backup(){const d=await get('/show/settings'),ok=!!crypto.subtle,inp=(k,n,t)=>field({k,name:n,type:t||'password'}),said=el('p',{role:'status'}),said2=el('p',{role:'status'});
+  const save=btn('ব্যাকআপ নামান',async()=>{said.className='bad';const p=val('pass');if([...p].length<10)return said.textContent='পাসওয়ার্ডে অন্তত 10টা অক্ষর দিন।';if(p!==val('pass2'))return said.textContent='দুবারের পাসওয়ার্ড মিলছে না।';
+   save.disabled=true;said.className='mute';said.textContent='তৈরি হচ্ছে...';try{const plain=await(await call('/backup',{method:'POST',headers:{'Content-Type':'application/json','X-Office-Key':KEY},body:'{}'})).arrayBuffer(),f=await lock(plain,p);
+    if(new Uint8Array(await unlock(await f.arrayBuffer(),p)).length!==plain.byteLength)throw new Fault('ব্যাকআপটা মিলল না। আবার চেষ্টা করুন।');
+    const a=el('a',{href:URL.createObjectURL(f),download:`office-${d.today}.backup`});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);await post('/api/backed_up',{rid:uid()});$('last').textContent=`শেষবার নেওয়া: ${d.today}`;said.textContent='ফাইলটা Downloads ফোল্ডারে গেছে। এবার একটা কপি পেনড্রাইভে রাখুন।';$('f-pass').value=$('f-pass2').value=''}catch(e){said.className='bad';said.textContent=e instanceof Fault?e.message:'ব্যাকআপ হলো না। আবার চেষ্টা করুন।'}save.disabled=false},'main');
+  const back=btn('এই ব্যাকআপ ফেরান',async()=>{const f=$('f-old').files[0];said2.className='bad';if(!f)return said2.textContent='আগে ব্যাকআপ ফাইলটা বেছে নিন।';if(f.size>4e8)return said2.textContent='ফাইলটা বেশি বড়।';back.disabled=true;said2.className='mute';said2.textContent='খোলা হচ্ছে...';
+   try{const plain=await unlock(await f.arrayBuffer(),val('oldpass'));if(!confirm('এখনকার খাতার জায়গায় ব্যাকআপের খাতা বসবে। ব্যাকআপের পরে যা লিখেছেন, তা আর দেখা যাবে না। ফেরাবেন?')){said2.textContent='কিছু বদলায়নি।'}else{await call('/restore',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Office-Key':KEY},body:plain});alert('ব্যাকআপ ফিরে এসেছে।');location.hash='today';location.reload();return}}catch(e){said2.className='bad';said2.textContent=e instanceof Fault?e.message:'ফেরানো গেল না। এখনকার খাতা যেমন ছিল তেমনই আছে।'}back.disabled=false},'danger');
+  return[head('ব্যাকআপ'),el('p',{id:'last'},d.backup?`শেষবার নেওয়া: ${d.backup}`:'এখনও একবারও নেওয়া হয়নি।'),!ok&&el('p',{class:'warn'},'এই ব্রাউজারে পাসওয়ার্ড দিয়ে তালা দেওয়ার ব্যবস্থা নেই, তাই ব্যাকআপ নেওয়া যাবে না। নতুন Chrome, Edge, Firefox বা Safari-তে খুলুন।'),
+   el('div',{class:'wide2'},el('form',{class:'list row',onsubmit:e=>{e.preventDefault();save.click()}},el('b',{},'সব কিছু এক ফাইলে'),el('p',{class:'mute'},'টাকা, বিল, অর্ডার, ক্রেতা আর বিলের ছবি, সব থাকবে। ফাইলে তালা থাকবে।'),inp('pass','পাসওয়ার্ড (অন্তত 10 অক্ষর)'),inp('pass2','আবার লিখুন'),el('p',{class:'bad'},'পাসওয়ার্ড কাগজে লিখে রাখুন। ভুলে গেলে ব্যাকআপ আর কেউ খুলতে পারবে না।'),el('div',{class:'acts'},ok&&save),said),
+    el('form',{class:'list row',onsubmit:e=>e.preventDefault()},el('b',{},'আগের ব্যাকআপ ফেরান'),inp('old','ব্যাকআপ ফাইল','file'),inp('oldpass','ওই ফাইলের পাসওয়ার্ড'),el('div',{class:'acts'},ok&&back),said2)),
+   el('p',{class:'mute'},'তালাটা দেয় আপনার ব্রাউজার (AES-256), কারণ টুলের নিজের ভাষা Python-এ এমন তালা নেই। এই কম্পিউটারের ভেতরের খাতায় তালা নেই, শুধু অন্য ইউজারের জন্য বন্ধ। যে আপনার নামে কম্পিউটারে ঢুকবে, সে খাতা দেখতে পাবে।')]},
+ async settings(){const d=await get('/show/settings'),fs=[{k:'name',name:'আপনার বা দোকানের নাম (বিলে থাকবে)',max:100},{k:'address',name:'ঠিকানা (দরকার হলে)',type:'lines',max:300},{k:'contact',name:'ফোন বা ইমেল (বিলে থাকবে)',max:120},{k:'pay',name:'ক্রেতা কোথায় টাকা পাঠাবে',type:'lines',max:300,help:'যেমন UPI ঠিকানা। PIN, OTP বা পাসওয়ার্ড কখনও নয়।'},{k:'prefix',name:'বিলের নম্বরের শুরু',max:5,help:'INV দিলে নম্বর হবে INV-26-27-001।'},{k:'taxno',name:'নিজের ট্যাক্স নম্বর',max:20,help:'নিবন্ধন না থাকলে এই ঘর আর নিচেরটা খালি রাখুন। তখন বিলে লেখা থাকবে "এটা ট্যাক্স ইনভয়েস নয়"।'},{k:'rate',name:'ট্যাক্সের হার, শতকরা',max:8,money:1,help:'কত হার হবে, টুল তা বলে না। হিসাবরক্ষকের কাছে জেনে লিখুন। শুধু নতুন বিলে লাগবে।'}],fault=el('p',{role:'alert',class:'bad'});
+  const b=el('button',{class:'main'},'সেভ করুন');return[head('সেটিং'),el('form',{class:'list row',oninput:()=>{dirty=true},onsubmit:async e=>{e.preventDefault();b.disabled=true;fault.textContent='';try{await post('/api/settings',{rid:uid(),was:d.was,...vals(fs.map(f=>f.k))});dirty=false;say('সেভ হয়েছে।');draw()}catch(x){fault.textContent=x.message}b.disabled=false}},fs.flatMap(f=>field(f,d[f.k])),fault,el('div',{class:'acts'},b))]}
+};
+
+// ---- forms
+const note=n=>open(n.id?'কাজ বদলান':'কাজ লিখে রাখুন',[...field({k:'what',name:'কী করতে হবে',max:300},n.what),...field({k:'date',name:'কবে',type:'date'},n.date)],rid=>post('/api/note',{rid,id:n.id,ver:n.ver,...vals(['what','date'])}));
+const person=p=>open(p.id?'ক্রেতার তথ্য বদলান':'নতুন ক্রেতা',[...field({k:'name',name:'নাম',max:100},p.name),...field({k:'contact',name:'ফোন বা ইমেল (দরকার হলে)',max:120},p.contact),...field({k:'address',name:'ঠিকানা (বিলে লাগলে তবেই)',type:'lines',max:300},p.address)],rid=>post('/api/person',{rid,id:p.id,ver:p.ver,...vals(['name','contact','address'])}));
+function entry(kind,r,d){const n={in:'টাকা এলো',out:'টাকা গেল',refund:'ক্রেতাকে ফেরত'}[kind],base={in:['বিক্রি','সার্ভিস','YouTube','অন্য আয়'],out:['সফটওয়্যার','ইন্টারনেট','বিজ্ঞাপন','ছাপা','অন্য খরচ'],refund:['বিক্রি ফেরত','সার্ভিস ফেরত']}[kind];r=r||{date:d.today,category:kind==='refund'?'বিক্রি ফেরত':''};
+ open(r.id?n+': বদলান':n,[r.no&&el('p',{class:'mute'},'বিল '+r.no),el('div',{class:'two'},el('div',{},field({k:'amount',name:'টাকা',money:1,max:30},r.amount)),el('div',{},field({k:'date',name:'তারিখ',type:'date'},r.date))),...field({k:'category',name:'ধরন',max:60,list:[...new Set([...base,...d.known])]},r.category),...field({k:'source',name:kind==='in'?'কোথা থেকে':'কাকে',max:120},r.source),
+  ...field({k:'fee',name:'ফি বা কাটা টাকা (থাকলে)',money:1,max:30,help:kind==='in'?'"টাকা" ঘরে পুরো দাম লিখুন, কোম্পানি যা কেটেছে তা এখানে।':''},r.fee),...field({k:'note',name:'নোট',type:'lines'},r.note),...field({k:'file',name:r.file?'বিলের নতুন ফাইল (দিলে পুরোনোটা মুছে যাবে)':'বিলের ছবি বা PDF (5 MB পর্যন্ত)',type:'file',accept:'image/jpeg,image/png,image/webp,application/pdf'}),...(r.file?field({k:'file_off',name:'পুরোনো ফাইলটা মুছে দিন',type:'checkbox'}):[])].filter(Boolean),
+  async rid=>{const f=$('f-file').files[0];return post('/api/entry',{rid,id:r.id,ver:r.ver,kind,...vals(['amount','date','category','source','fee','note']),file:f?await b64(f):'',file_off:r.file?val('file_off'):false})})}
+function pay(b,kind){get('/show/settings').then(d=>open(kind==='in'?'টাকা এলো':'টাকা ফেরত',[el('p',{},`${b.no}, ${b.name}`),el('p',{class:'mute'},kind==='in'?`বাকি ${b.left}। অগ্রিম বা অংশ হলেও লিখুন।`:`এসেছে ${b.paid}। এর বেশি ফেরত লেখা যাবে না।`),...field({k:'amount',name:'টাকা',money:1,max:30},kind==='in'&&!b.paid&&b.advance||(kind==='in'?b.left_plain:b.paid_plain)),...field({k:'date',name:'তারিখ',type:'date'},d.today),...field({k:'fee',name:'ফি (থাকলে)',money:1,max:30}),...field({k:'note',name:'নোট (যেমন পেমেন্টের নম্বর)',type:'lines'})],rid=>post('/api/pay',{rid,id:b.id,ver:b.ver,kind,...vals(['amount','date','fee','note'])}))).catch(e=>alert(e.message))}
+function order(d,o){open(o.id?'অর্ডার বদলান':'নতুন অর্ডার',[...field({k:'what',name:'কী কাজ'},o.what),...buyer(d.people,o.person),el('div',{class:'two'},el('div',{},field({k:'price',name:'দাম',money:1,max:30},o.price)),el('div',{},field({k:'due',name:'কবে দিতে হবে',type:'date'},o.due))),...field({k:'stage',name:'কোন ধাপে আছে',type:'select',of:Object.entries(d.stages)},o.stage||'enquiry'),...field({k:'next',name:'এরপর কী করতে হবে (খালি রাখলে টুল বলে দেবে)'},o.next),...field({k:'files',name:'ফাইল কোথায় আছে',type:'lines',max:1000,help:'ফোল্ডারের নাম বা লিংক লিখুন।'},o.files)],rid=>post('/api/order',{rid,id:o.id,ver:o.ver,...vals(['what','person','new_name','new_contact','price','due','stage','next','files'])}))}
+function bill(d,b){const q=b.kind==='quote',plus=(iso,n)=>{const x=new Date(iso+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)},items=el('div'),lang=field({k:'lang',name:'বিলের ভাষা',type:'select',of:Object.entries(LANGS)},b.lang||'bn');let n=0;
+ const list=el('datalist',{id:'works'}),works=()=>list.replaceChildren(...WORKS.map(w=>el('option',{value:w[lang[1].value]})));
+ const add=x=>{const i=++n,it=el('div',{class:'item'},el('label',{for:'w'+i},'কাজ'),el('input',{id:'w'+i,class:'w',list:'works',maxlength:200,autocomplete:'off',value:x.what||''}),el('div',{class:'two'},el('div',{},el('label',{for:'q'+i},'কতটা'),el('input',{id:'q'+i,class:'q',inputmode:'decimal',maxlength:20,value:x.qty||'1'})),el('div',{},el('label',{for:'p'+i},'একটার দর'),el('input',{id:'p'+i,class:'p',inputmode:'decimal',maxlength:30,value:x.price||''}))),el('div',{class:'acts'},btn('এই লাইন বাদ',()=>{if(items.children.length>1){it.remove();dirty=true}})));items.append(it)};
+ lang[1].onchange=()=>{works();for(const w of items.querySelectorAll('.w')){const k=WORKS.find(x=>Object.values(x).includes(w.value));if(k)w.value=k[lang[1].value]}};works();(b.lines||[{}]).forEach(add);
+ open((b.id?b.no+': ':'')+(b.id?'বদলান':q?'নতুন কোটেশন':'নতুন বিল'),[...buyer(d.people,b.person),...lang,el('div',{class:'two'},el('div',{},field({k:'date',name:'তারিখ',type:'date'},b.date||d.today)),el('div',{},field({k:'due',name:q?'দাম কবে পর্যন্ত':'শেষ তারিখ',type:'date'},b.due||plus(d.today,7)))),el('h2',{},'কী কী কাজ'),list,items,el('div',{class:'acts'},btn('আরেকটা লাইন',()=>add({}))),...field({k:'advance',name:'কাজ শুরুর আগে অগ্রিম কত চান',money:1,max:30,help:'শুধু বিলে লেখা থাকবে। টাকা এলে বিলের "টাকা এলো" চাপবেন।'},b.advance),...field({k:'note',name:'নোট (ছাপা হবে)',type:'lines'},b.note)],
+  async rid=>{const r=await post('/api/bill',{rid,id:b.id,ver:b.ver,kind:b.kind,order:b.order,...vals(['person','new_name','new_contact','lang','date','due','advance','note']),lines:[...items.children].map(x=>({what:x.querySelector('.w').value,qty:x.querySelector('.q').value,price:x.querySelector('.p').value}))});at.bills.which=q?'quote':'invoice';location.hash='bills';return r&&'তৈরি। এবার "দেখুন ও ছাপুন" চাপুন।'})}
+function sales(){const f=field({k:'csv',name:'বিক্রির CSV ফাইল',type:'file',accept:'.csv,text/csv'}),out=el('div');let data='',look=null;
+ const want={id:'বিক্রির নম্বর',date:'তারিখ',amount:'দাম (পুরোটা)',fee:'ফি',item:'প্রোডাক্ট',refund:'ফেরতের অঙ্ক',refunded:'ফেরত হয়েছে কি না',status:'টাকা এসেছে কি না',currency:'কোন দেশের টাকা',disputed:'আপত্তি (dispute)'};
+ const body=()=>({data,...(look?{...vals(['source','currency','order','rate']),cols:Object.fromEntries(Object.keys(want).map(k=>[k,val('c-'+k)]))}:{})});
+ // the fields are made once for each file; later answers change only what was found, so that nothing typed is lost
+ let asked=0;async function see(){const mine=++asked;try{const d=await post('/api/sales_look',body());if(mine!==asked)return;if(!look){look=d;fields(d)}look=d;show(d)}catch(e){if(mine!==asked)return;if(!look)out.replaceChildren();$('found')?$('found').replaceChildren(el('p',{class:'bad',role:'alert'},e.message)):out.append(el('p',{class:'bad',role:'alert'},e.message));if(look)look={...look,ready:false,why:e.message}}}
+ function fields(d){const ch=x=>{x[x.length-1].onchange=see;return x};out.replaceChildren(...ch(field({k:'source',name:'কোন দোকানের ফাইল',type:'select',of:[['','বেছে নিন'],...['Gumroad','Razorpay','Instamojo','Google Play Books','Amazon KDP','Pothi','অন্য'].map(x=>[x,x])]},'')),
+   ...ch(field({k:'currency',name:'ফাইলে কোন টাকা',type:'select',of:[['INR','ভারতীয় টাকা (₹)'],['USD','ডলার ($)'],['EUR','ইউরো (€)'],['GBP','পাউন্ড (£)']]},d.currency)),el('div',{id:'ratebox'},...ch(field({k:'rate',name:'বিনিময় হার',money:1,max:12,help:'যে হারে টাকা হাতে আসে সেটা লিখুন। এই ফাইলের সব নতুন বিক্রিতে এটাই লাগবে।'}))),el('div',{id:'orderbox'},...ch(field({k:'order',name:'ফাইলে তারিখ কীভাবে লেখা',type:'select',of:[['dmy','দিন/মাস/বছর'],['mdy','মাস/দিন/বছর']],help:'নিচের তারিখগুলো মিলিয়ে দেখুন।'},d.order))),
+   el('details',{id:'cols',open:!d.cols.id||!d.cols.date||!d.cols.amount},el('summary',{},'কোন ঘরে কী আছে'),Object.entries(want).flatMap(([k,t])=>ch(field({k:'c-'+k,name:t,type:'select',of:[['','নেই'],...d.head.map(h=>[h,h])]},d.cols[k])))),el('div',{id:'found',role:'status'}))}
+ function show(d){$('ratebox').hidden=d.currency==='INR';$('ratebox').querySelector('label').textContent=`1 ${d.currency} = কত টাকা`;$('orderbox').hidden=!d.unsure;$('found').replaceChildren(...[d.why&&el('p',{class:'bad'},d.why),d.new!=null&&el('p',{},el('b',{},`নতুন বিক্রি ${d.new}টা, ${d.total}`)),d.refunds>0&&el('p',{},`ফেরত ${d.refunds}টা, ${d.returned}`),d.known>0&&el('p',{class:'mute'},`আগেই খাতায় আছে ${d.known}টা। আবার গোনা হবে না।`+(d.gone?` তার ${d.gone}টা আপনি খাতা থেকে মুছেছেন, ফিরবে না।`:'')),
+    (d.sample||[]).length>0&&el('div',{class:'scroll'},el('table',{},el('tr',{},['তারিখ','প্রোডাক্ট','দাম','ফি','ফেরত'].map(x=>el('th',{},x))),d.sample.map(x=>el('tr',{},el('td',{},x.date),el('td',{},x.item),el('td',{class:'num'},x.amount),el('td',{class:'num'},x.fee),el('td',{class:'num'},x.back))))),
+    d.bad_count>0&&el('div',{},el('p',{class:'bad'},el('b',{},`${d.bad_count}টা তোলা হবে না, নিজে দেখুন:`)),el('ul',{},d.bad.map(([n,t])=>el('li',{},(n?`লাইন ${n}: `:'')+t))))].filter(Boolean));dirty=true}
+ f[1].onchange=async()=>{look=null;out.replaceChildren();try{if(f[1].files[0]){data=await b64(f[1].files[0]);await see()}}catch(e){out.replaceChildren(el('p',{class:'bad'},e.message))}};
+ open('দোকানের বিক্রির ফাইল',[el('p',{class:'mute'},'ক্রেতার নাম বা ইমেল খাতায় তোলা হয় না। একই ফাইল আবার দিলেও দুবার গোনা হবে না।'),...f,out],async rid=>{if(!look)throw new Fault('আগে ফাইলটা বেছে নিন।');await see();if(!look||!look.ready)throw new Fault(look?look.why:'ফাইলটা তোলা গেল না।');const r=await post('/api/sales_file',{rid,...body()});return`নতুন বিক্রি ${r.new}টা, ফেরত ${r.refunds}টা খাতায় উঠেছে।`+(r.bad_count?` ${r.bad_count}টা ওঠেনি।`:'')},'খাতায় তুলুন')}
+
+// ---- the lock of the backup file: PBKDF2-SHA256 and AES-256-GCM, both built into the browser
+const MARK=new TextEncoder().encode('OFFICE-BACKUP-1\n');
+async function lockKey(pass,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass.normalize('NFC')),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lock(plain,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));return new Blob([MARK,salt,iv,await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:MARK},await lockKey(pass,salt),plain)])}
+async function unlock(buf,pass){const b=new Uint8Array(buf);if(b.length<61||MARK.some((x,i)=>x!==b[i]))throw new Fault('এটা এই টুলের ব্যাকআপ ফাইল নয়, বা ফাইলটা নষ্ট। এখনকার খাতা যেমন ছিল তেমনই আছে।');
+ try{return await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(32,44),additionalData:MARK},await lockKey(pass,b.subarray(16,32)),b.subarray(44))}catch(e){throw new Fault('পাসওয়ার্ড ভুল, বা ফাইলটা নষ্ট। এখনকার খাতা যেমন ছিল তেমনই আছে।')}}
+
+// ---- drawing
+let turn=0;const tab=()=>TABS[location.hash.slice(1)]?location.hash.slice(1):'today';
+for(const k in TABS)document.querySelector('nav').append(el('a',{href:'#'+k},TABS[k][0]));
+async function draw(){const mine=++turn,t=tab();for(const a of document.querySelectorAll('nav a'))a.hash==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ let parts;try{parts=await VIEWS[t]()}catch(e){parts=[el('p',{class:'warn',role:'alert'},e instanceof Fault?e.message:'পাতায় ভুল হয়েছে। পাতাটা আবার খুলুন।')]}if(mine!==turn)return;
+ $('view').replaceChildren(...parts.flat().filter(Boolean));document.title=TABS[t][1]}
+async function health(){try{const d=await get('/show/settings');$('warn').textContent=d.warning;$('warn').hidden=!d.warning}catch(e){}}
+let tabWas=tab();addEventListener('hashchange',()=>{if(dirty&&!box.open){if(!confirm('যা লিখেছেন সেভ হয়নি। পাতা বদলাবেন?')){const w=tabWas;if(tab()!==w)history.replaceState(null,'','#'+w);return}dirty=false}tabWas=tab();draw()&&scrollTo(0,0)});
+// another tab may have changed something
+addEventListener('focus',()=>{if(!dirty&&!box.open&&!['answers','backup','settings'].includes(tab()))draw()});
+draw();health();
+</script></html>
