@@ -25,6 +25,17 @@ For channel work, act as the `channel-manager` agent (`.claude/agents/channel-ma
 
 The owner wants work shared out (2027-01-01): give independent parts to the fitting agents at the same time instead of doing everything alone, and check their work before reporting it.
 
+## Separate projects (owner, 2027-01-01)
+Three projects live here and are kept apart: own folder, own agents, own commits, own section in every report. An agent changes only its own project's folder.
+
+| Project | Folder | Lead | Team |
+| --- | --- | --- | --- |
+| YouTube channels | everything outside `voice/` and `shop/` | `channel-manager` | table above |
+| Voice tool | `voice/` | `voice-tool-builder` | `voice-director`, `voice-tester`, `voice-cloner`, `model-scout` |
+| Online shop | `shop/` | `shop-manager` | makers: `voiceover-maker`, `audiobook-maker`, `template-maker`, `printable-maker`; site: `shop-website`, `platform-builder`; care: `product-checker`, `safety-keeper`, `money-keeper`, `shop-marketer` |
+
+Nothing goes on sale before `product-checker` passes it and the owner accepts it. Recordings of anyone's real voice never go into this public repository.
+
 ## Rules for everyone
 1. Only touch the channel above, and ভক্তির প্রদীপ (id `UC2TGiiPdBjdUeRi6-O5OL8w`) for work of the `bhaktir-pradip` agent. Other channels may be connected to the same account: never change them. Read the channel id back before every write.
 2. Upload as **private**. Making a video public, scheduling it or deleting anything needs the owner's clear yes for that video.
