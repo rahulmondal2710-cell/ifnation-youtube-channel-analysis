@@ -12,10 +12,10 @@ This file is public: it does not tell the ending.
 | Description, tags | chapters, AI line and 15 tags are there; no invitation to subscribe; its comment question hints at the ending |
 | Made for kids | set to "No" |
 | AI use | not shown by this reading; look in Studio |
-| Thumbnail | F, "You were the last person on Earth". A, "HE KNOWS", was chosen by the owner but **not set**: the yes was for a private video |
+| Thumbnail | **A, "HE KNOWS", set on 2027-01-02** after the owner's yes for the public video. The one before is kept in `docs/shorts_thumbs/old/8pKNm59AOdM_2027-01-02.jpg` |
 | Views, likes, comments | 3, 0, 0 |
 
-Still open: thumbnail A (new yes needed), AI-use answer, end screen, watching it once with sound, claims in Studio.
+Still open: AI-use answer, end screen, watching it once with sound, claims in Studio.
 
 **Everything below is the plan from before, kept for its texts and reasons.**
 

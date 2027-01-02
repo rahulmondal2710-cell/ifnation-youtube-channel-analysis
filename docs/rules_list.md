@@ -117,9 +117,25 @@ Use: **(a)** our shop and small offline tools; **(b)** a small business's one-pa
 
 **Answer:** (a) and (b): Netlify first, the only one whose own pages were found to say yes to commercial use. Cloudflare Pages is second and has the better limits. **Nothing goes live until the contract has been read on its own page.** For (b) the business opens and owns the account; we ask no money for hosting. Whether we may be paid to make the page is a question for Netlify support. Stay on the free plan, add no card, switch on no automatic top-up; if the site pauses, it waits or moves, never a second account to get round the limit.
 
-**Added 2027-01-02 (search summaries only; no Netlify or Cloudflare page could be opened from here):** Netlify staff wrote in its forum, years ago, that building or maintaining sites for clients and handing them over is fine on the free plan, but charging clients for the hosting is not ([thread](https://answers.netlify.com/t/netlify-for-client-websites/4859), [thread](https://answers.netlify.com/t/real-projects-to-clients/17708)). This supports our way: paid for making the page, hosting on the buyer's own account, no money for hosting. The contract itself is still unread; the rule above stays.
+### Netlify: read on its own pages on 2027-01-02 (P)
+[Contract](https://www.netlify.com/pdf/self-serve-subscription-agreement.pdf) of 11 December 2026, [acceptable use](https://www.netlify.com/legal/acceptable-use-policy/) of 4 November 2026, [prices](https://www.netlify.com/pricing/). Not read: its documents site, privacy statement and data agreement.
 
-**Question for Netlify support:** May a free account host a shop that links to an outside payment page and offers our own small tools for download? May a small business use its own free account for a page that we were paid to make, if we charge nothing for hosting?
+| Point | What it says | For us |
+| --- | --- | --- |
+| Sites for others (2.5a) | No reselling as a standalone hosting service, but one may "build, deploy, and host sites and applications for third parties" | being paid to make a buyer's page is allowed; we charge nothing for hosting |
+| Business use on the free plan | no ban found in these three texts | use it |
+| Cost (4.1) | "Customer will not be charged for use on the Free Usage Tier"; at the limit it may be paused | no surprise bill |
+| Limit | 300 credits a month: putting a site online 15 each, 1 GB of traffic 20, 10,000 requests 2. Over it, **all** projects of the account pause until the next cycle | one account for each buyer, never all on ours; few re-uploads |
+| No promise (5.1, 11.2) | a free site may be removed at any time, "with or without notice, for any reason or no reason" | tell the buyer before payment; the buyer keeps the files |
+| Badge, privacy | new free projects show "Powered by Netlify" and start private | tell the buyer; remember to publish |
+| People | 13 or older, true details; no extra team members on the free plan; no bulk accounts | the buyer opens and owns the account and accepts the contract; we never take the password |
+| Not allowed | general file storage or distribution; payment card data; health records; spam | our download files for sale do not go there |
+| Law (16.1) | California, courts in San Francisco | said in plain words if asked |
+| Automated reading | the policy forbids scraping and crawling | we read single pages, no more |
+
+**Answer:** the contract no longer stops websites made to order. Still to do before the first payment: one real trial of putting a page online from a phone, and the buyer told the points above.
+
+The earlier question to Netlify support is settled by 2.5a.
 
 ## Not readable here
 The payment partner's terms, Instamojo's help pages, the Indian laws and government pages, and the rule pages of YouTube, Meta and Pinterest. They must be opened by a person, or allowed in the network settings, before we rely on them.

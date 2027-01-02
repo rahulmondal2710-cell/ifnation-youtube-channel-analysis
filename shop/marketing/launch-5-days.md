@@ -4,7 +4,7 @@ Draft by `marketing-manager`, 2027-01-02. **Nothing here has been posted or sent
 
 `[নমুনার লিঙ্ক]` and `[ফ্রি টুলের লিঙ্ক]` stay until the owner has pressed Share on both pages.
 
-**Open before the first payment:** no host's contract has been read yet (`docs/rules_list.md`), nor whether we may be paid to make a page on a free account. So we may show a finished website, but do not yet promise a date for it to be online, and take no money until that is settled. The buyer is told so.
+**Open before the first payment:** Netlify's contract was read on 2 January (`docs/rules_list.md`): a page made for a buyer is allowed, hosting itself is not resold. The buyer opens and owns the free account; we take no password and no money for hosting. Still missing: one real trial of going online with the owner. No money before it has worked. Tell every buyer before they pay: the free plan has a monthly limit and the site pauses above it, it shows "Powered by Netlify", and Netlify may remove a free site at any time.
 
 ## 1. Places, fastest first
 This order is our judgement, not a measurement. **Opened** = the page itself was read on 2027-01-02. **Summary** = only a search summary was seen.
@@ -134,7 +134,7 @@ Not placed in these five days. One person who reads each language must read it f
 > জিজ্ঞেস করে ভালো করেছেন। আগে কোনো টাকা দিতে হবে না। আপনার ওয়েবসাইট বানিয়ে দেখাব, পছন্দ হলে তবেই টাকা। পছন্দ না হলে কিছু দিতে হবে না। আমি কাজটা নতুন শুরু করেছি, তাই আগের খদ্দেরের নাম দেখাতে পারছি না, শুধু নমুনাটা দেখাতে পারি। OTP, পাসওয়ার্ড বা ব্যাঙ্কের তথ্য কখনও চাইব না।
 
 **ওয়েব ঠিকানা আর বছরের খরচ?**
-> ১,৯৯৯ টাকা ওয়েবসাইট বানানোর দাম, একবারই। নিজের নামের ঠিকানা নিতে চাইলে তার টাকা প্রতি বছর লাগে। সেটা আপনি নিজের নামে সরাসরি কিনবেন, না নিলেও চলে। কত লাগবে এখনই বলছি না, দাম দেখে জানাব। ফ্রি জায়গায় রাখার কথা ভাবছি, তবে সেখানকার নিয়ম এখনও পুরো মিলিয়ে দেখা হয়নি। সেটা ঠিক না হওয়া পর্যন্ত টাকা নেব না।
+> ১,৯৯৯ টাকা ওয়েবসাইট বানানোর দাম, একবারই। নিজের নামের ঠিকানা নিতে চাইলে তার টাকা প্রতি বছর লাগে। সেটা আপনি নিজের নামে সরাসরি কিনবেন, না নিলেও চলে। কত লাগবে এখনই বলছি না, দাম দেখে জানাব। সাইটটা Netlify-এর ফ্রি অ্যাকাউন্টে রাখা যায়, অ্যাকাউন্টটা আপনার নিজের নামেই থাকবে। ফ্রি বলে কিছু সীমা আছে: মাসে খুব বেশি লোক দেখলে সাইট কিছুদিন থেমে যেতে পারে, নিচে Netlify-এর নাম থাকে, আর ওরা চাইলে ফ্রি সাইট সরিয়েও দিতে পারে। ফাইলটা আপনার কাছে থাকবে, তাই দরকার হলে অন্য জায়গায় তোলা যাবে।
 
 **পরে বদলানো যাবে?**
 > টাকা দেওয়ার আগে দুবার বদলে দেব, সেটা দামের মধ্যেই। ফাইলটা আপনার, তাই পরে আপনি বা অন্য কেউও বদলাতে পারবেন। পরে আমাকে দিয়ে করাতে চাইলে কী বদলাবেন শুনে আগে দাম বলে দেব। আর যা কথা হয়েছিল ওয়েবসাইট সেরকম না হলে ৭ দিনের মধ্যে জানাবেন, ঠিক করে দেব, না হলে পুরো টাকা ফেরত।
@@ -163,7 +163,7 @@ Beside them: where each reply came from, and the reason given for a no.
 | 8 or more talks, nobody wants the sample | change the opening: "নতুন খদ্দের আপনার দাম আর সময় জানে কী করে?" and listen |
 | They look, but say no | ask one question: "কোনটা আটকাচ্ছে, দাম, দরকার নেই, না অন্য কিছু?" The price stays until three people name it, then `ceo` decides |
 | They want it, but for another trade | the next sample is for that trade |
-| Yes, but the hosting question stops them | settle hosting before any new talk |
+| Yes, but the hosting question stops them | do the trial of going online before any new talk |
 | Group posts bring nothing | no second post there; the time goes to talks |
 
 Never in answer to silence: more messages to the same people, more groups at once, a lower price "only today". If ten people with a real business have looked and none pays, stop and choose again, as brief 6 says.
