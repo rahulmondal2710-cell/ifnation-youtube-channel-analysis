@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>ভুল ধরে অঙ্কের শিট</title>
+<meta name="claude:search" content="Maths practice sheet maker in Bengali and Hindi for classes 1 to 5. A teacher or parent ticks the mistake a child makes, such as forgetting to carry, and gets a fresh printable sheet with an answer page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="বাচ্চা কোথায় ভুল করে বাছুন, সেই অঙ্কের নতুন শিট আর উত্তর পান। বিনা পয়সায়।">
+<link rel="stylesheet" href="free.css">
+<script src="words.js" defer></script><script src="sums.js" defer></script><script src="maths.js" defer></script>
+</head><body class="tool">
+<header class="top"><nav><a id="home" href="index.html"></a><button id="other" type="button" class="lang"></button></nav>
+<h1 id="t-title">ভুল ধরে অঙ্কের শিট</h1><p id="lead"></p></header>
+<main><form id="ask" onsubmit="return false">
+<fieldset class="kinds"><legend id="q1"></legend><div id="kinds"></div></fieldset>
+<div class="side">
+<fieldset><legend id="q2"></legend><div id="levels" class="row"></div></fieldset>
+<fieldset><legend id="q3"></legend><div id="counts" class="row"></div></fieldset>
+<fieldset><legend id="q4"></legend><div id="digits" class="row"></div></fieldset>
+<label class="field"><b id="q5"></b><input id="name" maxlength="40" autocomplete="off"><small id="hint"></small></label>
+<button id="make" type="button" class="go"></button>
+</div></form>
+<div class="bar"><label><span id="no"></span> <input id="number" inputmode="numeric" maxlength="5" autocomplete="off"></label><button id="print" type="button"></button><p id="msg" role="status"></p></div>
+<p id="hold" hidden></p>
+<div id="out" class="sheets"></div></main>
+<footer id="foot"></footer>
+</body></html>

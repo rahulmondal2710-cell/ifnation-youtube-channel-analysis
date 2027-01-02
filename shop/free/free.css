@@ -1,0 +1,36 @@
+/* Front page and maths sheets of the free site. Fonts: SIL Open Font License, texts in fonts/. */
+@font-face{font-family:'Tiro Bangla';font-display:swap;src:url(fonts/tiro-bangla-bengali-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Tiro Devanagari Hindi';font-display:swap;src:url(fonts/tiro-devanagari-hindi-devanagari-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Hind Siliguri';font-weight:400;font-display:swap;src:url(fonts/hind-siliguri-bengali-400-normal.woff2) format('woff2');unicode-range:U+964-965,U+980-9FE,U+200C-200D,U+25CC}
+@font-face{font-family:'Hind Siliguri';font-weight:400;font-display:swap;src:url(fonts/hind-siliguri-latin-400-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A1-FF,U+2013-2026,U+2039-203A,U+2212}
+@font-face{font-family:'Hind Siliguri';font-weight:600;font-display:swap;src:url(fonts/hind-siliguri-bengali-600-normal.woff2) format('woff2');unicode-range:U+964-965,U+980-9FE,U+200C-200D,U+25CC}
+@font-face{font-family:'Hind Siliguri';font-weight:600;font-display:swap;src:url(fonts/hind-siliguri-latin-600-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A1-FF,U+2013-2026,U+2039-203A,U+2212}
+@font-face{font-family:'Hind';font-weight:400;font-display:swap;src:url(fonts/hind-devanagari-400-normal.woff2) format('woff2');unicode-range:U+900-965,U+970-97F,U+200B-200D,U+25CC}
+@font-face{font-family:'Hind';font-weight:600;font-display:swap;src:url(fonts/hind-devanagari-600-normal.woff2) format('woff2');unicode-range:U+900-965,U+970-97F,U+200B-200D,U+25CC}
+/* Hind draws Devanagari digits like 123, so they come from Tiro */
+@font-face{font-family:'Hind';font-weight:400;font-display:swap;src:url(fonts/tiro-devanagari-hindi-devanagari-400-normal.woff2) format('woff2');unicode-range:U+966-96F}
+@font-face{font-family:'Hind';font-weight:600;font-display:swap;src:url(fonts/tiro-devanagari-hindi-devanagari-400-normal.woff2) format('woff2');unicode-range:U+966-96F}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101d24);--ink:light-dark(#20302f,#e9efec);--soft:light-dark(#4d5d5b,#a9bab8);--line:light-dark(#b9cac8,#3b5059);--band:light-dark(#0d5c5d,#0b3f45);--sun:#ffd76a;--red:#b52c1a;--on:light-dark(#fff3cf,#3c3112)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Hind Siliguri','Hind',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Tiro Bangla','Tiro Devanagari Hindi',serif;font-weight:400;line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(26px,4vw,36px)}p{max-width:60ch;margin:10px 0}
+a{color:inherit}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top,.hero{background:var(--band);color:#fff;padding:14px max(16px,calc((100vw - 1160px)/2)) 30px}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;min-height:44px}nav a{padding:10px 0}
+button,.go{font-family:inherit;font-weight:600;font-size:17px;line-height:1.3;min-height:48px;padding:10px 20px;border-radius:8px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+.go{background:var(--red);border-color:var(--red);color:#fff;display:inline-block;text-decoration:none}
+main,footer{max-width:1192px;margin:auto;padding:24px 16px}footer{color:var(--soft);font-size:15px;border-top:1px solid var(--line)}
+form{display:grid;gap:24px}fieldset{border:0;padding:0;margin:0 0 20px}legend,.field b{font-weight:600;font-size:19px;padding:0;margin-bottom:8px;display:block}
+#kinds{display:grid;gap:8px}.row{display:flex;flex-wrap:wrap;gap:8px}
+#ask label:not(.field){position:relative;display:flex;cursor:pointer}#ask label:not(.field) input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#ask label:not(.field) span{flex:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;align-items:center;min-height:48px;padding:8px 16px;border:2px solid var(--line);border-radius:8px}
+#ask b{font-weight:600}#ask small{font-size:16px;color:var(--soft)}#ask input:checked+span{background:var(--on);border-color:var(--red)}#ask input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.field input,#number{font:inherit;width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}.field{display:block;margin-bottom:20px}#make{width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:28px 0 12px;padding-top:20px;border-top:2px solid var(--line)}#number{width:6em}#msg{margin:0;font-weight:600}
+.sheets{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}figure{margin:0}figcaption{font-weight:600;margin-bottom:8px}figure img{width:100%;height:auto;border:1px solid var(--line);display:block;background:#fff}.save{margin-top:10px;width:100%}
+.hero{display:grid;gap:28px;padding-bottom:0}.hero p{font-size:19px}.hero img{display:block;width:100%;height:auto}.hero .go{justify-self:start}
+.tools{display:grid;gap:40px}.tools section{display:grid;gap:18px;align-items:center}.tools img{width:100%;height:auto;border:1px solid var(--line);display:block}
+@media(min-width:800px){form{grid-template-columns:1.2fr 1fr;gap:48px}.tools section{grid-template-columns:1fr 1fr;gap:48px}.tools section:nth-child(even)>:first-child{order:2}}
+@media print{@page{size:A4;margin:0}body>*:not(main),form,.bar,#hold,figcaption,.save{display:none!important}main{padding:0;max-width:none}.sheets{display:block}figure{break-after:page}figure img{border:0;width:210mm;height:296mm;object-fit:contain}}
