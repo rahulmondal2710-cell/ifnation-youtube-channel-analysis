@@ -1,7 +1,23 @@
-# Going public: story 1 of What If Wes
+# Story 1 of What If Wes: it is public
 
-Prepared 2027-01-02 (India time). **State: not ready.** Nothing was changed, uploaded, scheduled or published.
+**State, read from YouTube on 2027-01-02, 05:45 India time:** public since 2027-01-02 01:30 India time (Friday 1 January, 3 PM US Eastern), https://www.youtube.com/watch?v=8pKNm59AOdM. The owner asked on 2026-12-31, in another chat, to pick a time and publish it; it was scheduled then. This pack was written later without knowing that, so its plan for 10 January no longer applies. Nothing was changed on YouTube from here.
 This file is public: it does not tell the ending.
+
+| Read | Result |
+| --- | --- |
+| Channel | `UCUNPr5iDQXM-JN-wlFpcvtg`, What If Wes |
+| Copies | one |
+| Length, state | 38:45, processed, no country block listed |
+| Title | What If You Had the LAST MAGIC on Earth... and Someone Found Out? (differs from the one below) |
+| Description, tags | chapters, AI line and 15 tags are there; no invitation to subscribe; its comment question hints at the ending |
+| Made for kids | set to "No" |
+| AI use | not shown by this reading; look in Studio |
+| Thumbnail | F, "You were the last person on Earth". A, "HE KNOWS", was chosen by the owner but **not set**: the yes was for a private video |
+| Views, likes, comments | 3, 0, 0 |
+
+Still open: thumbnail A (new yes needed), AI-use answer, end screen, watching it once with sound, claims in Studio.
+
+**Everything below is the plan from before, kept for its texts and reasons.**
 
 ## What is open
 | # | Open point | Who |
