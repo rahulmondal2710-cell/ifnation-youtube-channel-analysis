@@ -24,15 +24,15 @@ For the owner. Written 2027-01-02 by `order-keeper`. Shopify's help site could n
 <!--table-->
 | Product handle | File to attach | Size | SHA-256, first 12 |
 | --- | --- | --- | --- |
-| `my-day-picture-chart` | `day-chart.zip` | 383 KB | `12f0848997b4` |
+| `my-day-picture-chart` | `day-chart.zip` | 383 KB | `357a3623bae2` |
 | `revise-today-study-planner` | `study-plan.zip` | 616 KB | `cb21e1b926c0` |
 | `first-interview-practice` | `interview.zip` | 625 KB | `c94b55d934b5` |
 | `kitchen-week` | `kitchen.zip` | 395 KB | `e50bda2a5e16` |
 | `work-slip` | `work-slip.zip` | 387 KB | `d54b42a71bf6` |
 | `wedding-book` | `wedding.zip` | 622 KB | `5320e8e0c7b2` |
-| `family-health-file` | `health-file.zip` | 352 KB | `6942844a0103` |
-| `important-things-in-big-letters` | `big-letter.zip` | 388 KB | `ad924e658a27` |
-| `everyday-prompts` | `everyday-prompts.zip` | 917 KB | `41786e9dedb6` |
+| `family-health-file` | `health-file.zip` | 352 KB | `5bc3a2292f6f` |
+| `important-things-in-big-letters` | `big-letter.zip` | 390 KB | `5ec9c46760a5` |
+| `everyday-prompts` | `everyday-prompts.zip` | 919 KB | `c1dddb75da96` |
 <!--/table-->
 
 KB here is 1,000 bytes; Windows shows a slightly smaller number.
