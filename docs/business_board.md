@@ -53,5 +53,5 @@ Our own shop page (`shop/build.mjs`) is not developed further while Shopify stan
 | Channel | Subscribers | State |
 | --- | --- | --- |
 | The Sundarban Explorer | 6,060 | posting daily; newest four Shorts 1,315 to 1,515 views each, the long video of 31 December 40 |
-| What If Wes | 27 | first story public since 2 January, 01:30 IST; 3 views at 05:45. Thumbnail "HE KNOWS" waits for a yes |
+| What If Wes | 27 | first story public since 2 January, 01:30 IST; 3 views at 05:45. Thumbnail "HE KNOWS" set the same day |
 | ভক্তির প্রদীপ | 2 | four public videos, 221 views in all; nothing new since 31 December |
