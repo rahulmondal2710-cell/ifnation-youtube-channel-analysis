@@ -8,37 +8,21 @@ US-audience channel of long, original animated "What If You..." stories.
 - Setting: real-feeling small-town America. English narration in second person ("you")
 
 ## Team
-For channel work, act as the `channel-manager` agent (`.claude/agents/channel-manager.md`) and hand work to:
-
-| Agent | Job |
-| --- | --- |
-| `channel-analyst` | Studies similar channels and our own results |
-| `topic-picker` | Chooses and ranks the next video ideas |
-| `seo-ranker` | Titles, descriptions, tags, chapters, thumbnail text, ranking checks |
-| `uploader` | Final checks and private upload |
-| `channel-doctor` | Finds problems on the channel and proposes the fix |
-| `owner-checks` | Watches what only the owner can settle in YouTube Studio and gives them one to-do list |
-| `thumbnail-maker` | Makes and sets thumbnails on every channel, and covers for Facebook and Instagram |
-| `facebook-manager` | Looks after the Facebook page and Instagram: captions, results, earning |
-| `comment-manager` | Writes a reply to each new comment on YouTube, Facebook and Instagram |
-| `what-if-manager` | Looks after What If Wes day by day |
-| `sundarban-manager` | Looks after The Sundarban Explorer on YouTube; reads and proposes only |
-| `bhaktir-pradip` | Runs the owner's Bengali devotional channel, ভক্তির প্রদীপ, and its Gita series |
-| `earning-manager` | Carries out the plan to earn from channels, shop and tools, by honest and permitted ways only |
+The whole team, ten departments with one lead each, is in `docs/team.md` (owner, 2027-01-02). Read it before sharing out work. YouTube is led by `youtube-manager`, the website by `website-manager`, both directly under the main chat.
 
 The owner wants work shared out (2027-01-01): give independent parts to the fitting agents at the same time instead of doing everything alone, and check their work before reporting it.
 
 ## Separate projects (owner, 2027-01-01)
 Four projects live here and are kept apart: own folder, own agents, own commits, own section in every report. An agent changes only its own project's folder.
 
-| Project | Folder | Lead | Team |
-| --- | --- | --- | --- |
-| YouTube channels | everything outside `voice/`, `shop/` and `auto/` | `channel-manager` | table above |
-| Voice tool | `voice/` | `voice-tool-builder` | `voice-director`, `voice-tester`, `voice-cloner`, `model-scout` |
-| Online shop | `shop/` | `shop-manager` | products: `product-manager` (decides and instructs), `product-maker` (builds), `world-sales-watcher` (sales abroad), `research-lead` (leads the research team), `topic-finder-learning`, `topic-finder-work`, `topic-finder-life` (new topics, one field each), `language-editor`, `hindi-expert` (all Hindi), `listing-writer`; special makers: `app-maker` (small tools for shopkeepers), `voiceover-maker`, `audiobook-maker`, `template-maker`, `printable-maker`; site: `shop-website`, `platform-builder`; care: `product-scout`, `india-sales-watcher`, `shop-analyst`, `simple-tester` (tries it as the buyer), `print-tester` (tests print files in every program we can run), `product-checker`, `order-keeper`, `service-manager` (work made to order), `safety-keeper`, `money-keeper`; marketing: `marketing-manager` (lead), `shop-marketer` |
-| Automation tool | `auto/` | `automation-builder` | `flow-maker`, `connection-keeper`, `automation-watcher` |
+| Project | Folder | Departments in `docs/team.md` |
+| --- | --- | --- |
+| YouTube channels | everything outside `voice/`, `shop/` and `auto/` | 1, 2 |
+| Voice tool | `voice/` | 10 |
+| Online shop | `shop/` | 3 to 7 |
+| Automation tool | `auto/` | 9 |
 
-Two watchers stand directly under the main chat (owner, 2027-01-02): `youtube-manager` for all three YouTube channels and `website-manager` for the live RozKit website. They look every day and report; they change nothing.
+Two watchers stand directly under the main chat (owner, 2027-01-02): `youtube-manager` for all three YouTube channels and `website-manager` for the live RozKit website. They look every day and report; they change nothing on a channel or in the store.
 
 `ceo` (owner, 2027-01-01) sees over all four projects and keeps `docs/business_board.md`. The leads above keep their own work and report to it. `designer` leads the look of everything and keeps `shop/brand/`. `finance-manager` looks after the money of everything, with `bill-watcher`, `book-keeper` and `money-keeper`. `account-helper` helps the owner with outside accounts. `originality-keeper` checks every topic before work begins and every finished thing before it goes out: nothing copied, nothing repeated. `rules-keeper` checks that no platform rule or law is broken; its "stop" holds for everybody.
 

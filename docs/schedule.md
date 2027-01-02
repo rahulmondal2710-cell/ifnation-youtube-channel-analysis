@@ -49,3 +49,13 @@ At most four agents a day besides `ceo`, and at most 20 Zapier calls. Reading, c
 
 ## Every day, first (owner, 2027-01-02)
 `youtube-manager` (all three YouTube channels) and `website-manager` (the live RozKit website) start at the beginning of every CEO round. They count among the four agents of the day. New print packs go through `print-tester` before `product-checker`.
+
+## New since 2027-01-02
+| Agent | When |
+| --- | --- |
+| `print-manager`, `print-designer` | every day until the ten print packs are finished |
+| `bengali-expert` | with `hindi-expert` and `language-editor`, for each new text |
+| `story-writer`, `video-maker` | Friday, and when a topic or script is accepted |
+| `backup-keeper` | Saturday, and after every finished product |
+| `shopify-keeper` | Tuesday, in turn with `shop-website` |
+| `english-teacher`, `customer-site-maker` | when a lesson or an order is on the board |
