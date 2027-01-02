@@ -230,7 +230,7 @@ Name fills half of the height on a board.
 | 07 | Reception | row of hanging lights, words on the dark half | Wedding reception and dinner | स्वागत समारोह एवं प्रीतिभोज | বউভাত ও প্রীতিভোজ |
 | 08 | Reception | round table from above, text in the plate | Please join us for dinner | भोजन पर आपका इंतज़ार रहेगा | প্রীতিভোজে সাদর নিমন্ত্রণ |
 | 09 | Engagement | two large rings cut by opposite corners | We are engaged | सगाई समारोह | আংটি বদল |
-| 10 | Engagement | ribbon from the two sides ties into the date | Please join us for our engagement | एक शाम, हमारी सगाई के नाम | আমাদের বাগদানে সাদর আমন্ত্রণ |
+| 10 | Engagement | ribbon from the two sides ties into the date | Please join us for our engagement | एक शाम, हमारी सगाई के नाम | আমাদের আশীর্বাদ অনুষ্ঠানে সাদর আমন্ত্রণ |
 | 11 | Housewarming | house front; its windows hold day, time, place | Please join us for our housewarming | गृह प्रवेश में पधारें | গৃহপ্রবেশে সাদর আমন্ত্রণ |
 | 12 | Housewarming | giant key from top to foot, words beside the stem | Welcome to our new home | नए घर में आपका स्वागत है | নতুন বাড়িতে আপনাদের স্বাগত |
 | 13 | Naming | cradle hangs from the top edge, name place empty | Naming ceremony of our little one | नामकरण संस्कार | নামকরণ অনুষ্ঠান |
