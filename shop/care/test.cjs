@@ -1,0 +1,44 @@
+// NODE_PATH=$(npm root -g) node shop/care/test.cjs [folder for pictures]
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),assert=require('assert');
+const dir=process.argv[2]||fs.mkdtempSync(path.join(os.tmpdir(),'care-')),url='file://'+path.resolve(__dirname,'../out/care/customer-book-bn.html');
+(async()=>{const b=await chromium.launch();let n=0;const ok=(c,t)=>{assert(c,t);n++;console.log('ok',t)};
+const c=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true,acceptDownloads:true}),p=await c.newPage(),er=[],net=[];
+p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()==='error'&&er.push(m.text()));p.on('dialog',d=>{er.push('dialog');d.dismiss()});p.on('request',r=>/^(file|data|blob):/.test(r.url())||net.push(r.url()));
+const at=k=>p.evaluate(k=>{const d=new Date();d.setDate(d.getDate()+k);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},k);
+const add=async o=>{await p.click('#add');for(const[k,v]of Object.entries(o))k==='state'?await p.selectOption('[name=state]',v):await p.fill(`[name=${k}]`,v);await p.click('#form .main');assert(!await p.locator('#d').evaluate(d=>d.open),'form closed')};
+const names=async s=>{await p.waitForTimeout(60);return p.locator(s+' b').allTextContents()},wide=()=>p.evaluate(w=>document.documentElement.scrollWidth-w,p.viewportSize().width);
+await p.goto(url);ok((await p.textContent('#todayN')).includes('ফাঁকা'),'empty book explains itself');
+await p.click('#add');await p.click('#form .main');ok(await p.isVisible('#err'),'no name is refused');await p.click('#cancel');ok(!await p.locator('#d').evaluate(d=>d.open),'empty form closes');
+await add({name:'নমুনা মিতা',from:'চেনা লোক',want:'টিউশনের ওয়েবসাইট',next:'নমুনা পাঠাব',date:await at(0)});
+await add({name:'নমুনা রতন',from:'ফেসবুক',want:'দোকানের হিসেবের ফাইল',state:'shown',next:'কেমন লাগল জিজ্ঞেস করব',date:await at(-2),note:'গোপন কথা আম'});
+await add({name:'নমুনা সীমা',want:'পার্লারের ওয়েবসাইট',state:'trouble',next:'ছবি চাইব',date:await at(3)});
+await add({name:'নমুনা পুরনো',state:'closed',date:await at(-9)});
+ok(JSON.stringify(await names('#today'))===JSON.stringify(['নমুনা রতন','নমুনা মিতা']),'today: late first, no future, no closed');
+ok((await p.textContent('#today')).includes('২ দিন আগের'),'late days are named');
+await p.reload();ok((await names('#list')).length===4,'reload keeps all');await p.screenshot({path:dir+'/light.png',fullPage:true});
+await p.fill('#q','আম');ok((await names('#list')).join()==='নমুনা রতন','search in notes');await p.fill('#q','zzz');ok((await p.textContent('#count')).includes('পাওয়া গেল না'),'search without result says so');await p.fill('#q','');
+await p.selectOption('#f','shown');ok((await names('#list')).join()==='নমুনা রতন','filter');await p.selectOption('#f','');
+await p.click('#today li:first-child .row button');ok(await p.inputValue('[name=next]')===''&&await p.evaluate(()=>document.activeElement.name)==='next','done asks for the next step');
+await p.click('#cancel');ok(await p.locator('#ask').evaluate(d=>d.open),'unsaved text asks first');await p.click('#no');ok(await p.locator('#d').evaluate(d=>d.open),'no keeps the form');
+await p.fill('[name=next]','দাম জানাব');await p.click('[data-day="1"]');await p.screenshot({path:dir+'/form.png'});await p.click('#form .main');ok((await names('#today')).join()==='নমুনা মিতা','edit saved, gone from today');
+const evil='<img src=x onerror=alert(1)><script>alert(2)</script>"\'&{}';
+await add({name:evil,from:evil,want:evil+'অ'.repeat(600),next:evil,note:evil+'\u202e\n</textarea>',date:await at(0)});
+ok(await p.evaluate(()=>!document.querySelector('main img,main script'))&&(await names('#list')).includes(evil),'hostile text stays text');
+for(const w of[320,360]){await p.setViewportSize({width:w,height:700});ok(await wide()<=0,w+' px: page not wider than screen');await p.click('#list .open');ok(await p.locator('#d').evaluate(d=>d.scrollWidth<=d.clientWidth),w+' px: form not wider');await p.screenshot({path:`${dir}/form${w}.png`});await p.click('#cancel')}
+await p.click('#add');const small=await p.evaluate(()=>[...document.querySelectorAll('button,input,select,textarea')].filter(e=>e.offsetParent).map(e=>[e.id||e.name||e.textContent,e.getBoundingClientRect().height,parseFloat(getComputedStyle(e).fontSize)]).filter(x=>x[1]<44||x[2]<16));ok(!small.length,'targets 44 px, text 16 px '+JSON.stringify(small));await p.click('#cancel');
+const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#save')]);const f=dir+'/copy.json';await dl.saveAs(f);const copy=JSON.parse(fs.readFileSync(f));ok(copy.items.length===5,'copy holds all 5');
+await p.click('#list .open');const gone=await p.inputValue('[name=name]');await p.click('#del');await p.click('#no');await p.click('#del');await p.click('#yes');await p.waitForTimeout(60);ok((await names('#list')).length===4&&gone,'delete after confirm only');
+await p.click('#undo');ok((await names('#list')).length===5,'delete taken back');
+await p.click('#list .open');await p.click('#del');await p.click('#yes');await p.waitForTimeout(60);
+await p.setInputFiles('#file',f);await p.click('#no');ok((await names('#list')).length===4,'restore: no changes nothing');
+await p.setInputFiles('#file',f);await p.click('#yes');await p.waitForTimeout(60);await p.reload();ok((await names('#list')).length===5,'restore brings all back');
+const put=async(name,t)=>{const g=dir+'/'+name;fs.writeFileSync(g,t);await p.setInputFiles('#file',g);await p.waitForTimeout(80)};
+for(const[i,t]of['not json','{}','null','{"app":"khodder-khata","v":1,"items":[{}]}'].entries()){await put('bad'+i+'.json',t);ok((await p.textContent('#msgT')).includes('নষ্ট')&&(await names('#list')).length===5,'wrong file '+i+' refused')}
+await put('odd.json',JSON.stringify({app:'khodder-khata',v:1,items:[{id:'a',name:'x',state:'__proto__',date:'2027-02-31',note:5},{id:'a',name:'y',state:'constructor',want:'z'.repeat(5000)},null,{name:evil}]}));await p.click('#yes');await p.waitForTimeout(60);
+const s=await p.evaluate(()=>JSON.parse(localStorage.getItem('khodder-khata')).items);ok(s.length===3&&s[0].state==='asked'&&s[0].date===''&&s[1].want.length===1000&&s[0].id!==s[1].id,'odd file is cleaned');
+const p2=await c.newPage();await p2.goto(url);await p2.click('#add');await p2.fill('[name=name]','দ্বিতীয় পাতা');await p2.click('#form .main');await add({name:'প্রথম পাতা'});ok((await names('#list')).includes('দ্বিতীয় পাতা'),'two tabs keep both');
+await p.evaluate(()=>localStorage.setItem('khodder-khata','{broken'));await p.reload();ok((await p.textContent('#msgT')).includes('পড়া গেল না')&&await p.evaluate(()=>localStorage.getItem('khodder-khata-nosto'))==='{broken','damaged book is kept aside and told');
+await p.setInputFiles('#file',f);await p.waitForTimeout(100);
+await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('full')}});await p.click('#add');await p.fill('[name=name]','ভরা');await p.click('#form .main');ok(await p.isVisible('#err')&&await p.inputValue('[name=name]')==='ভরা','full storage: told, text stays');
+await p.reload();await p.emulateMedia({colorScheme:'dark'});await p.screenshot({path:dir+'/dark.png',fullPage:true});await p.setViewportSize({width:1100,height:800});ok(await wide()<=0,'desktop');
+ok(!er.length,'no errors '+er.join('|'));ok(!net.length,'nothing called outside');console.log(n,'checks passed; pictures in',dir);await b.close()})().catch(e=>{console.error('FAILED',e.message);process.exit(1)});

@@ -4,7 +4,7 @@
     "hi": "",
     "en": ""
   },
-  "refundDays": null,
+  "refundDays": 7,
   "site": "",
   "payHosts": [
     "www.instamojo.com",

@@ -100,8 +100,8 @@
  "arrives": "How you get it",
  "arrivesText": "Download it from the payment company's page as soon as your payment has gone through. If it does not arrive, see the [help page](help).",
  "refund": "Money back",
- "refundShort": "If the file is missing, does not open or does not match this page and we cannot put it right, you get all your money back. Write within {days} days. [Refund rules](refund)",
- "refundShortNoDays": "If the file is missing, does not open or does not match this page and we cannot put it right, you get all your money back. The time limit will be written here before sales start. [Refund rules](refund)",
+ "refundShort": "If the file is missing, does not open or does not match this page and we cannot put it right, you get all your money back. If you simply do not like it, you also get all your money back; we will not ask why. Write within {days} days. [Refund rules](refund)",
+ "refundShortNoDays": "If the file is missing, does not open or does not match this page and we cannot put it right, you get all your money back. If you simply do not like it, you also get all your money back; we will not ask why. The time limit will be written here before sales start. [Refund rules](refund)",
  "licence": "What you may do with it",
  "may": "You may",
  "mayNot": "You may not",
@@ -431,9 +431,9 @@
      ]
     },
     {
-     "h": "When you change your mind",
+     "h": "No reason needed",
      "p": [
-      "A file cannot be handed back once it has been downloaded, so we do not return money for a change of mind. Please look at the sample pages, the age and the language first."
+      "If you do not like the file or change your mind, you still get all your money back. You do not have to say why; just write within the days above. Please delete the file after a refund."
      ]
     },
     {

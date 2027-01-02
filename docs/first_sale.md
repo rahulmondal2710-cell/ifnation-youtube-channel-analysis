@@ -8,7 +8,7 @@ The owner, 2027-01-01: first build one system from which earning begins; nothing
 | --- | --- | --- |
 | **First: spreadsheet to order** | | |
 | 1. Offer, price, six questions | `ceo` | written |
-| 2. One Bengali sample with invented names, tested | `product-maker`, `product-checker` | to do |
+| 2. One Bengali sample with invented names, tested | `product-maker`, `product-checker` | made, totals checked in LibreOffice on 2 January; `product-checker` still to look |
 | 3. The owner opens it on a phone and in Excel | owner | after 2 |
 | 4. One yes that names every item | owner | after 3 |
 | 5. Messages to known people, one by one | owner | after 4 |

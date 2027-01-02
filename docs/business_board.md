@@ -11,7 +11,8 @@ Kept by `ceo`. Public: no amounts earned, buyers or account details. Updated 202
 | **Website to order, Rs 1,999: five-day push** | `marketing-manager`, then `service-manager` | plan, texts and pictures ready (`shop/marketing/launch-5-days.md`); nothing posted, nobody asked yet | the owner's yes to the list; talks with people they know |
 | **Free host for a buyer's website** | `rules-keeper` | staff answers support our way, contract unread, its page is blocked here | read the contract before the first payment |
 | Shop kit: web address, phone trial, readers, wording of "Bill / Cash Memo" | `shop-manager` | not started | after the first website order, or in the CEO round |
-| Spreadsheet to order: Bengali sample, "who owes what" in a small shop | `product-maker`, then `product-checker` | to do, first | then the owner opens it on a phone |
+| Spreadsheet to order: Bengali sample, "who owes what" in a small shop | `product-checker` | made; 125 formulas recalculated in LibreOffice, no error | the owner opens it on a phone and in Excel |
+| Customers: answers in three languages (`shop/care/replies.md`), customer book for the owner's phone | `order-keeper`, `service-manager` | written and built, 35 checks pass | the owner tries the book; a Hindi reader |
 | Activity book, Bengali | lead of the session | **being redesigned, waiting for the owner's word on the samples** | not understandable for a child; old kit out of date |
 | YouTube earning, Sundarban channel | `owner-checks` | waiting for the owner | picture of Studio > Earn; rules change on 1 February |
 | Channels without the uploading trial from 11 January | `channel-manager`, `finance-manager` | to do by 5 January | free bridge: planned times in the platforms' own pages |

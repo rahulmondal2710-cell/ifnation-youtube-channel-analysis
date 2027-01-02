@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';font-src data:;base-uri 'none';form-action 'none'">
+<title>খদ্দেরের খাতা</title>
+<style>
+/*FONTS*/
+:root{color-scheme:light dark;--bg:#fff;--ink:#20302f;--soft:#566664;--line:#cfdcda;--tint:#eaf4f3;--link:#0b5f60;--btn:#0d5c5d;--btn-ink:#fff;--warn:#b52c1a;--field:#748684;--notice:#ffe49a;--notice-ink:#3b2a05;--thread:#7c5a3c}
+@media (prefers-color-scheme:dark){:root{--bg:#101d24;--ink:#e9efec;--soft:#a9bab8;--line:#31444c;--tint:#172a32;--link:#86d3cb;--btn:#86d3cb;--btn-ink:#0c2124;--warn:#ffb199;--field:#7d9199;--notice:#3c3112;--notice-ink:#ffe6a6;--thread:#c9a983}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 'Hind Siliguri',system-ui,sans-serif;overflow-wrap:anywhere}
+h1,h2{font-family:'Tiro Bangla',Georgia,serif;font-weight:400;line-height:1.35;margin:0}
+h1{font-size:28px}h2{font-size:24px}
+p{margin:6px 0}b{font-weight:600}
+.in{max-width:720px;margin:auto;padding:0 16px}
+header{border-bottom:2px solid var(--thread)}
+header .in{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-block:10px}
+section{padding:22px 0}.today{background:var(--tint)}
+button,input,select,textarea{font:inherit;font-size:17px;color:inherit}
+button{min-height:46px;padding:8px 16px;border:1px solid var(--field);border-radius:4px;background:var(--bg);cursor:pointer}
+button.main{background:var(--btn);color:var(--btn-ink);border-color:var(--btn);font-weight:600}
+button.del{color:var(--warn);border-color:var(--warn)}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--field);border-radius:4px;background:var(--bg)}
+textarea{min-height:92px;resize:vertical}
+label{display:block;font-weight:600;margin-top:16px}label small,.small{font-weight:400;font-size:15px;color:var(--soft)}
+label input,label select,label textarea{margin-top:4px;font-weight:400}
+ul{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--line);padding:12px 0}li:first-child{border:0}
+.open{display:block;width:100%;min-height:44px;text-align:start;border:0;background:none;padding:0}
+.open .who{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:space-between}
+.open b{font-size:19px}.open:hover b{text-decoration:underline}
+.st{font-size:15px;color:var(--soft)}.st.bad,.late{color:var(--warn)}
+.open span span{display:block}.late{font-weight:600}
+.today li{border-color:var(--field)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.find{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0 6px}
+@media (min-width:560px){.find{grid-template-columns:1.4fr 1fr}}
+#msg{position:sticky;top:0;z-index:2;background:var(--notice);color:var(--notice-ink)}
+#msg .in{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-block:8px}#msg button{background:transparent;border-color:currentColor}
+dialog{width:min(620px,100%);max-width:100%;max-height:100dvh;margin:auto;border:0;border-radius:6px;padding:20px 16px;background:var(--bg);color:var(--ink);overflow:auto}
+dialog h2:focus{outline:0}
+dialog::backdrop{background:#000a}
+.keep{border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>খদ্দেরের খাতা</h1><button class="main" id="add">নতুন খদ্দের লিখুন</button></div></header>
+<div id="msg" role="status" hidden><div class="in"><span id="msgT"></span><button id="undo" hidden>ফিরিয়ে আনুন</button></div></div>
+<main>
+<section class="today"><div class="in"><h2 id="todayH">আজকের কাজ</h2><p id="todayN"></p><ul id="today"></ul></div></section>
+<section><div class="in"><h2>সব খদ্দের</h2>
+<div class="find"><input id="q" type="search" autocomplete="off" aria-label="খদ্দের খুঁজুন" placeholder="নাম বা অন্য কোনো কথা খুঁজুন"><select id="f" aria-label="কোন অবস্থার খদ্দের দেখবেন"></select></div>
+<p class="small" id="count"></p><ul id="list"></ul></div></section>
+<section class="keep"><div class="in"><h2>খাতার কপি রাখুন</h2>
+<p id="last"></p>
+<p class="small">সব লেখা শুধু এই ফোনের ব্রাউজারে থাকে, কোথাও পাঠানো হয় না। ব্রাউজারের তথ্য মুছলে বা ফোন হারালে খাতাও যাবে। তাই মাঝে মাঝে কপি নামিয়ে রাখুন। কপিতে খদ্দেরের নাম থাকে, কাউকে দেবেন না।</p>
+<div class="row"><button id="save">কপি নামান</button><button id="load">কপি থেকে খাতা ফেরান</button></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<p class="small">অচেনা কারও পাঠানো HTML ফাইল এই ফোনে খুলবেন না। সেরকম ফাইল এই খাতার লেখা পড়ে ফেলতে পারে।</p>
+</div></section>
+</main>
+
+<dialog id="d" aria-labelledby="dT"><form id="form" novalidate>
+<h2 id="dT" tabindex="-1"></h2>
+<p class="late" id="err" role="alert" hidden></p>
+<label>নাম<input name="name" maxlength="120" autocomplete="off"></label>
+<label>কোথা থেকে এলেন <small>(না জানলে ফাঁকা থাক)</small><input name="from" maxlength="120" autocomplete="off" placeholder="যেমন: চেনা লোক, ফেসবুক"></label>
+<label>কী চান<textarea name="want" maxlength="1000" placeholder="যেমন: টিউশনের ওয়েবসাইট"></textarea></label>
+<label>এখন কী অবস্থা<select name="state"></select></label>
+<label>এরপর কী করবেন<input name="next" maxlength="300" autocomplete="off" placeholder="যেমন: নমুনা পাঠাব"></label>
+<label>কবে করবেন<input name="date" type="date" min="2020-01-01" max="2099-12-31"></label>
+<div class="row"><button type="button" data-day="0">আজ</button><button type="button" data-day="1">কাল</button><button type="button" data-day="3">৩ দিন পরে</button></div>
+<label>আর যা মনে রাখবেন <small>(ঠিকানা, কার্ডের নম্বর, পাসওয়ার্ড বা OTP লিখবেন না)</small><textarea name="note" maxlength="4000"></textarea></label>
+<div class="row"><button class="main">খাতায় রাখুন</button><button type="button" id="cancel">না রেখে বন্ধ করুন</button></div>
+<div class="row"><button type="button" class="del" id="del">এই খদ্দেরকে মুছুন</button></div>
+</form></dialog>
+<dialog id="ask" aria-labelledby="askT"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button id="yes" class="main"></button><button id="no" autofocus>না, থাক</button></div></dialog>
+<script>
+'use strict';
+const KEY='khodder-khata',$=i=>document.getElementById(i);
+const ST=[['asked','জানতে চেয়েছেন'],['shown','নমুনা দেখিয়েছি'],['agreed','রাজি হয়েছেন'],['making','কাজ চলছে'],['paid','টাকা পেয়েছি'],['given','জিনিস দিয়েছি'],['trouble','সমস্যা হয়েছে'],['closed','শেষ']],SN=Object.fromEntries(ST);
+const LEN={name:120,from:120,want:1000,next:300,note:4000},MON='জানুয়ারি ফেব্রুয়ারি মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্টেম্বর অক্টোবর নভেম্বর ডিসেম্বর'.split(' ');
+const bn=x=>String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const plus=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return ymd(d)};
+const okDay=s=>{if(!/^20\d\d-\d\d-\d\d$/.test(s))return false;const d=new Date(s+'T12:00');return!isNaN(d)&&ymd(d)===s};
+const days=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return bn(d)+' '+MON[m-1]+(y===new Date().getFullYear()?'':' '+bn(y))};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+// every record, from storage or from a file, passes here
+function clean(a){const seen=new Set();return a.filter(x=>x&&typeof x==='object').map(x=>{const r={};for(const k in LEN)r[k]=typeof x[k]==='string'?x[k].slice(0,LEN[k]):'';
+ r.state=Object.hasOwn(SN,x.state)?x.state:'asked';r.date=typeof x.date==='string'&&okDay(x.date)?x.date:'';r.at=Number.isFinite(x.at)?x.at:0;
+ r.id=typeof x.id==='string'&&/^[a-z0-9]{1,40}$/.test(x.id)&&!seen.has(x.id)?x.id:newId();seen.add(r.id);return r}).filter(r=>r.name.trim())}
+let broken=false;
+function read(){let t;try{t=localStorage.getItem(KEY)}catch{return{items:[],copy:''}}
+ if(!t)return{items:[],copy:''};
+ try{const o=JSON.parse(t);if(!Array.isArray(o.items))throw 0;return{items:clean(o.items),copy:typeof o.copy==='string'&&okDay(o.copy)?o.copy:''}}
+ catch{broken=true;try{localStorage.setItem(KEY+'-nosto',t)}catch{}return{items:[],copy:''}}}
+function write(o){try{localStorage.setItem(KEY,JSON.stringify(o));return localStorage.getItem(KEY)!==null}catch{return false}}
+let db=read(),before=null,editing=null,start='';
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+function say(t,undo){$('msgT').textContent=t;$('undo').hidden=!undo;$('msg').hidden=false;if(!undo)before=null}
+function card(x,today){const li=el('li'),b=el('button','open'),box=el('span'),who=el('span','who');
+ who.append(el('b','',x.name),el('span','st'+(x.state==='trouble'?' bad':''),SN[x.state]));box.append(who);
+ if(x.want)box.append(el('span','',x.want.length>140?x.want.slice(0,140)+'…':x.want));
+ if(x.next||x.date){const n=x.date?days(x.date,ymd(new Date())):-1,late=n>0&&x.state!=='closed';
+  const when=!x.date?'':n===0?'আজ':n===-1?'কাল':day(x.date)+(late?' ('+bn(n)+' দিন আগের)':'');
+  box.append(el('span',late?'late':'',[when,x.next].filter(Boolean).join(': ')))}
+ b.append(box);b.onclick=()=>edit(x.id);li.append(b);
+ if(today){const r=el('div','row'),k=el('button','','কাজটা হয়েছে');k.onclick=()=>edit(x.id,true);r.append(k);li.append(r)}
+ return li}
+function draw(){const now=ymd(new Date()),live=db.items.filter(x=>x.state!=='closed');
+ const t=live.filter(x=>x.date&&x.date<=now).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+ $('todayH').textContent='আজকের কাজ, '+day(now);$('today').replaceChildren(...t.map(x=>card(x,true)));
+ const nd=live.filter(x=>!x.date).length;
+ $('todayN').textContent=(t.length?bn(t.length)+'টা কাজ আছে।':db.items.length?'আজ কোনো কাজ বাকি নেই।':'খাতা এখনও ফাঁকা। উপরের বোতাম টিপে প্রথম খদ্দেরের নাম লিখুন।')+(nd?' '+bn(nd)+' জনের কাজের দিন ঠিক করা নেই।':'');
+ const cur=$('f').value,c={};db.items.forEach(x=>c[x.state]=(c[x.state]||0)+1);
+ $('f').replaceChildren(new Option('সব অবস্থা ('+bn(db.items.length)+')',''),...ST.map(([k,n])=>new Option(n+' ('+bn(c[k]||0)+')',k)));$('f').value=cur;
+ const q=$('q').value.trim().normalize('NFC').toLowerCase();
+ const l=db.items.filter(x=>(!cur||x.state===cur)&&(!q||Object.keys(LEN).some(k=>x[k].normalize('NFC').toLowerCase().includes(q)))).sort((a,b)=>(a.state==='closed')-(b.state==='closed')||b.at-a.at);
+ $('list').replaceChildren(...l.map(x=>card(x)));$('count').textContent=q||cur?(l.length?bn(l.length)+' জন পাওয়া গেল':'কাউকে পাওয়া গেল না'):'';
+ const n=db.copy?days(db.copy,now):-1;
+ $('last').textContent=!db.copy?'এখনও কোনো কপি নামানো হয়নি।':'শেষ কপি: '+day(db.copy)+(n>6?'। '+bn(n)+' দিন হয়ে গেছে, আজ একটা নামিয়ে রাখুন।':'');
+ $('last').className=db.items.length&&(!db.copy||n>6)?'late':''}
+// reads the newest book first, so that a second tab is not overwritten
+function change(fn,msg,undo){const old=read(),next=structuredClone(old);fn(next);
+ if(!write(next)){say('রাখা গেল না। ফোনে জায়গা নেই, অথবা ব্রাউজার এই পাতাকে কিছু রাখতে দিচ্ছে না।');return false}
+ db=next;before=undo?old:null;draw();say(msg,undo);return true}
+const F=$('form').elements,snap=()=>JSON.stringify([...new FormData($('form'))]);
+$('form').state.append(...ST.map(([k,n])=>new Option(n,k)));
+function edit(id,done){db=read();const x=db.items.find(y=>y.id===id);if(id&&!x){draw();say('এই খদ্দেরকে খাতায় আর পাওয়া গেল না।');return}
+ editing=id||null;$('dT').textContent=x?'খদ্দেরের কথা':'নতুন খদ্দের';
+ for(const k of[...Object.keys(LEN),'date'])F[k].value=x?x[k]:'';F.state.value=x?x.state:'asked';start=snap();
+ if(done){F.next.value='';F.date.value=''}$('err').hidden=true;$('del').hidden=!x;$('d').showModal();$('d').scrollTop=0;
+ (done?F.next:x?$('dT'):F.name).focus();if(done)$('dT').textContent='কাজটা হয়েছে। এরপর কী?'}
+function ask(t,p,y){return new Promise(r=>{$('askT').textContent=t;$('askP').textContent=p;$('yes').textContent=y;let a=false;$('yes').onclick=()=>{a=true;$('ask').close()};$('no').onclick=()=>$('ask').close();$('ask').onclose=()=>r(a);$('ask').showModal()})}
+async function leave(){if(snap()===start||await ask('যা লিখলেন, খাতায় রাখা হয়নি','বন্ধ করলে এই লেখাটা থাকবে না।','বন্ধ করুন'))$('d').close()}
+$('d').addEventListener('cancel',e=>{e.preventDefault();leave()});$('cancel').onclick=leave;
+$('form').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('err').textContent=t;$('err').hidden=false;$('d').scrollTop=0};
+ const name=F.name.value.trim();if(!name){bad('নামটা লিখুন। নাম না জানলে "পার্লারের দিদি"-র মতো কিছু লিখলেও চলবে।');F.name.focus();return}
+ if(F.date.validity.badInput||F.date.value&&!okDay(F.date.value)){bad('তারিখটা ঠিক নেই, আবার বাছুন।');F.date.focus();return}
+ const r={};for(const k in LEN)r[k]=F[k].value.trim();r.state=F.state.value;r.date=F.date.value;r.at=Date.now();
+ const ok=change(o=>{const i=o.items.findIndex(y=>y.id===editing);if(i<0)o.items.push({...r,id:newId()});else o.items[i]={...r,id:editing}},'খাতায় রাখা হয়েছে।');
+ if(ok)$('d').close();else bad('রাখা গেল না। লেখাটা এখনও এখানেই আছে, দরকার হলে অন্য জায়গায় টুকে নিন।')});
+document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>F.date.value=plus(+b.dataset.day));
+$('del').onclick=async()=>{const x=db.items.find(y=>y.id===editing);if(x&&await ask('সত্যিই মুছবেন?',x.name+'-এর সব লেখা এই খাতা থেকে মুছে যাবে।','হ্যাঁ, মুছুন')){if(change(o=>{o.items=o.items.filter(y=>y.id!==editing)},'মুছে দেওয়া হয়েছে।',true))$('d').close()}};
+$('undo').onclick=()=>{const b=before;if(b)change(o=>{o.items=b.items;o.copy=b.copy},'আগের মতো করে দেওয়া হয়েছে।')};
+$('add').onclick=()=>edit();$('q').oninput=draw;$('f').onchange=draw;
+$('save').onclick=()=>{db=read();if(!db.items.length){say('খাতায় কেউ নেই, তাই কপি করার কিছু নেই।');return}
+ const now=ymd(new Date()),u=URL.createObjectURL(new Blob([JSON.stringify({app:KEY,v:1,day:now,items:db.items},null,1)],{type:'application/json'}));
+ const a=el('a');a.href=u;a.download='khodder-khata-'+now+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);
+ change(o=>{o.copy=now},'কপি নামছে। Downloads-এ গিয়ে দেখে নিন, khodder-khata নামের ফাইলটা এসেছে কি না।')};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let items;
+ try{if(f.size>5e6)throw 0;const o=JSON.parse(await f.text());if(o.app!==KEY||o.v!==1||!Array.isArray(o.items))throw 0;items=clean(o.items);if(!items.length)throw 0}
+ catch{say('এটা এই খাতার কপি নয়, বা ফাইলটা নষ্ট। খাতায় কিছু বদলানো হয়নি।');return}
+ db=read();if(db.items.length&&!await ask('খাতা বদলে যাবে','কপিতে আছে '+bn(items.length)+' জন, এখন খাতায় আছে '+bn(db.items.length)+' জন। এখনকার খাতা সরে গিয়ে কপিরটা আসবে।','হ্যাঁ, কপিরটা আনুন'))return;
+ change(o=>{o.items=items},'কপি থেকে '+bn(items.length)+' জনকে আনা হয়েছে।',true)};
+addEventListener('storage',e=>{if(e.key===KEY&&!$('d').open){db=read();draw()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('d').open){db=read();draw()}});
+draw();
+if(broken)say('খাতার লেখা পড়া গেল না। পুরনো লেখাটা আলাদা করে রাখা আছে। শেষ কপি থেকে খাতা ফেরান।');
+try{localStorage.setItem(KEY+'-try','1');localStorage.removeItem(KEY+'-try')}catch{say('এই ব্রাউজার এখানে কিছু রাখতে দিচ্ছে না। খদ্দেরের কথা লিখবেন না, হারিয়ে যাবে। ফাইলটা Chrome দিয়ে খুলে দেখুন।')}
+</script>
+</body>
+</html>
