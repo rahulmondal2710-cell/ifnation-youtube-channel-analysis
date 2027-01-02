@@ -42,7 +42,7 @@ Ordered by the owner on 2027-01-02: PSD and CDR files for printing businesses, s
 **Wording for every page, near the price**
 > In the pack: PSD for Photoshop, and PDF and SVG that you import into CorelDRAW. **There is no .cdr file.** The PDF has letters as shapes. The SVG comes twice: with letters you can type, and with letters as shapes. Fonts are in the pack.
 
-Hindi: **इसमें .cdr फ़ाइल नहीं है।** PDF और SVG को CorelDRAW में import करना होता है। Bengali: **এতে .cdr ফাইল নেই।** PDF আর SVG, CorelDRAW-তে import করতে হয়। (`hindi-expert` and `language-editor` check both.) Never in title, tag or picture: "CDR file", "CDR bundle", the Adobe or Corel logo.
+Hindi: **इसमें .cdr फ़ाइल नहीं है।** PDF और SVG को CorelDRAW में import करना होता है। Bengali: **এতে .cdr ফাইল নেই।** PDF আর SVG ফাইল CorelDRAW-তে import করে নিতে হয়। (`hindi-expert` and `language-editor` check both.) Never in title, tag or picture: "CDR file", "CDR bundle", the Adobe or Corel logo.
 
 ## Sizes and settings
 There is no official Indian standard for most of these; the buyer is told to ask the press. Found by search: card [89 x 51 or 90 x 54 mm](https://www.printstop.co.in/blog/visiting-card-sizes-dimensions), 3 mm bleed, 300 dpi, CMYK; wedding card most often [5 x 7 in](https://shubhlink.com/blog/wedding-card-size); ID card 54 x 86 mm; flex 72 to 150 dpi at full size (sources differ). Bill book sizes were not confirmed, so A5 is our choice.
@@ -132,7 +132,7 @@ Owner's order, 2027-01-02: all nine are made now. Nothing is sold before the two
 - Method: `shop/out/print-kit/NOTES.md`. Each maker writes only `engine/designs/pack-NN.mjs` and `engine/designs/pack-NN/`. Changes to `lib.mjs`, `art.mjs`, `bundle.mjs` and `SHARED` are made by `template-maker` alone, so that makers do not disturb each other.
 - **Style accepted by the owner** (pack 1 sheet): one large, clear drawing of the trade that runs off the edge; big name; strong flat colours, two to four in a design; the back or second part has its own idea. Each design looks made for that trade.
 - Every design in all three languages. English, Hindi and Bengali lines below are written separately and are **drafts**: `hindi-expert` and `language-editor` decide. Build Hindi and Bengali for word length, not by squeezing.
-- Names only as placeholders: "Your shop / आपकी दुकान / আপনার দোকান", or Your school, Your class, Your name. Phone `00000 00000`; address "Your address / आपका पता / আপনার ঠিকানা". Prices, dates and fees empty. QR: an empty square with "Your QR here / QR यहाँ / QR এখানে".
+- Names only as placeholders: "Your shop / आपकी दुकान / আপনার দোকান", or Your school, Your class, Your name. Phone `00000 00000`; address "Your address / आपका पता / আপনার ঠিকানা". Prices, dates and fees empty. QR: an empty square with "Your QR here / अपना QR यहाँ लगाएँ / QR এখানে".
 - Numbers: 0 to 9 in English and Hindi, ০ to ৯ in Bengali.
 - "Layout" says where things stand. It may be improved, but two designs in a pack never share one. No pack 1 drawing is used again.
 - Every text field tried with 35 letters and with 4. Seen at 150 px and full size. The general list "Left out of all packs" holds everywhere.
@@ -150,22 +150,22 @@ Owner's order, 2027-01-02: all nine are made now. Nothing is sold before the two
 | 10 | months first, seasons as pictures | changes by month |
 
 ## Pack 2: bill book and letterhead sets, 16
-Each trade: one bill and one letterhead that match. Words on all bills: Bill / Cash Memo, No., Date, Name, Item, Qty, Rate, Amount, Total, Paid, Balance, Signature. बिल / कैश मेमो, नं., तारीख, नाम, सामान, संख्या, दर, रकम, कुल, जमा, बाकी, हस्ताक्षर. বিল / ক্যাশ মেমো, নং, তারিখ, নাম, জিনিস, সংখ্যা, দর, টাকা, মোট, জমা, বাকি, সই।
+Each trade: one bill and one letterhead that match. Words on all bills: Bill / Cash Memo, No., Date, Name, Item, Qty, Rate, Amount, Total, Paid, Balance, Signature. बिल / कैश मेमो, नं., तारीख, नाम, सामान, मात्रा, रेट, रकम, कुल, जमा, बाकी, हस्ताक्षर. বিল / ক্যাশ মেমো, নং, তারিখ, নাম, বিবরণ, পরিমাণ, দর, টাকা, মোট, জমা, বাকি, স্বাক্ষর।
 
 | No. | Trade and bill size | Bill layout and its own columns | Letterhead A4 layout |
 | --- | --- | --- | --- |
 | 01, 02 | Cloth, A5 upright | name on a fold of cloth at the top; metres column; मीटर, মিটার | fold runs down the right edge |
 | 03, 04 | Hardware and paint, A5 upright | brush stroke behind the total only; size column; साइज़, মাপ | brush stroke along the foot |
-| 05, 06 | Electrician, 210 x 99 mm | cable as a frame line, labour and parts in two blocks; मज़दूरी, सामान; মজুরি, জিনিস | plug and cable from top left to foot |
+| 05, 06 | Electrician, 210 x 99 mm | cable as a frame line, labour and parts in two blocks; मज़दूरी, सामान; মজুরি, মালপত্র | plug and cable from top left to foot |
 | 07, 08 | Mobile repair, A5 upright | outline of a phone, front and back, to mark the damage; model, fault; मॉडल, खराबी; মডেল, সমস্যা | name in the centre, thin circuit corner |
-| 09, 10 | Furniture, A5 upright | squared field for a sketch at top, rows below; length, width, height; लंबाई, चौड़ाई, ऊँचाई; লম্বা, চওড়া, উচ্চতা | corner drawn as a wood joint |
+| 09, 10 | Furniture, A5 upright | squared field for a sketch at top, rows below; length, width, height; लंबाई, चौड़ाई, ऊँचाई; দৈর্ঘ্য, প্রস্থ, উচ্চতা | corner drawn as a wood joint |
 | 11, 12 | Tailor, 210 x 99 mm | measures left, price right, tear-off slip with number at the end; trial, delivery; ट्रायल, डिलीवरी; ট্রায়াল, ডেলিভারি | tape measure as the line under the name |
 | 13, 14 | Printing shop, A5 upright | tick boxes for the job: paper, colour, sides; कागज़, रंग, साइड; কাগজ, রং, পিঠ | crop marks and colour dots round the page |
-| 15, 16 | Goods transport, 210 x 99 mm | road from "From" to "To" across the top, vehicle number; कहाँ से, कहाँ तक, गाड़ी नं.; কোথা থেকে, কোথায়, গাড়ির নং | side view of a small truck at the foot |
+| 15, 16 | Goods transport, 210 x 99 mm | road from "From" to "To" across the top, vehicle number; कहाँ से, कहाँ तक, गाड़ी नं.; কোথা থেকে, কোথায়, গাড়ি নং | side view of a small truck at the foot |
 
 - Left 12 mm free for binding; number top right; 12 to 16 rows on A5, 6 on the lying ones. Each bill also as black only and as two colours: versions, not extra designs.
-- Hidden layers with other headings: Estimate, Receipt; अनुमानित बिल, रसीद; আনুমানিক হিসাব, রসিদ.
-- Letterhead words: name, line of work, phone, address, Date, Ref.; तारीख, संदर्भ; তারিখ, সূত্র.
+- Hidden layers with other headings: Estimate, Receipt; एस्टीमेट, रसीद; আনুমানিক হিসাব, রসিদ.
+- Letterhead words: name, line of work, phone, address, Date, Ref.; तारीख, पत्र नं.; তারিখ, সূত্র.
 - Left out: tax invoice, GST columns, legal sentences. The page says so, until an accountant has confirmed them.
 
 ## Pack 3: school and coaching admission, 14
@@ -173,22 +173,22 @@ At most 12 words on a banner or standee.
 
 | No. | For and size | Layout | English | Hindi | Bengali |
 | --- | --- | --- | --- | --- | --- |
-| 01 | Play school, 6 x 3 ft | open garden gate in the middle, words in the opening | Little steps begin here. Admission open | नन्हे कदम, नई शुरुआत। दाखिला शुरू | ছোট্ট পায়ে প্রথম স্কুল। ভর্তি চলছে |
-| 02 | Primary school, 6 x 3 ft | school bag fills the left third, words right | Admission open, Class 1 to 5 | दाखिला शुरू, कक्षा 1 से 5 | ভর্তি চলছে, প্রথম থেকে পঞ্চম শ্রেণি |
-| 03 | High school, 6 x 3 ft | stair of books climbs across the foot, words above | Admission open, Class 6 to 12 | दाखिला शुरू, कक्षा 6 से 12 | ভর্তি চলছে, ষষ্ঠ থেকে দ্বাদশ শ্রেণি |
-| 04 | Coaching 9 to 10, 6 x 3 ft | slanted halves, giant "9 10", compass crosses the seam | New batch for Class 9 and 10 | कक्षा 9 और 10 का नया बैच | নবম ও দশমের নতুন ব্যাচ |
-| 05 | Computer class, 10 x 3 ft | row of giant keys, each carries one word | Learn computer from the start | कंप्यूटर सीखें, शुरू से | একেবারে গোড়া থেকে কম্পিউটার শিখুন |
-| 06 | Spoken English, 10 x 3 ft | speech bubbles of different size from both ends meet | Speak English without fear | अंग्रेज़ी बोलें, बिना झिझक | ইংরেজি বলুন, ভয় ছাড়াই |
+| 01 | Play school, 6 x 3 ft | open garden gate in the middle, words in the opening | Little steps begin here. Admissions open | नन्हे कदम, नई शुरुआत। दाखिला शुरू | ছোট্ট পায়ে প্রথম স্কুল। ভর্তি চলছে |
+| 02 | Primary school, 6 x 3 ft | school bag fills the left third, words right | Admissions open, Classes 1 to 5 | दाखिला शुरू, कक्षा 1 से 5 | ভর্তি চলছে, প্রথম থেকে পঞ্চম শ্রেণি |
+| 03 | High school, 6 x 3 ft | stair of books climbs across the foot, words above | Admissions open, Classes 6 to 12 | दाखिला शुरू, कक्षा 6 से 12 | ভর্তি চলছে, ষষ্ঠ থেকে দ্বাদশ শ্রেণি |
+| 04 | Coaching 9 to 10, 6 x 3 ft | slanted halves, giant "9 10", compass crosses the seam | New batch for Classes 9 and 10 | कक्षा 9 और 10 का नया बैच | নবম ও দশমের নতুন ব্যাচ |
+| 05 | Computer class, 10 x 3 ft | row of giant keys, each carries one word | Learn computers from the start | कंप्यूटर सीखें, शुरू से | একেবারে গোড়া থেকে কম্পিউটার শিখুন |
+| 06 | Spoken English, 10 x 3 ft | speech bubbles of different size from both ends meet | Speak English without fear | अंग्रेज़ी बोलें, बिना झिझक | নির্ভয়ে ইংরেজি বলুন |
 | 07 | Play school, standee 2.5 x 6 ft | tower of toy blocks, one word on each | Play. Sing. Learn. | खेलें, गाएँ, सीखें | খেলা, গান, শেখা |
-| 08 | Coaching 11 to 12, standee | tall window, a subject in each pane | Physics, Chemistry, Maths, Biology | भौतिकी, रसायन, गणित, जीव विज्ञान | পদার্থবিদ্যা, রসায়ন, গণিত, জীববিদ্যা |
-| 09 | Drawing and music, standee | giant brush turns into a flute, top to bottom | Draw and sing with us | रंग भी, सुर भी | রঙে আর সুরে |
-| 10 | Summer class, standee | kite at the top, its string leads down the list | Summer class. Seats: ____ | गर्मी की क्लास। सीटें: ____ | গরমের ছুটির ক্লাস। আসন: ____ |
+| 08 | Coaching 11 to 12, standee | tall window, a subject in each pane | Physics, Chemistry, Maths, Biology | फ़िज़िक्स, केमिस्ट्री, मैथ्स, बायोलॉजी | পদার্থবিদ্যা, রসায়ন, গণিত, জীববিদ্যা |
+| 09 | Drawing and music, standee | giant brush turns into a flute, top to bottom | Draw and sing with us | रंग भी, सुर भी | আঁকা আর গানের ক্লাস |
+| 10 | Summer class, standee | kite at the top, its string leads down the list | Summer classes. Seats: ____ | समर क्लास। सीटें: ____ | গরমের ছুটির ক্লাস। আসন: ____ |
 | 11 | Primary school, A5 pamphlet | front round window, back timetable as a bus with windows | Come and see our school | आइए, हमारा स्कूल देखिए | আসুন, আমাদের স্কুল ঘুরে দেখুন |
-| 12 | Home tuition, A5 | front table lamp with its cone of light holding the words; back exercise page with days | Tuition at home, all subjects | घर पर ट्यूशन, सभी विषय | বাড়িতে টিউশন, সব বিষয় |
-| 13 | Computer class, A5 | front screen with windows one over another; back folder tabs, one a course | Typing, letters, sheets, internet | टाइपिंग, चिट्ठी, हिसाब, इंटरनेट | টাইপিং, চিঠি, হিসাব, ইন্টারনেট |
-| 14 | Sewing class, A5 | front thread writes the heading; back paper pattern pieces as fields | Learn to cut and sew | कटाई और सिलाई सीखें | কাটিং আর সেলাই শিখুন |
+| 12 | Home tuition, A5 | front table lamp with its cone of light holding the words; back exercise page with days | Home tuition, all subjects | घर पर ट्यूशन, सभी विषय | বাড়িতে টিউশন, সব বিষয় |
+| 13 | Computer class, A5 | front screen with windows one over another; back folder tabs, one a course | Typing, letters, spreadsheets, internet | टाइपिंग, चिट्ठी, हिसाब, इंटरनेट | টাইপিং, চিঠি, হিসাব, ইন্টারনেট |
+| 14 | Sewing class, A5 | front thread writes the heading; back paper pattern pieces as fields | Learn to cut and sew | कटिंग और सिलाई सीखें | কাটিং আর সেলাই শিখুন |
 
-- Backs: Days, Time, Fee, Talk to us; दिन, समय, फ़ीस, बात करें; দিন, সময়, ফি, কথা বলুন.
+- Backs: Days, Time, Fees, Contact us; दिन, समय, फ़ीस, हमसे बात करें; দিন, সময়, ফি, যোগাযোগ করুন.
 - Left out: 100% result, ranks, No. 1, government recognised, job or pass promises, board logos, old results, pictures of pupils.
 
 ## Pack 4: shop boards, openings and offers, 16
@@ -196,21 +196,21 @@ Name fills half of the height on a board.
 
 | No. | For and size | Layout | English | Hindi | Bengali |
 | --- | --- | --- | --- | --- | --- |
-| 01 | Grocery board, 10 x 3 ft | open sack at left spills grain that forms the ground | Daily needs, rice, oil, spices | राशन, तेल, मसाले | চাল, ডাল, তেল, মশলা |
-| 02 | Cloth, 10 x 3 | rolls of cloth stand along the whole foot | Sarees, suits, shirts | साड़ी, सूट, शर्ट | শাড়ি, চুড়িদার, জামা |
+| 01 | Grocery board, 10 x 3 ft | open sack at left spills grain that forms the ground | Rice, dal, oil, spices | राशन, तेल, मसाले | চাল, ডাল, তেল, মশলা |
+| 02 | Cloth, 10 x 3 | rolls of cloth stand along the whole foot | Sarees, suits, shirts | साड़ी, सूट, शर्ट | শাড়ি, চুড়িদার, শার্ট |
 | 03 | Hardware, 10 x 3 | giant spanner lies under the name as its line | Tools, pipes, paint | औज़ार, पाइप, पेंट | যন্ত্রপাতি, পাইপ, রং |
 | 04 | Mobile repair, 10 x 3 | giant cracked glass left, whole glass right, name between | Mobile repair and covers | मोबाइल रिपेयर और कवर | মোবাইল সারাই ও কভার |
-| 05 | Beauty parlour, 10 x 3 | wave of hair flows from left edge to right | Hair, mehndi, make-up | बाल, मेहंदी, मेकअप | চুল, মেহেন্দি, মেকআপ |
-| 06 | Tailor, 10 x 3 | giant button in the middle divides name and work | Stitching and alteration | सिलाई और फ़िटिंग | সেলাই ও মাপ ঠিক করা |
+| 05 | Beauty parlour, 10 x 3 | wave of hair flows from left edge to right | Hair, mehndi, make-up | हेयर कट, मेहंदी, मेकअप | চুল, মেহেন্দি, মেকআপ |
+| 06 | Tailor, 10 x 3 | giant button in the middle divides name and work | Stitching and alterations | सिलाई और फ़िटिंग | সেলাই ও অল্টারেশন |
 | 07 | Stationery, photocopy, 10 x 3 | sheets fly out of a machine, a letter on each | Photocopy, print, pens, books | फ़ोटोकॉपी, प्रिंट, कॉपी, पेन | ফটোকপি, প্রিন্ট, খাতা, কলম |
 | 08 | Cycle repair, 10 x 3 | two half wheels cut by the ends, chain as line | Cycle repair and parts | साइकिल रिपेयर और पार्ट्स | সাইকেল সারাই ও পার্টস |
-| 09 | Opening soon, 6 x 3 | closed shutter with light under it, words on the shutter | Opening soon | जल्द खुल रहा है | শিগগিরই খুলছে |
-| 10 | Now open, 6 x 3 | bunting from corners, giant door key across | We are open. Please come in | दुकान खुल गई है, पधारिए | দোকান খুলে গেছে, আসুন |
+| 09 | Opening soon, 6 x 3 | closed shutter with light under it, words on the shutter | Opening soon | जल्द ही शुभारंभ | শীঘ্রই খুলছে |
+| 10 | Now open, 6 x 3 | bunting from corners, giant door key across | Now open. Please come in | दुकान खुल गई है, पधारिए | দোকান খুলে গেছে, আসুন |
 | 11 | New address, 6 x 3 | street map with one giant pin, old place struck out | We have moved | हमारा नया पता | আমাদের নতুন ঠিকানা |
-| 12 | One year old, 6 x 3 | giant "1" made of small goods, words right | One year with you. Thank you | आपके साथ एक साल, धन्यवाद | আপনাদের সঙ্গে এক বছর, ধন্যবাদ |
-| 13 | One price, 4 x 3 | round tray seen from above, empty price in the middle | Any item Rs ____ | कोई भी सामान ____ रुपये | যে কোনও জিনিস ____ টাকা |
-| 14 | Buy two, 4 x 3 | two bags walk in from left, a small one after them | Buy 2, get ____ off | 2 लीजिए, ____ की छूट | ২টি কিনলে ____ ছাড় |
-| 15 | Season end, 4 x 3 | umbrella over a coat hanger, words round the edge | Season end sale | सीज़न की आख़िरी सेल | মরসুম শেষের ছাড় |
+| 12 | One year old, 6 x 3 | giant "1" made of small goods, words right | One year with you. Thank you | आपके साथ एक साल पूरा, धन्यवाद | আপনাদের সঙ্গে এক বছর, ধন্যবাদ |
+| 13 | One price, 4 x 3 | round tray seen from above, empty price in the middle | Any item Rs ____ | हर माल ____ रुपये | যে কোনও জিনিস ____ টাকা |
+| 14 | Buy two, 4 x 3 | two bags walk in from left, a small one after them | Buy 2, get ____ off | 2 लेने पर ____ की छूट | ২টি কিনলে ____ ছাড় |
+| 15 | Season end, 4 x 3 | umbrella over a coat hanger, words round the edge | End of season sale | सीज़न की आखिरी सेल | মরসুম শেষের ছাড় |
 | 16 | Exchange, 4 x 3 | two arrows make a ring, old fan in, new fan out | Bring old, take new | पुराना लाइए, नया ले जाइए | পুরনো আনুন, নতুন নিন |
 
 - Offers carry "Until ____ / ____ तक / ____ পর্যন্ত". The guide says: an old price beside a new one must be one that was really charged.
@@ -222,24 +222,24 @@ Name fills half of the height on a board.
 | No. | Occasion | Layout | English | Hindi | Bengali |
 | --- | --- | --- | --- | --- | --- |
 | 01 | Wedding | names inside a lattice doorway | Please join us at our wedding | हमारे विवाह में आप सादर आमंत्रित हैं | আমাদের বিয়েতে আপনাদের সাদর আমন্ত্রণ |
-| 02 | Wedding | one tall flowering branch on the left only | We begin a new life together | एक नई शुरुआत, आपके आशीर्वाद से | নতুন জীবনের শুরুতে পাশে থাকুন |
-| 03 | Wedding | day plan as a garden path, a stop for each event | Three days, one family | मेहंदी, संगीत, विवाह | গায়ে হলুদ, বিয়ে, বউভাত |
+| 02 | Wedding | one tall flowering branch on the left only | We begin a new life together | एक नई शुरुआत, आपके आशीर्वाद से | নতুন জীবনের শুরুতে আপনাদের আশীর্বাদ চাই |
+| 03 | Wedding | day plan as a garden path, a stop for each event | Mehndi, Sangeet, Wedding | मेहंदी, संगीत, विवाह | গায়ে হলুদ, বিয়ে, বউভাত |
 | 04 | Wedding | two names cross, one upright, one lying | (name) and (name) | (नाम) और (नाम) | (নাম) ও (নাম) |
-| 05 | Wedding | folded-paper window in layers, words deep inside | Come and bless us | पधारकर आशीर्वाद दें | এসে আশীর্বাদ করুন |
-| 06 | Wedding | almost empty; one small garland in the lower third | We are getting married | हम विवाह के बंधन में बँध रहे हैं | আমরা বিয়ে করছি |
-| 07 | Reception | row of hanging lights, words on the dark half | Dinner with the newly-weds | स्वागत समारोह एवं भोज | বউভাত ও প্রীতিভোজ |
-| 08 | Reception | round table from above, text in the plate | Please dine with us | भोजन पर आपका इंतज़ार रहेगा | একসঙ্গে খাওয়ার নিমন্ত্রণ |
+| 05 | Wedding | folded-paper window in layers, words deep inside | Please come and bless us | पधारकर आशीर्वाद दें | উপস্থিত থেকে আশীর্বাদ করুন |
+| 06 | Wedding | almost empty; one small garland in the lower third | We are getting married | हम विवाह के बंधन में बँध रहे हैं | শুভ বিবাহ |
+| 07 | Reception | row of hanging lights, words on the dark half | Wedding reception and dinner | स्वागत समारोह एवं प्रीतिभोज | বউভাত ও প্রীতিভোজ |
+| 08 | Reception | round table from above, text in the plate | Please join us for dinner | भोजन पर आपका इंतज़ार रहेगा | প্রীতিভোজে সাদর নিমন্ত্রণ |
 | 09 | Engagement | two large rings cut by opposite corners | We are engaged | सगाई समारोह | আংটি বদল |
-| 10 | Engagement | ribbon from the two sides ties into the date | Save an evening for us | एक शाम, हमारी सगाई के नाम | একটি সন্ধ্যা আমাদের জন্য রাখুন |
-| 11 | Housewarming | house front; its windows hold day, time, place | Our new home. Please come | गृह प्रवेश में पधारें | গৃহপ্রবেশে আসবেন |
-| 12 | Housewarming | giant key from top to foot, words beside the stem | The door is open for you | नए घर में आपका स्वागत है | নতুন বাড়িতে নিমন্ত্রণ |
-| 13 | Naming | cradle hangs from the top edge, name place empty | Come and meet our little one | नामकरण संस्कार | শিশুর নামকরণ |
-| 14 | First rice | bowl and spoon at the foot, steam becomes leaves | First rice ceremony | अन्नप्राशन | অন্নপ্রাশন, মুখে ভাত |
-| 15 | Birthday | cake cut in layers, one fact on each layer | Cake, games and you | जन्मदिन की दावत | জন্মদিনে এসো |
+| 10 | Engagement | ribbon from the two sides ties into the date | Please join us for our engagement | एक शाम, हमारी सगाई के नाम | আমাদের বাগদানে সাদর আমন্ত্রণ |
+| 11 | Housewarming | house front; its windows hold day, time, place | Please join us for our housewarming | गृह प्रवेश में पधारें | গৃহপ্রবেশে সাদর আমন্ত্রণ |
+| 12 | Housewarming | giant key from top to foot, words beside the stem | Welcome to our new home | नए घर में आपका स्वागत है | নতুন বাড়িতে আপনাদের স্বাগত |
+| 13 | Naming | cradle hangs from the top edge, name place empty | Naming ceremony of our little one | नामकरण संस्कार | নামকরণ অনুষ্ঠান |
+| 14 | First rice | bowl and spoon at the foot, steam becomes leaves | First rice ceremony | अन्नप्राशन | শুভ অন্নপ্রাশন |
+| 15 | Birthday | cake cut in layers, one fact on each layer | Come to my birthday party | जन्मदिन की दावत | আমার জন্মদিনে এসো |
 | 16 | Anniversary | tree with rings of years, empty number in the middle | ____ years together | साथ के ____ साल | একসঙ্গে ____ বছর |
 
 - Top of every front: a line in a hidden layer, "Your family's blessing / परिवार का मंगल वचन / পরিবারের মঙ্গলবাণী". We supply no verse.
-- Programme words: Date, Time, Place, With regards; तिथि, समय, स्थान, निवेदक; তারিখ, সময়, স্থান, বিনীত.
+- Programme words: Date, Time, Place, With regards; तारीख, समय, स्थान, निवेदक; তারিখ, সময়, স্থান, বিনীত.
 - Left out: bride and groom figures, caste, gods, holy signs, community wording (the page says so), motifs from `shop/out/designs/`, foil or cutting claims.
 
 ## Pack 6: certificates and ID cards, 16
@@ -248,28 +248,28 @@ Certificates A4 lying, one side. ID cards 54 x 86 mm upright, two sides.
 | No. | Certificate for | Layout | English | Hindi | Bengali |
 | --- | --- | --- | --- | --- | --- |
 | 01 | Sports, winner | three steps rise to the right, name on the top step | Winner, ____ race | विजेता, ____ दौड़ | বিজয়ী, ____ দৌড় |
-| 02 | Sports, taking part | running track curves round the text | Took part with full heart | पूरे जोश से भाग लिया | মন দিয়ে খেলায় যোগ দিয়েছে |
-| 03 | Computer course | pixels gather at the left edge and become a line | Completed the ____ course | ____ कोर्स पूरा किया | ____ কোর্স শেষ করেছে |
-| 04 | Sewing course | stitched patch on cloth, thread end free | Completed the sewing course | सिलाई कोर्स पूरा किया | সেলাইয়ের কোর্স শেষ করেছে |
-| 05 | Drawing contest | paint drops fall from the top, white field below | For a fine picture | सुंदर चित्र के लिए | সুন্দর ছবির জন্য |
-| 06 | Dance or music class | wide ribbon makes a wave through the sheet | For ____ on our stage | हमारे मंच पर ____ के लिए | আমাদের মঞ্চে ____-এর জন্য |
-| 07 | Private school, good attendance | sun over 12 small windows, one a month | Came to school every month with care | पूरे साल नियमित उपस्थिति | সারা বছর নিয়মিত উপস্থিতি |
+| 02 | Sports, taking part | running track curves round the text | For taking part with great spirit | पूरे जोश से भाग लेने पर | উৎসাহের সঙ্গে খেলায় অংশগ্রহণের জন্য |
+| 03 | Computer course | pixels gather at the left edge and become a line | Has completed the ____ course | ____ कोर्स पूरा करने पर | ____ কোর্স সম্পূর্ণ করেছেন |
+| 04 | Sewing course | stitched patch on cloth, thread end free | Has completed the sewing course | सिलाई कोर्स पूरा करने पर | সেলাই কোর্স সম্পূর্ণ করেছেন |
+| 05 | Drawing contest | paint drops fall from the top, white field below | For a beautiful drawing | सुंदर चित्र के लिए | সুন্দর ছবি আঁকার জন্য |
+| 06 | Dance or music class | wide ribbon makes a wave through the sheet | For performing ____ on our stage | हमारे मंच पर ____ के लिए | আমাদের মঞ্চে ____ পরিবেশনের জন্য |
+| 07 | Private school, good attendance | sun over 12 small windows, one a month | For regular attendance all year | पूरे साल नियमित उपस्थिति | সারা বছর নিয়মিত উপস্থিতি |
 | 08 | Shop or office, thanks to staff | two halves, hand-sized star cut by the seam | Thank you for your work | आपके काम के लिए धन्यवाद | আপনার কাজের জন্য ধন্যবাদ |
 
-Heading: Certificate / प्रमाण पत्र / শংসাপত্র, second to the name of the event. Fields: Name, Date, Teacher or organiser; नाम, तारीख, शिक्षक या आयोजक; নাম, তারিখ, শিক্ষক বা আয়োজক. Each course one has the small line "Given by a private class. Not a degree." / "निजी संस्था द्वारा दिया गया। यह डिग्री नहीं है।" / "বেসরকারি প্রতিষ্ঠানের দেওয়া। এটি ডিগ্রি নয়।"
+Heading: Certificate / प्रमाण पत्र / শংসাপত্র, second to the name of the event. Fields: Name, Date, Teacher or organiser; नाम, तारीख, शिक्षक या आयोजक; নাম, তারিখ, শিক্ষক বা আয়োজক. Each course one has the small line "Issued by a private institute. This is not a degree." / "निजी संस्था की ओर से। यह डिग्री नहीं है।" / "বেসরকারি প্রতিষ্ঠানের দেওয়া। এটি ডিগ্রি নয়।"
 
 | No. | ID card for | Front | Back | English | Hindi | Bengali |
 | --- | --- | --- | --- | --- | --- | --- |
-| 09 | Private primary school | round photo in a balloon | pick-up person and phone | Pupil, Class, Roll no. | छात्र, कक्षा, रोल नं. | ছাত্র বা ছাত্রী, শ্রেণি, রোল নং |
-| 10 | Private high school | square photo, class as giant number | timetable of bells | Student, Section | विद्यार्थी, सेक्शन | পড়ুয়া, বিভাগ |
+| 09 | Private primary school | round photo in a balloon | pick-up person and phone | Pupil, Class, Roll no. | विद्यार्थी, कक्षा, रोल नं. | ছাত্র/ছাত্রী, শ্রেণি, রোল নং |
+| 10 | Private high school | square photo, class as giant number | timetable of bells | Student, Section | विद्यार्थी, सेक्शन | শিক্ষার্থী, বিভাগ |
 | 11 | Coaching class | photo at lower right, slanted field above | month boxes for the fee | Batch, Time | बैच, समय | ব্যাচ, সময় |
 | 12 | Shop staff | name larger than the photo, awning edge | shop hours and phone | Happy to help | मैं आपकी मदद करूँ? | সাহায্য করতে পারি? |
-| 13 | Private office | narrow upright colour band, photo right | address and blank rules | Name, Work, Staff no. | नाम, काम, कर्मचारी नं. | নাম, কাজ, কর্মী নং |
-| 14 | Visitor | no photo; giant word across | sign in, sign out table | Visitor | आगंतुक | অতিথি |
-| 15 | Event helper | sunburst, role in the middle | phone of the organiser, plan box | Helper | सहायक | স্বেচ্ছাসেবক |
+| 13 | Private office | narrow upright colour band, photo right | address and blank rules | Name, Designation, Staff no. | नाम, पद, कर्मचारी नं. | নাম, পদ, কর্মী নং |
+| 14 | Visitor | no photo; giant word across | sign in, sign out table | Visitor | विज़िटर | দর্শনার্থী |
+| 15 | Event helper | sunburst, role in the middle | phone of the organiser, plan box | Volunteer | वॉलंटियर | স্বেচ্ছাসেবক |
 | 16 | Library or club member | spines of books as a frame | borrowed and returned rows | Member | सदस्य | সদস্য |
 
-All backs: "If found, please call 00000 00000 / मिलने पर इस नंबर पर फ़ोन करें / পেলে এই নম্বরে ফোন করুন". Photo box is a grey outline with "Photo / फ़ोटो / ছবি".
+All backs: "If found, please call 00000 00000 / यह कार्ड मिले तो इस नंबर पर फ़ोन करें / পেলে এই নম্বরে ফোন করুন". Photo box is a grey outline with "Photo / फ़ोटो / ছবি".
 - Left out of certificates: emblem, round seal, coat of arms, ribbon seal of a state, signature, "University", "Board", "Government", "recognised", "registered", marks, grades, ISO, hologram.
 - Left out of ID cards: orange-white-green together, emblem, map, lying card with photo left and a 12-place number below, fingerprint, chip, barcode of an official card, "Government", "Police", "Press", "Army", date-of-birth proof words. `rules-keeper` looks at all 16 before they go into the ZIP.
 
@@ -279,23 +279,23 @@ A5 upright, two sides. Front: scene, heading, phone. Back: what we do, empty pri
 | No. | Trade | Front; back | English | Hindi | Bengali |
 | --- | --- | --- | --- | --- | --- |
 | 01 | AC and fridge repair | cold air flows down from the top; back as a thermometer list | Not cooling? Call us | ठंडा नहीं कर रहा? फ़ोन कीजिए | ঠান্ডা হচ্ছে না? ফোন করুন |
-| 02 | Plumber and electrician | house cut open, pipes blue, wires yellow; back two columns | Water or light, one call | पानी हो या बिजली, एक फ़ोन | জল হোক বা আলো, এক ফোনেই |
-| 03 | House shifting | pile of boxes, words on them; back as packing list | Moving house? We carry | घर बदल रहे हैं? सामान हम ले जाएँगे | বাড়ি বদলাচ্ছেন? জিনিস আমরা পৌঁছে দেব |
+| 02 | Plumber and electrician | house cut open, pipes blue, wires yellow; back two columns | Plumbing or wiring, just one call | पानी हो या बिजली, बस एक फ़ोन | কল হোক বা কারেন্ট, একটা ফোন করুন |
+| 03 | House shifting | pile of boxes, words on them; back as packing list | Moving house? We'll carry your things | घर बदल रहे हैं? सामान हम पहुँचा देंगे | বাড়ি বদলাচ্ছেন? জিনিসপত্র পৌঁছে দেব আমরা |
 | 04 | Two-wheeler service | scooter from above on a slanted floor; back service card | Service for your bike and scooter | बाइक और स्कूटर की सर्विस | বাইক আর স্কুটারের সার্ভিস |
-| 05 | Car wash | half muddy, half clean car, cut upright; back foam bubbles as list | Dirty in, shining out | गंदी आई, चमकती गई | কাদা নিয়ে আসুন, ঝকঝকে নিয়ে যান |
+| 05 | Car wash | half muddy, half clean car, cut upright; back foam bubbles as list | Dirty in, shining out | गंदी लाइए, चमकती ले जाइए | কাদা নিয়ে আসুন, ঝকঝকে নিয়ে যান |
 | 06 | Beauty parlour | combs and brushes in a fan at the foot; back as a mirror table | A little time for yourself | थोड़ा समय अपने लिए | নিজের জন্য একটু সময় |
-| 07 | Tailor | shirt opens like a curtain, words inside; back collar shapes to choose | Made to your measure | आपकी नाप, आपकी पसंद | আপনার মাপে, আপনার পছন্দে |
-| 08 | Dance class | swinging ribbons cross the sheet; back days as steps on a floor | Come and dance | आइए, नाचना सीखें | এসো, নাচ শিখি |
-| 09 | Laundry and ironing | washing line with clothes, a word on each; back price rows on a folded pile | We wash, iron and bring it home | धुलाई, प्रेस और घर तक डिलीवरी | কাচা, ইস্ত্রি, বাড়ি পৌঁছনো |
-| 10 | Furniture | room seen from a corner; back plan from above with measures | A bed, a table, a cupboard for your room | आपके कमरे के नाप का फ़र्नीचर | আপনার ঘরের মাপে আসবাব |
-| 11 | CCTV fitting | four screens, one shows the phone number; back steps 1 to 4 | Camera fitting for shop and home | दुकान और घर में कैमरा लगवाएँ | দোকান ও বাড়িতে ক্যামেরা বসানো |
-| 12 | House painting | roller paints the heading from foot to top; back colour strips as prices | A new colour for your home | घर को नया रंग दीजिए | বাড়িতে নতুন রং |
+| 07 | Tailor | shirt opens like a curtain, words inside; back collar shapes to choose | Made to your measure | आपका नाप, आपकी पसंद | আপনার মাপে, আপনার পছন্দে |
+| 08 | Dance class | swinging ribbons cross the sheet; back days as steps on a floor | Come and dance | आइए, डांस सीखें | এসো, নাচ শিখি |
+| 09 | Laundry and ironing | washing line with clothes, a word on each; back price rows on a folded pile | We wash, iron and deliver | धुलाई, प्रेस और घर तक डिलीवरी | কাচা, ইস্ত্রি, বাড়িতে ডেলিভারি |
+| 10 | Furniture | room seen from a corner; back plan from above with measures | Furniture made to fit your room | आपके कमरे के नाप का फ़र्नीचर | আপনার ঘরের মাপে আসবাব |
+| 11 | CCTV fitting | four screens, one shows the phone number; back steps 1 to 4 | CCTV fitting for shop and home | दुकान और घर में कैमरा लगवाएँ | দোকান ও বাড়িতে সিসিটিভি বসানো হয় |
+| 12 | House painting | roller paints the heading from foot to top; back colour strips as prices | A new colour for your home | घर को नया रंग दीजिए | বাড়ি সাজুক নতুন রঙে |
 | 13 | Event decoration | tent roof and garlands frame the top; back layout of a hall | Your event, our decoration | आपका कार्यक्रम, हमारी सजावट | অনুষ্ঠান আপনার, সাজানো আমাদের |
-| 14 | Photo studio | pile of empty photo frames; back contact sheet with one price a frame | Keep the day | यादें सँभालकर रखिए | দিনটা ধরে রাখুন |
-| 15 | Reading room | single lit desk in a dark room; back seat plan and hours | A quiet place to study | पढ़ने की शांत जगह | পড়ার শান্ত জায়গা |
+| 14 | Photo studio | pile of empty photo frames; back contact sheet with one price a frame | Keep your memories | यादें सँभालकर रखिए | দিনটা ধরে রাখুন |
+| 15 | Reading room | single lit desk in a dark room; back seat plan and hours | A quiet place to study | पढ़ने की शांत जगह | শান্তিতে পড়ার জায়গা |
 | 16 | New shop, any goods | paper bag bursts open upward; back "first 7 days" empty boxes | A new shop near you | आपके पास एक नई दुकान | আপনার পাড়ায় নতুন দোকান |
 
-- Back words: What we do, Rate, Time, Call; हमारे काम, रेट, समय, फ़ोन; আমরা যা করি, দর, সময়, ফোন.
+- Back words: Our services, Rate, Time, Call; हमारी सेवाएँ, रेट, समय, फ़ोन; আমাদের কাজ, দর, সময়, ফোন.
 - Left out: skin or hair results, "24 hours", "guarantee", "authorised service", names or logos of makers, customers' words that were never said.
 
 ## Pack 8: stickers, tags and labels, 20
@@ -304,25 +304,25 @@ Round 50 mm; tags 50 x 90 mm upright with a mark for a 4 mm hole; labels 90 x 50
 | No. | Kind | Layout | English | Hindi | Bengali |
 | --- | --- | --- | --- | --- | --- |
 | 01 | Round, thanks | tied parcel, words round the rim | Thank you | धन्यवाद | ধন্যবাদ |
-| 02 | Round, handmade | two hands shape a pot | Made by hand | हाथ से बना | হাতে তৈরি |
+| 02 | Round, handmade | two hands shape a pot | Handmade | हाथ से बना | হাতে তৈরি |
 | 03 | Round, gift | bow fills the circle, line for the name | For ____ | ____ के लिए | ____-এর জন্য |
 | 04 | Round, birthday | one giant candle from foot to top | Happy birthday | जन्मदिन मुबारक | শুভ জন্মদিন |
-| 05 | Round, new | rays from a corner, big slanted word | New | नया | নতুন |
+| 05 | Round, new | rays from a corner, big slanted word | New | नया माल | নতুন |
 | 06 | Round, offer | scissors cut the rim, empty number | ____ off | ____ की छूट | ____ ছাড় |
 | 07 | Round, fixed price | scale in balance | Fixed price | एक दाम | এক দাম |
 | 08 | Round, breakable | cracked glass fills the circle | Handle with care | सँभालकर उठाएँ | সাবধানে ধরুন |
 | 09 | Round, closing seal | closed buttonhole across the middle | Open here | यहाँ से खोलें | এখানে খুলুন |
-| 10 | Round, packed by | small house with a tick, name line | Packed by ____ | पैक किया: ____ | প্যাক করেছেন: ____ |
+| 10 | Round, packed by | small house with a tick, name line | Packed by ____ | पैकिंग: ____ | প্যাক করেছেন: ____ |
 | 11 | Tag, saree | pleats fall from the hole | Saree. Rs ____ | साड़ी, ____ रुपये | শাড়ি, ____ টাকা |
 | 12 | Tag, kurta and shirt | collar at the top, size in a pocket | Size ____, Rs ____ | साइज़ ____, ____ रुपये | সাইজ ____, ____ টাকা |
 | 13 | Tag, children's wear | paper boat on waves | Age ____, Rs ____ | उम्र ____, ____ रुपये | বয়স ____, ____ টাকা |
-| 14 | Tag, craft | woven basket pattern, one empty patch | Made by ____ in ____ | बनाने वाले: ____, जगह: ____ | বানিয়েছেন: ____, জায়গা: ____ |
-| 15 | Tag, cloth care | words only, five rows like a washing line | Wash apart the first time | पहली बार अलग धोएँ | প্রথমবার আলাদা কাচুন |
-| 16 | Tag, gift bag | big letters "To" above, "From" upside down below | To, From | सप्रेम, की ओर से | প্রতি, পক্ষ থেকে |
+| 14 | Tag, craft | woven basket pattern, one empty patch | Made by ____ in ____ | कारीगर: ____, जगह: ____ | বানিয়েছেন: ____, জায়গা: ____ |
+| 15 | Tag, cloth care | words only, five rows like a washing line | Wash separately the first time | पहली बार अलग धोएँ | প্রথমবার আলাদা কাচুন |
+| 16 | Tag, gift bag | big letters "To" above, "From" upside down below | To, From | किनके लिए, किनकी ओर से | প্রিয়, ইতি |
 | 17 | Label, school book | open pencil box on the left | Name, Class, Subject | नाम, कक्षा, विषय | নাম, শ্রেণি, বিষয় |
 | 18 | Label, parcel | paper plane trail from sender to buyer | From, To, Phone | भेजने वाले, पाने वाले, फ़ोन | প্রেরক, প্রাপক, ফোন |
-| 19 | Label, store box | open drawer with an index flap | What is inside, Date | अंदर क्या है, तारीख | ভিতরে কী আছে, তারিখ |
-| 20 | Label, repair job | tear line, same number on both halves | Job no., Name, Ready on | काम नं., नाम, कब मिलेगा | কাজের নং, নাম, কবে পাবেন |
+| 19 | Label, store box | open drawer with an index flap | Contents, Date | अंदर क्या है, तारीख | ভিতরে কী আছে, তারিখ |
+| 20 | Label, repair job | tear line, same number on both halves | Job no., Name, Ready on | जॉब नं., नाम, कब मिलेगा | কাজের নং, নাম, কবে পাবেন |
 
 - Left out: food, medicine, cosmetic and MRP labels, "pure", "organic", "eco", recycling and wash-symbol marks, craft names with a protected origin.
 
@@ -335,16 +335,16 @@ Numbers 01 to 06 A4 upright; 07 to 12 A5 upright. One side. Rows of prices empty
 | 02 | Snack shop | paper cones as columns, one a group | Samosa, pakora, chop, chowmein | समोसा, पकौड़ा, कचौड़ी, चाउमीन | শিঙাড়া, তেলেভাজা, চপ, চাউমিন |
 | 03 | Rice and roti meals | steel plate from above, each bowl holds a group | Thali, dal, vegetables, roti, rice | थाली, दाल, सब्ज़ी, रोटी, चावल | থালি, ডাল, তরকারি, রুটি, ভাত |
 | 04 | Juice shop | tall glass, layers of colour are the rows | Mango, orange, sweet lime, lassi | आम, संतरा, मौसमी, लस्सी | আম, কমলা, মুসম্বি, লস্যি |
-| 05 | Home tiffin | tiffin box open in three tiers: morning, noon, night | Breakfast, lunch, dinner | नाश्ता, दोपहर, रात | জলখাবার, দুপুর, রাত |
-| 06 | Small family eatery | checked cloth, two sheets lie crossed on it | Starters, main, sweets, drinks | शुरुआत, खाना, मीठा, पेय | শুরুতে, ভাত-রুটি, মিষ্টি, পানীয় |
+| 05 | Home tiffin | tiffin box open in three tiers: morning, noon, night | Breakfast, lunch, dinner | नाश्ता, दोपहर का खाना, रात का खाना | জলখাবার, দুপুরের খাবার, রাতের খাবার |
+| 06 | Small family eatery | checked cloth, two sheets lie crossed on it | Starters, main course, sweets, drinks | स्टार्टर, मेन कोर्स, मीठा, ठंडा-गर्म | স্টার্টার, মেন কোর্স, মিষ্টি, পানীয় |
 | 07 | Beauty parlour | necklace of round beads, one price a bead | Haircut, threading, facial, mehndi | हेयर कट, थ्रेडिंग, फ़ेशियल, मेहंदी | চুল কাটা, থ্রেডিং, ফেসিয়াল, মেহেন্দি |
-| 08 | Barber | slanted stripes at both sides, list in a chair back | Haircut, shave, colour, children | बाल, दाढ़ी, कलर, बच्चों के बाल | চুল, দাড়ি, কলপ, ছোটদের চুল |
-| 09 | Tailor | spools on a rack, thread leads to each price | Blouse, salwar, shirt, trousers, alteration | ब्लाउज़, सलवार, शर्ट, पैंट, फ़िटिंग | ব্লাউজ, সালোয়ার, শার্ট, প্যান্ট, মাপ ঠিক |
+| 08 | Barber | slanted stripes at both sides, list in a chair back | Haircut, shave, hair colour, children's haircut | हेयर कट, दाढ़ी, कलर, बच्चों की कटिंग | চুল কাটা, দাড়ি কামানো, কলপ, ছোটদের চুল কাটা |
+| 09 | Tailor | spools on a rack, thread leads to each price | Blouse, salwar, shirt, trousers, alteration | ब्लाउज़, सलवार, शर्ट, पैंट, फ़िटिंग | ব্লাউজ, সালোয়ার, শার্ট, প্যান্ট, অল্টারেশন |
 | 10 | Laundry and ironing | iron at the foot, prices in its clean track | Shirt, saree, bed sheet, blanket | शर्ट, साड़ी, चादर, कंबल | শার্ট, শাড়ি, চাদর, কম্বল |
-| 11 | Photocopy and print | stepped sheets, one service on each step | Black copy, colour copy, scan, lamination | ब्लैक कॉपी, कलर कॉपी, स्कैन, लेमिनेशन | সাদা-কালো কপি, রঙিন কপি, স্ক্যান, ল্যামিনেশন |
-| 12 | Cycle repair | wheel with spokes, one job between two spokes | Puncture, air, brake, full service | पंक्चर, हवा, ब्रेक, पूरी सर्विस | পাংচার, হাওয়া, ব্রেক, পুরো সার্ভিস |
+| 11 | Photocopy and print | stepped sheets, one service on each step | Black and white copy, colour copy, scan, lamination | ब्लैक कॉपी, कलर कॉपी, स्कैन, लेमिनेशन | সাদা-কালো কপি, রঙিন কপি, স্ক্যান, ল্যামিনেশন |
+| 12 | Cycle repair | wheel with spokes, one job between two spokes | Puncture, air, brakes, full service | पंक्चर, हवा, ब्रेक, पूरी सर्विस | পাংচার, হাওয়া, ব্রেক, পুরো সার্ভিস |
 
-- Headings: Price list, Menu; रेट लिस्ट, मेन्यू; দামের তালিকা, মেনু. Small line: "Rates from ____ / ____ से लागू / ____ থেকে চালু".
+- Headings: Price list, Menu; रेट लिस्ट, मेन्यू; মূল্য তালিকা, মেনু. Small line: "Rates valid from ____ / रेट ____ से लागू / ____ থেকে কার্যকর".
 - Left out: green and brown food marks, food licence marks, "pure", "fresh", "healthy", "halal", brand drinks, photos of dishes. The guide says: food sellers add what their own licence asks for.
 
 ## Pack 10: calendar 2028, 6
@@ -361,8 +361,8 @@ Pictures for 03, no festival in any: January kites; February mustard field; Marc
 
 - **Dates by program**, never typed: Python `calendar`, week begins Sunday. Checks: 366 days; 29 February is a Tuesday; 1 January Saturday; 31 December Sunday. **January, April, July and December need six rows** and every layout must hold them.
 - Months: January to December; जनवरी, फ़रवरी, मार्च, अप्रैल, मई, जून, जुलाई, अगस्त, सितंबर, अक्टूबर, नवंबर, दिसंबर; জানুয়ারি, ফেব্রুয়ারি, মার্চ, এপ্রিল, মে, জুন, জুলাই, আগস্ট, সেপ্টেম্বর, অক্টোবর, নভেম্বর, ডিসেম্বর.
-- Days: Sun Mon Tue Wed Thu Fri Sat; रवि सोम मंगल बुध गुरु शुक्र शनि; রবি সোম মঙ্গল বুধ বৃহঃ শুক্র শনি. Only Sundays are red.
-- Under each month two to four empty lines: "Holidays and our closed days: ____ / छुट्टियाँ और दुकान बंद: ____ / ছুটি ও দোকান বন্ধ: ____". In 01, 02 and 05 one common empty box, if there is no room under the months.
+- Days: Sun Mon Tue Wed Thu Fri Sat; रवि सोम मंगल बुध गुरु शुक्र शनि; রবি সোম মঙ্গল বুধ বৃহ শুক্র শনি. Only Sundays are red.
+- Under each month two to four empty lines: "Holidays and our closed days: ____ / छुट्टियाँ, दुकान बंद: ____ / ছুটি ও দোকান বন্ধ: ____". In 01, 02 and 05 one common empty box, if there is no room under the months.
 - Left out: every festival, holiday, fast, moon day, Hindu, Bengali or Islamic date, and lucky times. We have no proved official list for 2028. The page says: "No holidays printed. Empty lines to add your own."
 - Test: a program reads every date back from the finished PDF, or from the shape layer names, and compares weekday by weekday in all three languages.
 

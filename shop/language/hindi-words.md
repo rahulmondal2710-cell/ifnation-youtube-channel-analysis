@@ -29,6 +29,20 @@ One word for each thing, in every Hindi text of the shop. Kept by `hindi-expert`
 | CMYK नंबर | स्याही के अंक | अंक also means marks |
 | विज़िटिंग कार्ड, ब्लीड, लेयर, फ़ॉन्ट, ग्रुप | परत, समूह | The words on screen and in the shop |
 | चित्र (picture layer); preview.jpg by name | चित्र for both | Otherwise the buyer cannot tell which is meant |
+| रेट (bills, rate lists) | दर | What shops say; दाम stays for the price of one thing |
+| मात्रा (Qty on a bill) | संख्या | Also fits metres and kilos |
+| एस्टीमेट, पत्र नं., जॉब नं. | अनुमानित बिल, संदर्भ, काम नं. | Usual on shop papers |
+| जल्द ही शुभारंभ (opening banner) | जल्द खुल रहा है | Fits दुकान and शोरूम alike |
+| हर माल ____ रुपये | कोई भी सामान | The known shop call |
+| हेयर कट | बाल or हेयर alone | Names the service |
+| हमारी सेवाएँ | हमारे काम | Usual heading on a pamphlet |
+| विद्यार्थी | छात्र | Boys and girls |
+| विज़िटर, वॉलंटियर, पद (ID cards) | आगंतुक, सहायक, काम | Known words; सहायक means assistant |
+| ____ कोर्स पूरा करने पर (certificate) | पूरा किया | Needs no ने after the name |
+| कारीगर: ____, पैकिंग: ____ | बनाने वाले, पैक किया | Fits a woman or a man |
+| फ़िज़िक्स, केमिस्ट्री, मैथ्स, बायोलॉजी (coaching) | भौतिकी, रसायन | Students' words |
+| तारीख, also on family cards | तिथि | तिथि can mean the moon day |
+| आपकी दुकान, आपका स्कूल, आपकी क्लास, आपका नाम, आपका पता | | Placeholders |
 
 ## Spelling
 
@@ -39,6 +53,7 @@ One word for each thing, in every Hindi text of the shop. Kept by `hindi-expert`
 ## Grammar
 
 - चैट, फ़ाइल, पर्ची, डायरी, वेबसाइट, लेयर: feminine; PDF too, as a file (open: a reader must say). वीडियो, पेज, चार्ट, टूल, प्रॉम्प्ट: masculine.
+- नाप: masculine with us, आपका नाप, कमरे के नाप का (open: a reader must say).
 - किसी से पढ़वाना, not किसी को पढ़वाना.
 - वीडियो में कहानी, not वीडियो पर.
 - Always आप; no orders or sales pressure, and no promise that the English text does not make.
