@@ -59,3 +59,5 @@ At most four agents a day besides `ceo`, and at most 20 Zapier calls. Reading, c
 | `backup-keeper` | Saturday, and after every finished product |
 | `shopify-keeper` | Tuesday, in turn with `shop-website` |
 | `english-teacher`, `customer-site-maker` | when a lesson or an order is on the board |
+
+**Daily in the CEO round since 2027-01-02:** tasks 10 to 15 of `docs/daily_tasks.md`. They come before the agents of the weekday. The limit of four agents a day no longer holds for them; each still needs a real task.
