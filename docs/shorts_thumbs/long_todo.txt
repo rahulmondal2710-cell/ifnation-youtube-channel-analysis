@@ -1,9 +1,5 @@
 # Long-video thumbnails for THE SUNDARBAN EXPLORER not yet on YouTube (2027-01-01). Files: long/<id>.jpg. Remove a line once YouTube confirms it.
-# ACCEPTED by the owner 2027-01-01: on the morning of 2027-01-02 replace these 4 with the safer wording (use the newest commit of long/<id>.jpg).
-UvwPKa5Eefk
-VaCEXYx5BK4
-pZHpKglBUPM
-T5EdbVG_URg
+# The 4 rewordings accepted on 2027-01-01 were set on 2027-01-02. View baseline: long_views.csv.
 # ON HOLD until 2027-01-08 (owner accepted): do not upload. On 2027-01-02 write down the views of the 39 long videos changed on 2027-01-01 (all in long/ but not listed here, plus the 4 above) in long_views.csv, next to 39+ unchanged ones. On 2027-01-08 compare the two groups, report, and ask accept or decline for the rest:
 9gY93AOlQW4
 xfvdm3k_2eY
