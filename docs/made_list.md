@@ -19,6 +19,7 @@ This file is public: no files for sale, no private data, no endings of stories, 
 | Resume set for a first job | three resumes, filled samples, messages, guide | invented people | English, guide also in Hindi | made |
 | Voice pack for story videos | ready spoken lines: openings, turns, endings | no person shown | English and Hindi recordings; Bengali script only | on hold |
 | Shop look | kept privately until the mark search is done | not listed here | all | direction chosen, official mark search open |
+| Prompt tool for everyday jobs | person fills blanks, the full prompt is written, copied into any AI chat; 30 jobs, 6 groups | no pictures | Bengali | made, to be tried on a phone |
 | Free pages, six | page 10 of each activity book, page 6 of each picture story | as in the books | three | drafts; page 10 in Bengali also lies in the first-sale kit |
 
 ## Shop: planned

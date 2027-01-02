@@ -58,5 +58,17 @@
     "price": {},
     "buy": {},
     "checksum": {}
+  },
+  {
+    "id": "prompts",
+    "status": "coming",
+    "langs": [],
+    "soon": ["bn", "hi", "en"],
+    "cover": "prompts-cover-{lang}.jpg",
+    "shots": [],
+    "video": "",
+    "price": {},
+    "buy": {},
+    "checksum": {}
   }
 ]

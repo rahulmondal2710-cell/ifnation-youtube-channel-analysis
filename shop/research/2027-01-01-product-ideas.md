@@ -13,6 +13,6 @@ By `shop-analyst`. "Seen" means in Gumroad's own search data that day: ratings, 
 
 Almost no sign of paid demand for Hindi files there, but Gumroad is not where most Indian buyers look.
 
-**Do not make:** bundles of other people's e-books or reels; "energy", subliminal or money-system products; AI prompt packs, AI-made recipes or sewing patterns.
+**Do not make:** bundles of other people's e-books or reels; "energy", subliminal or money-system products; AI prompt packs (changed by the owner on 2027-01-02, see `docs/decisions.md`), AI-made recipes or sewing patterns.
 
 **Before the clip art:** draw it ourselves as vectors so that the rights are clear, no sacred pictures on things that are thrown away, one plain licence (finished goods yes, the files themselves no).
