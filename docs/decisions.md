@@ -117,3 +117,4 @@ Another free way at once; if there is none, we build it. Now open:
   - Dearer only: bundles (Rs 249, 399, 699), shop kit Rs 149, websites made to order Rs 1,999.
   - Looked at again after the first 30 sales. No crossed-out prices.
 - **CV maker, way of payment (`rules-keeper`, 2027-01-02):** Razorpay and Instamojo only after their written yes. Free way looked for first: merchant UPI (a business QR, not the private UPI ID), once the provider confirms use in an online shop.
+- **Own payment tool (owner, 2027-01-02):** `shop/briefs/10-payment-tool.md`. UPI straight into the owner's bank; the tool keeps the orders and hands out the files.
