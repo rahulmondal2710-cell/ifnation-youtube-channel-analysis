@@ -1,6 +1,6 @@
 # Business board
 
-Kept by `ceo`. Public: no amounts earned, buyers or account details. Updated 2027-01-02, 12:00 IST. Every line: cost Rs 0. Plan: `business_plan.md`. Decisions: `decisions.md`.
+Kept by `ceo`. Public: no amounts earned, buyers or account details. Updated 2027-01-02, 23:00 IST. Every line: cost Rs 0. Plan: `business_plan.md`. Decisions: `decisions.md`.
 
 **Nothing is on sale. Nothing goes on sale before the owner has seen it work and said yes.** The first What If Wes story is public since 2 January.
 
@@ -16,15 +16,20 @@ Our own shop page (`shop/build.mjs`) is not developed further while Shopify stan
 ## Now, in this order
 | Work | Who | State | What stops it / next |
 | --- | --- | --- | --- |
-| Spreadsheet to order: Bengali sample, "who owes what" in a small shop | `product-checker` | passed as a sample | the owner opens it in Google Sheets on a phone |
-| Shop kit: price lists, bills, credit book, one price | `app-maker`, `product-checker` | passed for a helped trial; private trial pages are with the owner | real phones, a web address, readers, an accountant's word on "Bill / Cash Memo" |
-| Website maker | `product-maker` | tuition and parlour passed for a helped trial; since 2 January being widened so that a customer can build any small website (owner) | tests, then one trial of going online with the owner; Netlify's contract allows it |
-| Shopify store visible to everybody | owner | owner ordered it on 2 January; home page looked at, products stay drafts marked as coming | the owner sets a name and switches off Private mode |
-| English scenes | `app-maker` | our own tests pass; private trial page is with the owner | real phone and voice |
-| Activity book, Bengali (Tuni) | `printable-maker` | new design made, 26 pages, sent to the owner | 3 to 4 pages tried with a child; a teacher looks at ৫ and the start dots |
+| Shopify store: twelve products shown in three steps (Rs 19, 49, 99) | `shopify-keeper`, `website-manager` | live in English, Hindi and Bengali, buying closed (stock 0) | readers, finished licences, real programs and phones, the trial order |
+| Website look: moving rows, "Coming soon", cyber cafe row | `shop-website` | saved in the theme, not published | the owner's yes for this publish |
+| Payment: "Pay by UPI" in the checkout | owner, `payment-checker` | added by the owner and seen in the checkout | the owner compares the UPI ID; trial that no file goes out before "Mark as paid" |
+| Own UPI payment tool (`shop/pay/`) | `platform-builder`, `safety-keeper` | safety faults repaired, 31 tests pass on stand-ins | the owner sets it up at a computer; own Rs 1 trial |
+| Cyber cafe: photo tools and paper tools | `app-maker` | built; safety and user test found faults, being repaired | second check, then `product-checker` |
+| CV maker, three steps | `app-maker` | being built | tests, checks |
+| Print packs 2 (bills, letterheads) and 3 (school), three steps each | `print-designer` | made and checked; small corrections | store pictures, then shown with buying closed |
+| Print pack 4 | `print-designer` | being drawn | |
+| Fill-in prompts, three steps | `product-maker` | made; English name being changed, because a seller uses the old one | then shown with buying closed |
+| What If Wes: two Shorts a day | `video-maker` | free kit works; first two being made | uploaded private, public only after the owner's yes |
+| Cloud automation tool (`auto/cloud/`) | `automation-builder` | ten safety faults repaired, 51 tests pass on stand-ins; files are with the owner | the owner sets it up at a computer: YouTube first, one private video |
+| Copy of all files outside this machine | `backup-keeper` | 17 parts packed; only part 1 sent to the owner | see `backup_list.md` |
 | YouTube earning, Sundarban channel | `owner-checks` | waiting for the owner | picture of Studio > Earn; rules change on 1 February |
-| Channels without the uploading trial from 11 January | `channel-manager`, `finance-manager` | to do by 5 January | free bridge: planned times in the platforms' own pages |
-| Automation: uploads to three places, no-code page | `automation-builder` | 330 tests pass; real accounts and Windows not tried | the owner at the computer: first a private YouTube upload |
+| Channels without the uploading trial from 11 January | `channel-manager`, `finance-manager` | to do by 5 January | cloud tool, or planned times in the platforms' own pages |
 
 ## Next
 | Work | Who | State | What stops it / next |
