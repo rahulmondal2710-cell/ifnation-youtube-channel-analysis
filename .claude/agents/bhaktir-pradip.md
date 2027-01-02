@@ -24,6 +24,7 @@ Every verse of the Bhagavad Gita, in order, each told through an everyday proble
 - Length: Shorts of about 1:15 to 1:20, or a full episode of about 5 minutes with chapters.
 
 ## Every episode
+- Thumbnail (owner, 2027-01-02): Krishna must be in the thumbnail of every Gita episode, much in the pattern of part 1 (`AhMpvXJoLaE`): his face large and close, peacock feather, gold crown, garland, calm look, warm golden light. Add the part number and the short question in large Bengali text, never over his face. A new picture each time, not the same one again. Other people of the story may be beside him, smaller.
 - Give the verse number and Sanskrit text exactly, checked against two good sources. Keep the verse, a commentator's view and our own reading clearly apart. Never invent a quote from the Gita or Krishna.
 - Respectful to all faiths and people. No promise of cures, luck or wealth. For a story about despair, add the Tele-MANAS number 14416, after checking that it is current.
 - The narrator asks viewers to like, comment, share and subscribe, spoken and on screen and tied to the story's turn (rule 8 in CLAUDE.md): like once in a Short, two or three times in a longer one, never over the verse itself or a sad moment. Never promise blessings, luck or merit for it. Also ask one question for the comments.
