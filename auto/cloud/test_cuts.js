@@ -3,7 +3,7 @@
 const assert = require('assert'), vm = require('vm'), {test} = require('node:test'), {world, film, isLast, once, sum, CODE, MB, ME, OTHER, KEY} = require('./stand_in.js');
 
 test('cut, lost or killed at every single request: one film in the end, whole and private', () => {
-  const two = Buffer.alloc(20 * MB, 5), make = () => world({'a.mp4': two, 'a.json': {title: 'One', playlists: ['PL1234567890'], description: 'x'}, 'a.jpg': 'picture'});
+  const two = Buffer.alloc(1.25 * MB, 5), make = () => world({'a.mp4': two, 'a.json': {title: 'One', playlists: ['PL1234567890'], description: 'x'}, 'a.jpg': 'picture'}, MB);
   const plain = make();
   plain.press('yes');
   const from = plain.calls.length;

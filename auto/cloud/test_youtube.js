@@ -234,12 +234,12 @@ test('only the owner', () => {
   const W = world({'a.mp4': film}), id = W.job().id;
   for (const who of ['', 'stranger']) {
     W.visitor = who;
-    for (const f of ['doGet', 'pageState', 'go', 'start', 'setPause', 'setMail', 'setLang', 'stopEverything', 'channelBack', 'channelLink', 'connectMeta', 'disconnect', 'saveClient', 'setSB']) assert.throws(() => W.g[f](true), /owner/, f);
+    for (const f of ['doGet', 'pageState', 'go', 'start', 'setPause', 'setMail', 'setLang', 'stopEverything', 'channelBack', 'channelLink', 'confirmPage', 'connectMeta', 'disconnect', 'saveClient', 'setSB']) assert.throws(() => W.g[f](true), /owner/, f);
     assert.throws(() => W.g.act(id, 'yes', 'x'), /owner/);
   }
   W.visitor = 'owner';
   const open = [...CODE.split('const PAGE')[0].matchAll(/^function (\w+)\(/gm)].map(m => m[1]).filter(n => !n.endsWith('_'));
-  assert.deepEqual(open.sort(), ['act', 'channelBack', 'channelLink', 'connectMeta', 'disconnect', 'doGet', 'go', 'pageState', 'saveClient', 'setLang', 'setMail', 'setPause', 'setSB', 'start', 'stopEverything', 'tick'], 'the page can call every function whose name has no _ at its end');
+  assert.deepEqual(open.sort(), ['act', 'channelBack', 'channelLink', 'confirmPage', 'connectMeta', 'disconnect', 'doGet', 'go', 'pageState', 'saveClient', 'setLang', 'setMail', 'setPause', 'setSB', 'start', 'stopEverything', 'tick'], 'the page can call every function whose name has no _ at its end');
   W.g.stopEverything();
   assert.equal(W.triggers.length, 0);
 });

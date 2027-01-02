@@ -15,7 +15,7 @@ test('one film to three places, each with its own yes, text and cover', () => {
   const W = make({youtube: true, facebook: true, instagram: '@my.insta'});
   W.rounds(2);
   assert.deepEqual([W.videos.length, W.meta.posts.length], [0, 0]);
-  assert(!W.calls.some(c => /facebook/.test(c.url) && c.m === 'post'), 'something went to Meta without a yes');
+  assert(!W.calls.some(c => /facebook/.test(c.url) && c.m === 'post' && !/oauth/.test(c.url)), 'something went to Meta without a yes');
   assert.deepEqual(W.state().jobs.map(j => j.plan.channelName), ['আমার চ্যানেল', 'আমার পেজ', '@my.insta']);
   W.press('yes', W.state().jobs[2]); W.rounds(3);
   assert.deepEqual([W.videos.length, W.meta.posts.length], [0, 1]);
@@ -47,6 +47,8 @@ test('cut, lost or killed at every request to Facebook and Instagram: never two 
         W.press('resend'); W.rounds(2);
         assert.equal(W.meta.posts.length, 0);
         W.press('yes'); W.rounds(4);
+        assert.deepEqual([W.meta.posts.length, W.job().fault.c], [0, 'still_there'], at);  // not before the earlier one has surely ended
+        W.time += 25 * 3600000; W.press('again'); W.rounds(4);
       }
       assert(W.meta.posts.length, at);
       assert.deepEqual([W.meta.posts.length, W.meta.posts[0].film, W.job().state], [1, sum(film), 'done'], at);
@@ -112,7 +114,7 @@ test('a planned time: prepared before, public only then; much too late asks agai
   for (const place of ['facebook', 'instagram']) {
     const at = '2027-01-02T18:00:00Z', W = make({[place]: true}, {times: {[place]: at}});
     yes(W);
-    for (let i = 0; i < 60 && W.time < Date.parse(at); i++) { W.run(); assert.equal(W.meta.posts.length, 0); if (W.time < Date.parse(at) - 3 * 3600000) assert(!W.calls.some(c => /facebook/.test(c.url) && c.m === 'post')); W.time += 15 * 60000; }
+    for (let i = 0; i < 60 && W.time < Date.parse(at); i++) { W.run(); assert.equal(W.meta.posts.length, 0); if (W.time < Date.parse(at) - 3 * 3600000) assert(!W.calls.some(c => /facebook/.test(c.url) && c.m === 'post' && !/oauth/.test(c.url))); W.time += 15 * 60000; }
     assert(W.calls.some(c => /rupload|graph-video/.test(c.url)));
     W.rounds(2);
     assert.equal(W.meta.posts.length, 1);
