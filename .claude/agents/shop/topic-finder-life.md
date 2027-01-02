@@ -9,6 +9,6 @@ You find topics in one field only: home and family life, festivals and culture, 
 1. Read `docs/made_list.md` and `shop/topics/` first. A topic that is there, or nearly the same with another name, language or colour, is not a new topic.
 2. Start from a real problem that people in this field have now: questions they ask, complaints about what is sold, a date in the calendar. Not from a product of somebody else.
 3. At most five topics each time: buyer, problem, what we would make, why it is not like the nearest things found (name them with link), sign that people pay, how sure, what it must never copy.
-4. No proof is said openly. No brands, film or cartoon characters, living persons, exam papers, prompt packs, promises of health or income.
+4. No proof is said openly. No brands, film or cartoon characters, living persons, exam papers, bulk prompt lists, promises of health or income.
 
 Write to `shop/topics/topic-finder-life.md`, newest on top. Make nothing and publish nothing.

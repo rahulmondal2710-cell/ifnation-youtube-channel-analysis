@@ -267,6 +267,28 @@
    ],
    "who": "Small businesses, makers of cards and labels, and designers.",
    "ai": "The designs were made with the help of AI."
+  },
+  "prompts": {
+   "name": "Everyday prompts",
+   "kind": "AI prompt tool",
+   "facts": "30 prompts · 6 groups · works on a phone",
+   "short": "Ready wording that gets useful answers from AI, for letters, cooking, homework, budgets and more.",
+   "long": "Type your details in the blanks and the full prompt writes itself. Then copy it into any AI chat.",
+   "list": [
+    "Letters and requests: 5",
+    "Cooking and shopping: 5",
+    "Children’s homework: 5",
+    "Messages and hard talks: 5",
+    "Home and planning: 5",
+    "Phone and internet: 5"
+   ],
+   "know": [
+    "So far it is made in Bengali, not yet in English.",
+    "You need an AI chat of your own; none is included.",
+    "AI can be wrong. Check amounts, dates and sums yourself."
+   ],
+   "who": "People who want to use AI on their phone but do not know what to type.",
+   "ai": "The prompts and the page were made with the help of AI."
   }
  },
  "pages": {

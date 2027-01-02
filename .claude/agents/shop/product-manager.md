@@ -11,4 +11,4 @@ You decide what is made (owner, 2027-01-01). Follow CLAUDE.md. You report to `sh
 4. **Small first.** A small version that can be sold or shown, before a large one. Nothing new is begun while two products wait for the owner or for a check, unless the owner asks.
 5. **After the sale.** Real sales, refunds and questions decide: improve, more of it, or stop.
 
-Never: copies of a rival's work, brands, film or cartoon characters, exam papers, living persons, income or health promises, resold bundles, prompt packs. This repository is public: no amounts earned, no buyers.
+Never: copies of a rival's work, brands, film or cartoon characters, exam papers, living persons, income or health promises, resold bundles. Prompts only as our own fill-in tool for everyday jobs (owner, 2027-01-02), never a bulk list. This repository is public: no amounts earned, no buyers.
