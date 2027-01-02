@@ -100,6 +100,23 @@ Every kind first waits for Instamojo's written answer on AI-made files, a pass b
 
 **Changes needed on every sales page:** seller's legal name and contact; how to complain and when an answer comes; one short privacy text; final price with nothing added later; refund of at least 3 business days; AI notice; no draft marks in buyer files. Address and number of the seller: ask an adviser before the first sale.
 
+## CV maker, Rs 99, on Shopify (state of 2027-01-02)
+Self-service tool; the buyer writes the text. P here = read on the page on 2027-01-02.
+
+| Way | Rule found | How | Answer |
+| --- | --- | --- | --- |
+| Shopify itself | Nothing found against a CV tool in the search summary of its [use policy](https://www.shopify.com/legal/aup). [Manual payments](https://help.shopify.com/en/manual/payments/manual-payments): own method allowed, order stays unpaid until the seller marks it paid, no third-party fee | S | allowed with conditions: a person reads both pages first |
+| Merchant UPI, as the manual payment | Small merchants have their own class, P2PM: no merchant fee up to Rs 1 lakh a month by QR ([report](https://www.scconline.com/blog/post/2026/09/16/npci-released-upi-mdr-faqs-explained/)). Use in an online shop: not found | S | allowed with conditions: the UPI provider's terms read, online use confirmed |
+| Personal UPI ID | No text found that allows or forbids selling with it | not found | **stop** until the bank or app confirms in writing |
+| Razorpay | [Terms](https://razorpay.com/terms/), Part A 17: CV or job services not named, but "If You deal in intangible goods/ services (eg. software download/...)" stands in the prohibited list; the sentence is unclear. Refund terms, with times, and terms of use must be shown. [Price](https://razorpay.com/pricing/): no yearly fee, 2% + GST a sale | P | **stop** until Razorpay says yes in writing |
+| Instamojo | "Resume writing and Recruitment services" refused; a tool is not named | P, 2027-01-01 | **stop** until a written yes |
+
+**Shown before payment:** seller's legal name, address, contact and complaints person; full price, nothing added; what is delivered, how and when (with manual UPI the code comes only after the payment is checked); 30 days, no subscription; refund terms with times; terms and privacy text (sources: "Selling files in India", S).
+
+**Data:** CV details that never leave the browser seem to bring us few or no duties, because we do not receive them; the law's text was not read, so ask the lawyer. Order name, email and payment details **do** reach us and Shopify: the privacy text must say so. "Nothing is sent" is true only if no theme script, app or pixel reads the fields: `safety-keeper` tests it.
+
+**Ask:** Razorpay: "May an individual sell a Rs 99 online CV maker, where the buyer types the text and downloads a PDF, given clause 17 on intangible goods?" Bank or UPI app: "May I take payments for an online shop on this ID, or do I need a merchant ID?" Lawyer: "Does CV data kept only in the buyer's browser make us a data fiduciary?"
+
 ## Free web hosts (state of 2027-01-01)
 
 Use: **(a)** our shop and small offline tools; **(b)** a small business's one-page site on its own free account. All read or searched 2027-01-01. Only rows marked P were read on the company's own docs source; **no host's contract could be opened**. Words in quotes under S come from search summaries of the linked page: compare them with the page. "Not found" means neither allowed nor forbidden.

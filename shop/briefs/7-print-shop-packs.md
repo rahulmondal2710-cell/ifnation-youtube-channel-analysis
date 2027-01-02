@@ -67,13 +67,13 @@ Packs 2 to 10 in Hindi, English and Bengali, each written for its own readers; p
 | # | Pack | Designs | Size | For | Alone, Rs | Why this place and price |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Visiting cards (built, one language a card) | 12 | 90 x 54 mm | 12 trades | 99 | Most offered everywhere; lowest step in |
-| 2 | Bill book and letterhead sets | 16 | A5, 1/3 A4, A4 | 8 trades | 149 | Plain shapes, soon done, needed all year |
-| 3 | School and coaching admission | 14 | flex, standee, A5 | schools, classes | 149 | Season is believed to start about now; not checked |
-| 4 | Shop boards and offers | 16 | 10x3, 6x3, 4x3 ft | 8 trades | 149 | Daily flex work |
-| 5 | Wedding and family cards | 16 | 5 x 7 in | 6 occasions | 199 | Offered by nearly every seller; most work, so the highest price |
-| 6 | Certificates and school/staff ID cards | 16 | A4, 54 x 86 mm | sports day, course done, private school or shop | 149 | Steady work; needs the care list |
-| 7 | Pamphlets | 16 | A5 both sides | 16 trades | 149 | Many cheap rivals |
-| 8 | Stickers, tags and labels | 20 | 50 mm round, 50 x 90, 90 x 50 mm | cloth, craft, gifts; no food labels | 149 | Few sellers seen, demand unproven |
+| 2 | Bill book and letterhead sets | 16 | A5, 1/3 A4, A4 | 8 trades | 99 | Plain shapes, soon done, needed all year |
+| 3 | School and coaching admission | 14 | flex, standee, A5 | schools, classes | 99 | Season is believed to start about now; not checked |
+| 4 | Shop boards and offers | 16 | 10x3, 6x3, 4x3 ft | 8 trades | 99 | Daily flex work |
+| 5 | Wedding and family cards | 16 | 5 x 7 in | 6 occasions | 99 | Offered by nearly every seller; most work, so made last |
+| 6 | Certificates and school/staff ID cards | 16 | A4, 54 x 86 mm | sports day, course done, private school or shop | 99 | Steady work; needs the care list |
+| 7 | Pamphlets | 16 | A5 both sides | 16 trades | 99 | Many cheap rivals |
+| 8 | Stickers, tags and labels | 20 | 50 mm round, 50 x 90, 90 x 50 mm | cloth, craft, gifts; no food labels | 99 | Few sellers seen, demand unproven |
 | 9 | Menus and price cards | 12 | A4, A5 | tea stall, small eatery, parlour, tailor | 99 | Overlaps our shopkeeper kit |
 | 10 | Calendar 2028 | 6 | 12 x 18 in, A5, pocket | any shop | 99 | Too late for 2027; finish by September |
 
@@ -86,14 +86,15 @@ Working name **Print Shop Bundle** (Hindi and Bengali names by the language team
 
 | Stage | Inside | Designs | Files to print from, at least* | Price | Bought singly |
 | --- | --- | --- | --- | --- | --- |
-| Opens with | packs 1 to 3 | 42 | 378 | **Rs 299** | Rs 397 |
-| Second | packs 1 to 5 | 74 | 666 | **Rs 499** | Rs 745 |
-| Full | packs 1 to 10 | 144 | 1,296 | **Rs 799** | Rs 1,390 |
+| Opens with | packs 1 to 3 | 42 | 378 | **Rs 249** | Rs 297 |
+| Second | packs 1 to 5 | 74 | 666 | **Rs 399** | Rs 495 |
+| Full | packs 1 to 10 | 144 | 1,296 | **Rs 699** | Rs 990 |
 
 *Designs x 3 languages x 3 formats. **Plan only:** pack 1 came out with one language a card, so the real number is lower. The page gives the designs first, and only the number counted in the real ZIP; it may not say that pack 1 is in three languages.
 
-- Reason for the price: about Rs 6 to 7 a design, as the Tamil seller asks; above the Rs 2 sellers, because we promise care and not quantity. Untested. If 10 real print shops look at the preview and none would pay Rs 299, stop after pack 3.
+- Reason for the price: about Rs 6 to 7 a design, as the Tamil seller asks; above the Rs 2 sellers, because we promise care and not quantity. Untested. If 10 real print shops look at the preview and none would pay Rs 249, stop after pack 3.
 - Owner's decision, 2027-01-02: prices start from Rs 99. Every single pack is offered from Rs 99, and nothing in this line costs less.
+- **Owner, 2027-01-02: the PSD packs are Rs 99 each.** All ten, same price, also the wedding pack. The CEO lowered the bundles so that they stay a real saving.
 - "Bought singly" may be shown only while the packs really are sold singly at that price. No crossed-out old price, no countdown.
 - **Later packs.** The page sells only what is inside that day: "3 packs are in it now." No "lifetime updates", no list of coming packs. When a pack is added, the price for new buyers goes up. Earlier buyers should get it free **as a gift**, if the old link gives the new file. That is promised on the page only after a test order has shown it. Buyers of a single pack get corrections to that pack, not other packs.
 

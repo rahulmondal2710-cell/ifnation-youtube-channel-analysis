@@ -110,3 +110,4 @@ Another free way at once; if there is none, we build it. Now open:
 - **Cyber cafe department (owner, 2027-01-02):** `shop/briefs/9-cyber-cafe.md`. Free tools on our website, CV maker first; moving rows on the home page for it and for all products.
 - **Automation tool in the cloud (owner, 2027-01-02):** `auto/cloud/`, in the owner's own Google account, not on their computer.
 - **CV maker Rs 99 (owner, 2027-01-02):** seeing it is free, the clean PDF is paid. `shop/briefs/8b-cv-maker.md`.
+- **PSD packs Rs 99 each (owner, 2027-01-02):** ten packs by kind of work; bundles Rs 249 (3), Rs 399 (5), Rs 699 (10). `shop/briefs/7-print-shop-packs.md`.
