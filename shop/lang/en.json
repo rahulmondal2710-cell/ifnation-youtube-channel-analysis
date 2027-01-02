@@ -1,10 +1,10 @@
 {
  "workingName": "Swarghar",
- "tagline": "Picture stories and activity books to download",
+ "tagline": "Children’s books and everyday tools to download",
  "skip": "Skip to the main part",
  "menu": "Main menu",
  "language": "Language",
- "navBooks": "Books",
+ "navBooks": "Shop",
  "navHow": "How to buy",
  "navHelp": "Help",
  "navContact": "Contact",
@@ -17,8 +17,8 @@
  "heroLink": "See the books",
  "booksTitle": "The books",
  "lookInside": "Look inside",
- "laterTitle": "In the workshop",
- "laterText": "We are still making these. They are for grown-ups, and there is no date yet.",
+ "laterTitle": "Coming next",
+ "laterText": "For home, small shops and video work. Each goes on sale only after it has passed our checks.",
  "howTitle": "How buying works",
  "steps": [
   [
@@ -76,7 +76,7 @@
   "checking": "The files are made and we are checking them. Not on sale yet.",
   "ready": "The book is ready. Sales have not started yet, so there is no price or buy button here."
  },
- "allBooks": "All books",
+ "allBooks": "Back to the shop",
  "cover": "Cover of {name}",
  "picture": "Picture of {name}",
  "samplesTitle": "Real pages from the book",
@@ -91,7 +91,7 @@
  "buyTerms": "By buying you accept the [terms](terms) and the [licence](licence).",
  "otherLangs": "Also in",
  "inside": "What is in it",
- "insideComing": "What we plan to put in it",
+ "insideComing": "What is in it",
  "files": "Files and sizes",
  "zipNote": "Everything comes together in one ZIP file. The [help page](help) says how to open it.",
  "who": "Who it is for",
@@ -109,7 +109,7 @@
  "seller": "Seller",
  "sellerMissing": "The seller's name and address will be here before sales start.",
  "checksum": "ZIP file fingerprint (SHA-256)",
- "footNote": "We show no invented reviews, sales numbers or countdowns. This site has no adverts and no trackers.",
+ "footNote": "Look before you buy, and write to us if anything goes wrong. This site has no adverts and no trackers.",
  "updated": "Last changed: {date}",
  "draftPage": "Draft. Someone who knows Indian law and tax will read this page before sales start.",
  "product": {
@@ -283,7 +283,6 @@
     "Phone and internet: 5"
    ],
    "know": [
-    "Not yet tried on real phones or in different AI chats.",
     "You need an AI chat of your own; none is included.",
     "AI can be wrong. Check amounts, dates and sums yourself."
    ],
@@ -621,5 +620,24 @@
   "title": "This page is not here",
   "text": "The address may have a typing mistake, or the page has moved.",
   "link": "To the shop"
- }
+ },
+ "waysTitle": "How we work",
+ "ways": [
+  [
+   "Checked before it is sold",
+   "Every file is opened, read and used first. If it does not pass, it does not go on sale."
+  ],
+  [
+   "What you see is what you get",
+   "Sample pictures come from the real file. The page also says what is not included."
+  ],
+  [
+   "Our mistake, our job",
+   "If a file has a mistake, you get a corrected one at no extra cost."
+  ],
+  [
+   "Written in your language",
+   "English, Hindi and Bengali are each written for their own readers, not translated word for word."
+  ]
+ ]
 }

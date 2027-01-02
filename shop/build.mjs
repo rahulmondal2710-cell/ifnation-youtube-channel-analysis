@@ -215,7 +215,8 @@ const home = l => {
 <div class="shelf">${FISH}${made.slice(0, 2).map(p => `<a href="${to(l, p.id)}">${img(file(p, p.cover, l), T.product[p.id].name, '(max-width:800px) 42vw, 270px', true)}</a>`).join('')}</div></div></section>
 <section class="band" id="books"><div class="in"><h2>${esc(T.booksTitle)}</h2>${made.map(row).join('')}</div></section>
 <section class="band tint" id="how"><div class="in"><h2>${esc(T.howTitle)}</h2><ol class="steps">${T.steps.map(s => `<li><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></li>`).join('')}</ol></div></section>
-<section class="band" id="questions"><div class="in two"><h2>${esc(T.faqTitle)}</h2><div>${T.faq.map(q => `<details><summary>${esc(q[0])}</summary>${P(q[1], l)}</details>`).join('')}</div></div></section>
+<section class="band" id="ways"><div class="in"><h2>${esc(T.waysTitle)}</h2><ul class="ways">${T.ways.map(w => `<li><h3>${esc(w[0])}</h3><p>${esc(w[1])}</p></li>`).join('')}</ul></div></section>
+<section class="band tint" id="questions"><div class="in two"><h2>${esc(T.faqTitle)}</h2><div>${T.faq.map(q => `<details><summary>${esc(q[0])}</summary>${P(q[1], l)}</details>`).join('')}</div></div></section>
 ${later.length ? `<section class="band later-band" id="later"><div class="in"><h2>${esc(T.laterTitle)}</h2><p>${esc(T.laterText)}</p><ul class="later-list">${later.map(p => `<li>${img(file(p, p.cover, l), '', '120px')}<div><h3><a href="${to(l, p.id)}">${esc(T.product[p.id].name)}</a></h3><p>${esc(T.product[p.id].short)}</p></div></li>`).join('')}</ul></div></section>` : ''}` });
 };
 

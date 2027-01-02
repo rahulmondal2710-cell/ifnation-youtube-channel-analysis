@@ -80,6 +80,7 @@ header .logo{font-size:28px;color:var(--ink);text-decoration:none;padding:10px 0
 .steps h3{margin-top:8px}
 .two{display:grid;grid-template-columns:1fr 2fr;gap:20px 56px}
 details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600;padding:13px 0}
+.ways{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(2,1fr);gap:20px 48px}.ways li{margin:0}.ways h3{margin:0 0 4px}.ways p{margin:0}
 .later-band{border-top:1px solid var(--line)}
 .later-list{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
 .later-list li{display:flex;gap:16px;margin:0;align-items:flex-start}.later-list img{flex:0 0 92px;width:92px;border-radius:3px}.later-list p{margin:4px 0;font-size:16px}
@@ -126,6 +127,6 @@ footer{background:var(--tint);border-top:1px solid var(--line)}
 @media (max-width:600px){
   .in{padding-inline:16px}.top{column-gap:12px}header .logo{font-size:25px}.langs{column-gap:12px;font-size:16px}
   .book{grid-template-columns:112px 1fr;gap:18px;align-items:start}.book h3{font-size:24px}
-  .steps{grid-template-columns:1fr}.btn.buy{display:block;text-align:center}
+  .steps,.ways{grid-template-columns:1fr}.btn.buy{display:block;text-align:center}
   dl div{grid-template-columns:1fr}
 }
