@@ -120,3 +120,7 @@ Another free way at once; if there is none, we build it. Now open:
 - **Own payment tool (owner, 2027-01-02):** `shop/briefs/10-payment-tool.md`. UPI straight into the owner's bank; the tool keeps the orders and hands out the files.
 - **First price round (2027-01-02):** `shop/prices.md`. No sale loses money. Prices stay as set; Kitchen Week (Rs 79) and money books (Rs 149) are looked at again after the first 30 sales. The real risk is the monthly Shopify bill, about Rs 2,000: it needs 32 to 39 sales a month.
 - **CV maker in three steps (owner, 2027-01-02):** Normal Rs 19, Premium Rs 49, Best Premium Rs 99; replaces the single Rs 99.
+- **Three steps for every product: Rs 19, 49, 99 (owner, 2027-01-02).** Replaces the two steps Rs 49 / Rs 99 and the rule "PSD packs Rs 99 each" (the whole pack is the Rs 99 step).
+  - The eight tools: same tool, for 1, up to 5, up to 50 users (children, students, homes, workers, weddings). To be put into their licence before sale.
+  - Book, money books, templates, prompts, PSD packs: more content in each step.
+- **Eight products visible on the website (owner: "make it live", 2027-01-02, 16:02 UTC).** They had passed `product-checker`. Stock 0 on purpose: nobody can pay before payment and delivery work. The other five follow after their check.

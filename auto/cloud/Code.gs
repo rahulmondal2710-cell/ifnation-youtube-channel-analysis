@@ -249,13 +249,15 @@ function films_(all) {
   const scan = scan_("'" + read_(all.folder) + "' in parents and trashed = false"), sb = read_(all.sb);
   if (!sb || !sb.on) return scan;
   const more = scan_("name contains 'SBPOST-' and 'me' in owners and trashed = false", true);
+  const names = {};
   for (const f of more.films) {
     f.sb = sbpost_(f, sb);
-    if (f.sb && !scan.films.some(x => x.id === f.id)) {
+    if (f.sb && !scan.beside[f.stem]) {
       scan.films.push(f);
-      scan.beside[f.stem] = more.beside[f.stem];
+      names[f.stem] = more.beside[f.stem];
     }
   }
+  Object.assign(scan.beside, names);
   return scan;
 }
 
@@ -490,7 +492,7 @@ function one_(id, place, f, scan, conn, all, from, fresh) {
     if (job.state !== 'go') return;
     const more = {youtube: youtube_, facebook: facebook_, instagram: instagram_}[place](f, plan, job, keep, id, from);
     if (!more) {
-      Object.assign(job, {state: 'done', film: f.sum, fault: null, stage: '', next: 0, pos: 0, mem: {id: job.mem.id, link: job.mem.link}});
+      Object.assign(job, {state: 'done', film: f.sum, fault: null, stage: '', next: 0, pos: 0, mem: {id: job.mem.id, link: job.mem.link, hidden: job.mem.hidden}});
       keep();
       log_({n: f.name, c: place !== 'youtube' ? 'done_' + place + (job.mem.hidden ? '_hidden' : '') : plan.privacy === 'private' ? 'done_private' : plan.at > now_() ? 'done_planned' : 'done_' + plan.privacy, l: link_(place, job.mem)});
     }
@@ -500,7 +502,7 @@ function one_(id, place, f, scan, conn, all, from, fresh) {
       if (!['processing', 'looking', 'held', 'planned'].includes(e.c)) job.tries = (job.tries || 0) + 1;
       Object.assign(job, {stage: e.c, next: now_() + 60000 * (e.minutes || Math.min(60, Math.pow(2, job.tries || 0)))});
       if (job.tries > 30) Object.assign(job, {state: 'stop', fault: {c: 'tired', d: e.d}});
-    } else Object.assign(job, {state: job.state === 'go' ? 'stop' : job.state, fault: told_(e), sig});
+    } else Object.assign(job, e.c === 'film_changed' && !job.mem.id && !job.mem.all ? {mem: {}} : {}, {state: job.state === 'go' ? 'stop' : job.state, fault: told_(e), sig});
     keep();
     if (taken || e.kind !== 'later') gone();  // a yes is not lost because the line broke before it was read
     if (job.state === 'stop') {
@@ -821,7 +823,9 @@ function connectMeta(app, secret, short) {
       if (/^\d+$/.test(p.id) && p.access_token) put_('k:p:' + p.id, {title: p.name, token: p.access_token, ig: ig.id || '', igName: ig.username || ''});
     }
   } catch (e) {
-    return told_(e);
+    const t = told_(e);
+    for (const s of [secret, short]) if (s && t.d) t.d = t.d.split(s).join('[hidden]');
+    return t;
   }
 }
 
@@ -837,7 +841,9 @@ function setSB(page, off) {
 function refuseMeta_(a) {
   let e = {};
   try {
-    e = JSON.parse(a.r.getContentText()).error || {};
+    const d = JSON.parse(a.r.getContentText());
+    e = d.error || {};
+    if (d.debug_info) e = {code: d.debug_info.retriable === false ? 100 : 2, message: d.debug_info.message};  // the upload address answers like this
   } catch (x) { /* no JSON in the answer */ }
   const d = [a.s, e.code, e.error_subcode, e.error_user_msg || e.message].filter(Boolean).join(' ');
   const say = (kind, c, min, sure) => { throw Object.assign(new Fault(kind, c, d, min), {sure}); };
@@ -857,13 +863,14 @@ function graph_(path, key, form, base) {
 }
 
 /** Our rules 8 and 12 and Meta's limits for a text. */
-const LINK = /https?:|www\.|[a-z0-9-]\.(com|org|net|in|co|io|me|tv|be|ly|gl|gg|to|ai|app|dev|info|biz|xyz|shop|store|online|site|website|live|link|page|club|blog|news|tech|bd|uk|edu|gov|ভারত|भारत)(?![\p{L}\p{M}\d])|[a-z0-9-]\.[a-z]{2,}\/\S/iu;
+const LINKS = [/https?:|www\.|[a-z0-9-]\.(com|org|net|info|biz|xyz|shop|store|online|site|website|live|link|page|club|blog|news|tech|app|dev|edu|gov|ভারত|भारत)(?![\p{L}\p{M}\d])|[a-z0-9-]\.[a-z]{2,}\/\S/iu,
+  /[A-Za-z0-9-]\.(in|co|io|me|tv|be|ly|gl|gg|to|ai|bd|uk|IN|CO|IO)(?![\p{L}\p{M}\d])/u];
 function caption_(s) {
   const bad = [];
   if (!s) bad.push('caption_none');
   if (s.length > 2200) bad.push('caption_long');
   if ((s.match(/[#＃][\p{L}\p{M}\d_]/gu) || []).length > 5) bad.push('caption_tags');
-  if (LINK.test(s)) bad.push('caption_link');
+  if (LINKS.some(l => l.test(s))) bad.push('caption_link');
   if (/\bsubscribe\b|সাবস্ক্রাইব|सब्सक्राइब/i.test(s)) bad.push('caption_subscribe');
   return bad.map(c => ({c}));
 }
@@ -1019,6 +1026,7 @@ function wait_(job, clear) {
 /** Box (Meta: container), film, wait, publish once. Until the last step nothing can be seen, so everything before it may be done afresh. */
 function instagram_(f, plan, job, keep, id, from) {
   afresh_(plan, job, keep);
+  if (job.mem.half) job.mem = {};  // a run was ended while a piece was on its way: nobody knows what Instagram has, and nothing of it can be seen
   const mem = job.mem, ledger = ledger_(plan.to, f);
   const state = (box, key) => graph_(box + '?fields=status_code,status', key);
   const again = (c, d, min) => {
@@ -1078,15 +1086,21 @@ function instagram_(f, plan, job, keep, id, from) {
     const end = (f.size <= 3 * PIECE ? f.size : Math.min(mem.pos + PIECE, f.size)) - 1, blob = bite_(f, mem.pos, end);
     held_(id);
     if (end === f.size - 1) still_(f);
+    mem.half = true;
+    keep();
     try {
       const a = call_('post', RUPLOAD + mem.box, {door: 'meta', key, scheme: 'OAuth', blob, headers: {offset: String(mem.pos), file_size: String(f.size)}});
       if (a.s !== 200) refuseMeta_(a);
       if (a.json().success === false) throw new Fault('later', 'busy');
     } catch (e) {
       if (e.c === 'meta_ended') throw e;
+      if (e.kind === 'later' && f.size <= 3 * PIECE) {
+        job.mem = {};
+        throw e;
+      }
       again(f.size > 3 * PIECE ? 'ig_big' : 'meta_rejected', e.d);
     }
-    mem.pos = end + 1;
+    Object.assign(mem, {pos: end + 1, half: false});
     job.pos = mem.pos;
     keep();
   }
@@ -1122,6 +1136,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-s
 button,select{font:inherit;min-height:46px;padding:8px 16px;border-radius:10px;border:1px solid var(--l);background:var(--c);color:var(--t);cursor:pointer}
 button.y{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}button:disabled{opacity:.5}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}a{color:var(--g)}progress{width:100%;height:10px}
+summary{cursor:pointer;min-height:32px}label{display:block;margin:12px 0}input,textarea{display:block;width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--l);background:var(--b);color:var(--t)}textarea{min-height:90px}code{font-size:14px;user-select:all}
 </style></head><body><main><header><h1>Auto Upload</h1><select id="lang" aria-label="Language"><option value="bn">বাংলা</option><option value="en">English</option><option value="hi">हिन्दी</option></select></header>
 <div id="app" aria-live="polite" class="m">...</div></main><script>
 var W={
@@ -1132,36 +1147,46 @@ yes_private:['হ্যাঁ, private হিসেবে তুলুন','Yes,
 no:['না','No','नहीं'],stop:['এটা থামান','Stop this one','इसे रोकें'],again:['আবার চেষ্টা','Try again','फिर कोशिश'],skip:['কভার ছাড়াই শেষ করুন','Finish without the cover','बिना कवर पूरा करें'],resend:['ওখানে নেই, নতুন করে জিজ্ঞেস করুন','It is not there, ask me afresh','वहाँ नहीं है, नए सिरे से पूछें'],
 channel:['চ্যানেল','Channel','चैनल'],title:['শিরোনাম','Title','शीर्षक'],desc:['বিবরণ','Description','विवरण'],tags:['ট্যাগ','Tags','टैग'],cat:['বিভাগ','Category','श्रेणी'],lists:['প্লেলিস্ট','Playlists','प्लेलिस्ट'],who:['কে দেখবে','Who sees it','कौन देखेगा'],when:['কখন','When','कब'],cover:['কভার','Cover','कवर'],kids:['বাচ্চাদের জন্য','Made for kids','बच्चों के लिए'],ai:['আসলের মতো AI দৃশ্য','Realistic AI content','असली जैसा AI'],size:['ভিডিও','Video','वीडियो'],lang:['ভাষা','Language','भाषा'],
 p_private:['শুধু আপনি (private)','Only you (private)','सिर्फ़ आप (private)'],p_public:['সবাই (public)','Everyone (public)','सब (public)'],p_unlisted:['লিংক থাকলে (unlisted)','Anyone with the link (unlisted)','लिंक वाले (unlisted)'],y:['হ্যাঁ','Yes','हाँ'],n:['না','No','नहीं'],q:['বলা হয়নি','Not stated','नहीं बताया'],none:['নেই','None','नहीं'],now:['তোলা শেষ হলেই','As soon as it is ready','अपलोड होते ही'],
-no_json:['বিবরণের .json ফাইল নেই, তাই শিরোনাম ফাইলের নাম থেকে নেওয়া।','No .json file, so the title is the file name.','.json फ़ाइल नहीं है, इसलिए शीर्षक फ़ाइल का नाम है।'],no_cover:['কভার ছবি দেওয়া নেই।','No cover picture.','कवर तस्वीर नहीं है।'],others_off:['Facebook আর Instagram এখনও চালু হয়নি, শুধু YouTube যাবে।','Facebook and Instagram are not built in yet, only YouTube is sent.','Facebook और Instagram अभी चालू नहीं, सिर्फ़ YouTube जाएगा।'],changed:['আগের উত্তরের পরে লেখা, ভিডিও বা কভার বদলেছে। আবার দেখুন।','Text, film or cover changed after your answer. Please look again.','आपके जवाब के बाद कुछ बदला है। फिर देखें।'],refusedbyyou:['আপনি "না" বলেছেন','You said no','आपने "नहीं" कहा'],
+no_json:['বিবরণের .json ফাইল নেই, তাই শিরোনাম ফাইলের নাম থেকে নেওয়া।','No .json file, so the title is the file name.','.json फ़ाइल नहीं है, इसलिए शीर्षक फ़ाइल का नाम है।'],no_cover:['কভার ছবি দেওয়া নেই।','No cover picture.','कवर तस्वीर नहीं है।'],changed:['আগের উত্তরের পরে লেখা, ভিডিও বা কভার বদলেছে। আবার দেখুন।','Text, film or cover changed after your answer. Please look again.','आपके जवाब के बाद कुछ बदला है। फिर देखें।'],refusedbyyou:['আপনি "না" বলেছেন','You said no','आपने "नहीं" कहा'],
 waiting:['উত্তর নেওয়া হয়েছে','Answer taken','जवाब ले लिया'],soon:['একটু পরে নিজেই আবার চেষ্টা করবে','It tries again by itself','थोड़ी देर में खुद कोशिश करेगा'],sending:['পাঠানো হচ্ছে','Sending','भेजा जा रहा है'],playlist:['প্লেলিস্টে রাখা হচ্ছে','Adding to the playlist','प्लेलिस्ट में जोड़ रहा है'],opening:['প্রকাশের ব্যবস্থা হচ্ছে','Setting who sees it','दिखाने की तैयारी'],processing:['YouTube ভিডিওটা তৈরি করছে','YouTube is preparing the video','YouTube वीडियो तैयार कर रहा है'],looking:['ভিডিওটা পৌঁছেছে কি না দেখা হচ্ছে','Checking whether it arrived','पहुँचा या नहीं, देख रहा है'],held:['থামানো হচ্ছে','Stopping','रुक रहा है'],
 done_private:['YouTube-এ গেছে, private','On YouTube, private','YouTube पर, private'],done_planned:['YouTube-এ গেছে, সময় ঠিক করা','On YouTube, planned','YouTube पर, समय तय'],done_public:['YouTube-এ সবাই দেখছে','On YouTube, public','YouTube पर, public'],done_unlisted:['YouTube-এ গেছে, unlisted','On YouTube, unlisted','YouTube पर, unlisted'],
 net:['সংযোগ কেটে গেছে','The connection broke','कनेक्शन टूटा'],busy:['Google এখন ব্যস্ত','Google is busy','Google व्यस्त है'],limit:['YouTube-এর আজকের সীমা শেষ','YouTube\'s limit for today is used up','YouTube की आज की सीमा खत्म'],google_limit:['Google-এর আজকের সীমা শেষ','Google\'s limit for today is used up','Google की आज की सीमा खत्म'],permission:['অনুমতি নেই বা শেষ হয়েছে। Apps Script-এ start আবার চালিয়ে সব অনুমতি দিন।','Permission is missing. Run start again in Apps Script and allow everything.','अनुमति नहीं है। Apps Script में start फिर चलाएँ और सब अनुमति दें।'],
 refused:['YouTube বা Drive রাজি হয়নি','YouTube or Drive refused','YouTube या Drive ने मना किया'],address:['অচেনা ঠিকানা, তাই থেমেছে','Unknown address, so it stopped','अनजान पता, इसलिए रुका'],no_folder:['Auto Upload ফোল্ডারটা নেই। start আবার চালান।','The Auto Upload folder is gone. Run start again.','Auto Upload फ़ोल्डर नहीं है। start फिर चलाएँ।'],not_started:['Apps Script-এ start এখনও চালানো হয়নি।','start was not run yet in Apps Script.','Apps Script में start अभी नहीं चला।'],strange_file:['এই ফাইলটা চিনি না','Unknown file','अनजान फ़ाइल'],film_changed:['ভিডিওটা মাঝপথে বদলে গেছে','The film was changed midway','वीडियो बीच में बदल गया'],same_name:['একই নামের একাধিক ফাইল আছে। একটা রাখুন।','Several files have the same name. Keep one.','एक ही नाम की कई फ़ाइलें हैं। एक रखें।'],bad_json:['.json ফাইলে ভুল আছে','The .json file has a mistake','.json फ़ाइल में गलती है'],field:['.json-এর এই ঘরটা ঠিক নয় বা বাকি','This entry is wrong or missing','यह जगह गलत या खाली है'],time_over:['দেওয়া সময় পেরিয়ে গেছে। নতুন সময় লিখুন।','The time has passed. Write a new one.','समय निकल गया। नया समय लिखें।'],tired:['৩০ বার চেষ্টা করেও হয়নি','It failed 30 times','30 बार कोशिश नाकाम'],gone:['কাজের মাঝে ভিডিওটা ফোল্ডার থেকে সরানো হয়েছে। YouTube-এ দেখুন।','The film was removed from the folder midway. Look on YouTube.','वीडियो बीच में हटा दिया गया। YouTube पर देखें।'],inside:['টুলের ভেতরের ভুল। আমাকে জানান।','A fault in the tool. Tell me.','टूल में गड़बड़ी। मुझे बताएँ।'],
-no_channel:['এই Google অ্যাকাউন্টে YouTube চ্যানেল পাওয়া যায়নি','No YouTube channel on this Google account','इस Google खाते में YouTube चैनल नहीं मिला'],many_channels:['একাধিক চ্যানেল এসেছে, তাই সব থেমেছে','Several channels answered, so everything stopped','कई चैनल मिले, इसलिए सब रुका'],wrong_channel:['ভুল চ্যানেল! সব থামানো হয়েছে।','Wrong channel! Everything is stopped.','गलत चैनल! सब रोक दिया।'],yt_rejected:['YouTube ভিডিওটা নেয়নি','YouTube did not accept the video','YouTube ने वीडियो नहीं लिया'],yt_slow:['YouTube এক দিনেও ভিডিওটা তৈরি করেনি','YouTube did not finish it within a day','YouTube ने एक दिन में भी तैयार नहीं किया'],cover_refused:['ভিডিও গেছে, কভারটা YouTube নেয়নি','The video is there, the cover was refused','वीडियो गया, कवर नहीं लिया'],not_open:['YouTube বলা মতো প্রকাশ করেনি। ওখানে দেখুন।','YouTube did not set it as asked. Look there.','YouTube ने कहे मुताबिक नहीं किया। वहाँ देखें।'],not_private:['ভিডিওটা private নেই! YouTube-এ এখনই দেখুন।','The video is not private! Look on YouTube now.','वीडियो private नहीं है! अभी YouTube पर देखें।'],lost:['ভিডিওটা পৌঁছেছে কি না জানা যায়নি। YouTube Studio-তে দেখুন।','It is not known whether it arrived. Look in YouTube Studio.','पता नहीं पहुँचा या नहीं। YouTube Studio में देखें।'],sent_before:['এই একই ভিডিও আগেই এই চ্যানেলে গেছে','This same film already went to this channel','यही वीडियो पहले ही जा चुका है'],same_title:['এই নামের ভিডিও চ্যানেলে আগে থেকেই আছে','A video with this title is already there','इस नाम का वीडियो पहले से है'],you:['','','']};
+no_channel:['এই Google অ্যাকাউন্টে YouTube চ্যানেল পাওয়া যায়নি','No YouTube channel on this Google account','इस Google खाते में YouTube चैनल नहीं मिला'],many_channels:['একাধিক চ্যানেল এসেছে, তাই সব থেমেছে','Several channels answered, so everything stopped','कई चैनल मिले, इसलिए सब रुका'],wrong_channel:['ভুল চ্যানেল! সব থামানো হয়েছে।','Wrong channel! Everything is stopped.','गलत चैनल! सब रोक दिया।'],yt_rejected:['YouTube ভিডিওটা নেয়নি','YouTube did not accept the video','YouTube ने वीडियो नहीं लिया'],yt_slow:['YouTube এক দিনেও ভিডিওটা তৈরি করেনি','YouTube did not finish it within a day','YouTube ने एक दिन में भी तैयार नहीं किया'],cover_refused:['ভিডিও গেছে, কভারটা YouTube নেয়নি','The video is there, the cover was refused','वीडियो गया, कवर नहीं लिया'],not_open:['YouTube বলা মতো প্রকাশ করেনি। ওখানে দেখুন।','YouTube did not set it as asked. Look there.','YouTube ने कहे मुताबिक नहीं किया। वहाँ देखें।'],not_private:['ভিডিওটা private নেই! YouTube-এ এখনই দেখুন।','The video is not private! Look on YouTube now.','वीडियो private नहीं है! अभी YouTube पर देखें।'],lost:['ভিডিওটা পৌঁছেছে কি না জানা যায়নি। YouTube Studio-তে দেখুন।','It is not known whether it arrived. Look in YouTube Studio.','पता नहीं पहुँचा या नहीं। YouTube Studio में देखें।'],sent_before:['এই একই ভিডিও আগেই এই চ্যানেলে গেছে','This same film already went to this channel','यही वीडियो पहले ही जा चुका है'],same_title:['এই নামের ভিডিও চ্যানেলে আগে থেকেই আছে','A video with this title is already there','इस नाम का वीडियो पहले से है'],you:['','',''],
+page:['পেজ','Page','पेज'],account:['অ্যাকাউন্ট','Account','खाता'],caption:['ক্যাপশন','Caption','कैप्शन'],ailabel:['AI লেবেল','AI label','AI लेबल'],p_hidden:['শুধু পেজের লোকেরা (অপ্রকাশিত)','Only people of the page (unpublished)','सिर्फ़ पेज के लोग (अप्रकाशित)'],yes_hidden:['হ্যাঁ, অপ্রকাশিত রেখে তুলুন','Yes, upload unpublished','हाँ, अप्रकाशित अपलोड करें'],planned:['সময়ের অপেক্ষায়','Waiting for its time','समय का इंतज़ार'],
+done_facebook:['Facebook-এ সবাই দেখছে','On Facebook, public','Facebook पर, public'],done_facebook_hidden:['Facebook-এ গেছে, অপ্রকাশিত','On Facebook, unpublished','Facebook पर, अप्रकाशित'],done_instagram:['Instagram-এ সবাই দেখছে','On Instagram, public','Instagram पर, public'],
+not_connected:['এই চ্যানেল, পেজ বা অ্যাকাউন্ট জোড়া নেই','This channel, page or account is not connected','यह चैनल, पेज या खाता जुड़ा नहीं है'],no_facebook:['Facebook পেজ এখনও জোড়া হয়নি, বা একাধিক আছে','No Facebook page is connected, or there are several','Facebook पेज जुड़ा नहीं, या कई हैं'],no_instagram:['Instagram এখনও জোড়া হয়নি, বা একাধিক আছে','No Instagram account is connected, or there are several','Instagram जुड़ा नहीं, या कई हैं'],
+caption_none:['ক্যাপশন নেই','The caption is missing','कैप्शन नहीं है'],caption_long:['ক্যাপশন ২২০০ অক্ষরের বেশি','The caption is over 2200 letters','कैप्शन 2200 अक्षर से लंबा'],caption_tags:['পাঁচটার বেশি হ্যাশট্যাগ','More than five hashtags','पाँच से ज़्यादा हैशटैग'],caption_link:['ক্যাপশনে বাইরের লিংক আছে','The caption has an outside link','कैप्शन में बाहरी लिंक है'],caption_subscribe:['ক্যাপশনে "subscribe" আছে। এখানে "follow" লিখুন।','The caption says subscribe. Here it is follow.','कैप्शन में "subscribe" है। यहाँ "follow" लिखें।'],
+fb_ai:['Facebook-এ AI লেবেল এখান থেকে বসে না। ওখানে নিজে বসান।','The AI label cannot be set on Facebook from here. Set it there by hand.','Facebook पर AI लेबल यहाँ से नहीं लगता। वहाँ खुद लगाएँ।'],no_length:['ভিডিওর দৈর্ঘ্য মাপা যায়নি (৩ সেকেন্ড থেকে ১৫ মিনিট হতে হবে)।','The length is not known (it must be 3 seconds to 15 minutes).','लंबाई पता नहीं (3 सेकंड से 15 मिनट चाहिए)।'],not_upright:['ভিডিওটা খাড়া ৯:১৬ নয়।','The video is not upright 9:16.','वीडियो खड़ा 9:16 नहीं है।'],ig_length:['Reel ৩ সেকেন্ড থেকে ১৫ মিনিটের হতে হবে','A reel must be 3 seconds to 15 minutes','Reel 3 सेकंड से 15 मिनट का हो'],ig_big:['৪৮ MB-র বড়। Instagram টুকরো করে নেয় কি না পরীক্ষা হয়নি; না নিলে ছোট করুন।','Over 48 MB. Whether Instagram takes it in pieces is untested; if not, make it smaller.','48 MB से बड़ा। टुकड़ों में लेगा या नहीं, जाँचा नहीं; न ले तो छोटा करें।'],
+wrong_page:['ভুল পেজ বা অ্যাকাউন্ট! সব থামানো হয়েছে।','Wrong page or account! Everything is stopped.','गलत पेज या खाता! सब रोक दिया।'],meta_ended:['Meta-র চাবি শেষ হয়েছে। আবার জুড়ুন।','The key of Meta has ended. Connect again.','Meta की चाबी खत्म। फिर जोड़ें।'],meta_rights:['Meta-র এই অনুমতি বাকি','Permission of Meta is missing','Meta की अनुमति बाकी'],meta_rejected:['Meta ভিডিওটা নেয়নি','Meta did not accept the video','Meta ने वीडियो नहीं लिया'],meta_slow:['পাঠানো হয়েছে, কিন্তু Meta এখনও দেখায়নি। ওখানে দেখুন।','Sent, but Meta does not show it yet. Look there.','भेजा गया, पर Meta अभी नहीं दिखा रहा। वहाँ देखें।'],cover_or_film:['Meta কভার বা ভিডিও নেয়নি','Meta refused the cover or the video','Meta ने कवर या वीडियो नहीं लिया'],sign_ended:['এই চ্যানেলের সাইন-ইন শেষ হয়েছে। আবার জুড়ুন।','The sign-in of this channel has ended. Connect it again.','इस चैनल का साइन-इन खत्म। फिर जोड़ें।'],
+addyt:['আরেকটা YouTube চ্যানেল জুড়ুন','Add another YouTube channel','एक और YouTube चैनल जोड़ें'],addmeta:['Facebook আর Instagram জুড়ুন','Connect Facebook and Instagram','Facebook और Instagram जोड़ें'],addsb:['SBPOST ফাইল পাঠানো','Send the SBPOST files','SBPOST फ़ाइलें भेजना'],save:['সেভ করুন','Save','सेव करें'],remove:['সরান','Remove','हटाएँ'],back:['এই ঠিকানাটা Google Cloud-এ বসান:','Put this address into Google Cloud:','यह पता Google Cloud में डालें:'],json:['নামানো JSON ফাইলের পুরো লেখা এখানে বসান','Paste the whole downloaded JSON file here','डाउनलोड की JSON फ़ाइल का पूरा पाठ यहाँ डालें'],signin:['Google খুলে চ্যানেল বাছুন','Open Google and choose the channel','Google खोलकर चैनल चुनें'],appid:['App ID','App ID','App ID'],secret:['App secret','App secret','App secret'],token:['Access token','Access token','Access token'],
+client_file:['এটা "Web application"-এর JSON ফাইল নয়','This is not the JSON file of a "Web application"','यह "Web application" की JSON फ़ाइल नहीं है'],client_address:['Google Cloud-এ ওপরের ঠিকানাটা বসানো নেই','The address above is not in Google Cloud yet','ऊपर का पता Google Cloud में नहीं है'],meta_fields:['তিনটে ঘর ঠিক করে ভরুন','Fill in the three fields','तीनों जगह ठीक से भरें'],no_page:['কোনো পেজ পাওয়া যায়নি','No page was found','कोई पेज नहीं मिला'],done:['হয়েছে','Done','हो गया'],
+sbwarn:['আগে পুরোনো পোস্ট করার কাজটা বন্ধ করুন, নইলে দুবার যেতে পারে। এখনকার পরের সময়ের ফাইলই শুধু নেওয়া হবে, প্রতিটায় আপনার উত্তর লাগবে।','First switch off the old posting job, or posts may go twice. Only files timed after now are taken, each after your answer.','पहले पुराना पोस्ट करने वाला काम बंद करें, वरना दो बार जा सकता है। सिर्फ़ अब के बाद के समय वाली फ़ाइलें ली जाएँगी, हर एक पर आपका जवाब चाहिए।'],sbon:['পুরোনোটা বন্ধ করেছি, চালু করুন','The old one is off, switch on','पुराना बंद है, चालू करें'],sboff:['বন্ধ করুন','Switch off','बंद करें']};
+var P={youtube:'YouTube',facebook:'Facebook',instagram:'Instagram'};
 var L=0,S,busy=false,pressed={},app=document.getElementById('app'),sel=document.getElementById('lang');
 function w(k){var x=Object.prototype.hasOwnProperty.call(W,k)?W[k][L]:k;return x}
 function el(tag,text,cls){var e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 function call(f,args,ok){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(){busy=false;app.prepend(el('p',w('net')+'. '+w('soon'),'bad'))});r[f].apply(r,args||[])}
-function link(t,u){var a=el('a',t);if(/^https:\/\/(youtu\.be|drive\.google\.com)\//.test(u)){a.href=u;a.rel='noopener'}return a}
+function link(t,u){var a=el('a',t);if(/^https:\/\/(youtu\.be|drive\.google\.com|accounts\.google\.com|www\.facebook\.com|www\.instagram\.com)\//.test(u)){a.href=u;a.rel='noopener'}return a}
 function btn(t,cls,f){var b=el('button',t,cls);b.type='button';b.onclick=function(){b.disabled=true;f()};return b}
 function time(t){return new Date(t).toLocaleString([ 'bn-IN','en-IN','hi-IN'][L],{dateStyle:'medium',timeStyle:'short'})}
 function fault(x){return el('p',w(x.c)+(x.d?': '+x.d:''),'bad')}
 function press(j,what){pressed[j.id]=1;call('act',[j.id,what,j.plan?j.plan.hash:''],function(){load();work()})}
 function card(j){
- var c=el('div',undefined,'card'),p=j.plan,row=el('div',undefined,'row');c.append(el('b',j.name));
+ var c=el('div',undefined,'card'),p=j.plan,row=el('div',undefined,'row');c.append(el('span',P[j.place],'m'),el('b',j.name));
  if(j.note)c.append(el('p',w(j.note),'bad'));
  if(j.state=='go'){c.append(el('p',w(j.stage||'waiting')+(j.done&&j.stage=='sending'?' '+j.done+'%':'')+(j.next>S.now?'. '+w('soon'):''),'m'));if(j.stage=='sending'){var g=el('progress');g.max=100;g.value=j.done;c.append(g)}row.append(btn(w('stop'),'',function(){press(j,'no')}))}
- else if(j.state=='stop'){c.append(fault(j.fault));if(j.link)c.append(link('YouTube',j.link));row.append(btn(w('again'),'y',function(){press(j,'again')}));if(j.fault.c=='cover_refused'||j.fault.c=='yt_slow')row.append(btn(w('skip'),'',function(){press(j,'skip')}));if(/^(lost|same_title|sent_before)$/.test(j.fault.c))row.append(btn(w('resend'),'',function(){press(j,'resend')}))}
+ else if(j.state=='stop'){c.append(fault(j.fault));if(j.link)c.append(link(P[j.place],j.link));row.append(btn(w('again'),'y',function(){press(j,'again')}));if(/^(cover_refused|yt_slow|cover_or_film)$/.test(j.fault.c))row.append(btn(w('skip'),'',function(){press(j,'skip')}));if(/^(lost|same_title|sent_before)$/.test(j.fault.c))row.append(btn(w('resend'),'',function(){press(j,'resend')}))}
  else if(j.state=='no'){c.append(el('p',w('refusedbyyou'),'m'));row.append(btn(w('again'),'',function(){press(j,'again')}))}
  (j.bad||p&&p.bad||[]).forEach(function(x){c.append(fault(x))});
- if(j.state=='wait'&&p&&!p.none){
+ if(j.state=='wait'&&p){
   p.notes.forEach(function(x){c.append(el('p',w(x),'m'))});
   var d=el('dl'),a=function(k,v){if(v!==''){d.append(el('dt',w(k)),el('dd',v))}},t=function(v){return w(v===null?'q':v?'y':'n')};
-  a('channel',(p.channelName?p.channelName+' ':'')+'('+p.channel+')');a('title',p.title);a('who',w('p_'+p.privacy));if(p.privacy!='private')a('when',p.at?time(p.at):w('now'));a('desc',p.description);a('tags',p.tags.join(', '));a('cat',p.category);a('lists',p.playlists.join(', '));a('lang',p.language);a('cover',p.cover?p.cover.name:w('none'));a('kids',t(p.kids));a('ai',t(p.ai));
+  a({youtube:'channel',facebook:'page',instagram:'account'}[j.place],(p.channelName?p.channelName+' ':'')+(p.channel?'('+p.channel+')':w('none')));a('title',p.title||'');a('who',w('p_'+p.privacy));if(p.privacy!='private')a('when',p.at?time(p.at):w('now'));if(j.place=='youtube'){a('desc',p.description);a('tags',p.tags.join(', '));a('cat',p.category);a('lists',p.playlists.join(', '));a('lang',p.language);a('kids',t(p.kids));a('ai',t(p.ai))}else{a('caption',p.caption);a('ailabel',t(p.ai))}a('cover',p.cover?p.cover.name:w('none'));
   d.append(el('dt',w('size')));var s=el('dd');s.append(link(j.name,j.film),' '+(p.size/1048576).toFixed(1)+' MB, '+p.film.slice(0,8));d.append(s);c.append(d);
   if(!p.bad.length)row.append(btn(w('yes_'+(p.at?'planned':p.privacy)),'y',function(){press(j,'yes')}));
   row.append(btn(w('no'),'',function(){press(j,'no')}));
- }else if(j.state=='wait'&&p&&p.none)p.notes.forEach(function(x){c.append(el('p',w(x),'m'))});
+ }
  if(j.act||pressed[j.id]){row.textContent='';row.append(el('span',w('waiting'),'m'))}
  c.append(row);return c}
 function draw(s){S=s;pressed={};L=['bn','en','hi'].indexOf(s.lang);sel.value=s.lang;document.documentElement.lang=s.lang;app.textContent='';app.className='';
@@ -1173,11 +1198,23 @@ function draw(s){S=s;pressed={};L=['bn','en','hi'].indexOf(s.lang);sel.value=s.l
  part('look',of(['stop']));part('ask',of(['wait']));part('work',of(['go']));
  if(!of(['stop','wait','go']).length)app.append(el('p',w('nothing'),'m'));
  if(s.folder)app.append(link(w('folder'),'https://drive.google.com/drive/folders/'+encodeURIComponent(s.folder)));
- app.append(el('h2',w('place')));var h=el('div',undefined,'card');h.append(el('b','YouTube'));h.append(el('span',s.channel?s.channel.title+' ('+s.channel.id+')':w('none'),'m'));app.append(h);
+ app.append(el('h2',w('place')));var h=el('div',undefined,'card'),put=function(t,kind,id){var q=el('p',t+' ');if(kind)q.append(btn(w('remove'),'',function(){call('disconnect',[kind,id],load)}));h.append(q)};
+ Object.keys(s.conn.channels).forEach(function(i){var x=s.conn.channels[i];put('YouTube: '+x.title+' ('+i+')',x.built?'':'c',i)});
+ Object.keys(s.conn.pages).forEach(function(i){var x=s.conn.pages[i];put('Facebook: '+x.title+' ('+i+')'+(x.ig?', Instagram: @'+x.igName:''),'p',i)});
+ if(!h.firstChild)h.append(el('span',w('none'),'m'));app.append(h);more(s);
  part('refusedbyyou',of(['no']));
- if(s.log.length){app.append(el('h2',w('past')));var u=el('div',undefined,'card');s.log.forEach(function(x){var q=el('p',time(x.t)+' · '+x.n+' · '+w(x.c)+' ','m');if(x.l)q.append(link('YouTube','https://youtu.be/'+x.l));u.append(q)});app.append(u)}}
+ if(s.log.length){app.append(el('h2',w('past')));var u=el('div',undefined,'card');s.log.forEach(function(x){var q=el('p',time(x.t)+' · '+x.n+' · '+w(x.c)+' ','m');if(x.l)q.append(link('↗',/^https/.test(x.l)?x.l:'https://youtu.be/'+x.l));u.append(q)});app.append(u)}}
+function box(k,fill){var d=el('details',undefined,'card');d.append(el('summary',w(k)));d.ontoggle=function(){if(d.open&&!d.full){d.full=1;fill(d)}};app.append(d)}
+function field(d,k,area,hid){var l=el('label',w(k)),i=el(area?'textarea':'input');if(hid)i.type='password';i.autocomplete='off';i.spellcheck=false;l.append(i);d.append(l);return i}
+function result(d,f){return function(x){if(x){d.append(fault(x));d.querySelectorAll('button').forEach(function(b){b.disabled=false})}else{document.activeElement.blur();f()}}}
+function more(s){
+ box('addyt',function(d){call('channelLink',[],function(x){
+  if(x.link){var p=el('p');p.append(link(w('signin'),x.link));d.append(p);return}
+  d.append(el('p',w('back')),el('code',x.back));var i=field(d,'json',1);d.append(btn(w('save'),'y',function(){var v=i.value;i.value='';call('saveClient',[v],result(d,load))}))})});
+ box('addmeta',function(d){var a=field(d,'appid'),b=field(d,'secret',0,1),c=field(d,'token',0,1);d.append(btn(w('save'),'y',function(){var v=[a.value.trim(),b.value.trim(),c.value.trim()];b.value=c.value='';call('connectMeta',v,result(d,load))}))});
+ var n=Object.keys(s.conn.pages);if(n.length)box('addsb',function(d){if(s.sb&&s.sb.on){d.append(btn(w('sboff'),'',function(){call('setSB',[''],load)}));return}d.append(el('p',w('sbwarn'),'bad'));n.forEach(function(i){d.append(btn(w('sbon')+': '+s.conn.pages[i].title,'',function(){call('setSB',[i,true],load)}))})})}
 function load(){call('pageState',[],draw)}
 function work(){if(busy)return;busy=true;call('go',[],function(r){busy=false;load();if(r&&(r.more||r.busy))setTimeout(work,r.busy?15000:500)})}
 sel.onchange=function(){call('setLang',[sel.value],load)};
-load();work();setInterval(function(){if(!document.hidden&&!app.contains(document.activeElement))load()},20000);
+load();work();setInterval(function(){if(!document.hidden&&!app.contains(document.activeElement)&&!app.querySelector('details[open]'))load()},20000);
 </script></body></html>`;
