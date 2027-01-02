@@ -15,6 +15,7 @@ Kept by `ceo`. Public: no amounts earned, buyers or account details. Updated 202
 | Activity book, Bengali | lead of the session | **being redesigned, waiting for the owner's word on the samples** | not understandable for a child; old kit out of date |
 | YouTube earning, Sundarban channel | `owner-checks` | waiting for the owner | picture of Studio > Earn; rules change on 1 February |
 | Channels without the uploading trial from 11 January | `channel-manager`, `finance-manager` | to do by 5 January | free bridge: planned times in the platforms' own pages |
+| Everyday prompts tool, three languages | `simple-tester`, `product-checker` | made; 30 jobs each, passes our own browser test | tried on a real phone and in two AI chats; a Hindi reader; price. Brief 7 |
 | Automation: uploads to three places, no-code page | `automation-builder` | being tested | then the owner connects YouTube first |
 
 ## Next
