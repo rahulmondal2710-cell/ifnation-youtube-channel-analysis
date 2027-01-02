@@ -88,5 +88,8 @@ Known here only from the thumbnails in `docs/shorts_thumbs/` (81 long videos in 
 - One Sundarban long video (`M6XeW8xW3Qk`) and one Short (`hCF9wNbV4Ko`) have the same thumbnail words: "এই খাঁচায় কী পড়ল?". "What came up?" is used very often.
 - Three series of seven parts are planned on three channels within seven weeks. Each needs its own kind of plot, not only its own subject.
 
+## Print shop bundle
+- 2027-01-02, print kit pack 01: 12 visiting cards (tailor, electrician, sweets, mobile repair, parlour, kirana, dental, coaching, taxi, photo, furniture, nursery), Hindi/English/Bengali; PSD, SVG, PDF; not on sale.
+
 ## Not seen
 The channels themselves, the private series plans, Facebook and Instagram posts, and files on the owner's computer. The other branches on this computer add no product or video; `claude/eager-meitner-tijhpz` only adds Facebook and Instagram chores and agents.
