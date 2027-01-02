@@ -7,7 +7,7 @@ Put in order on 2027-01-02 at the owner's request. Kept by `ceo`. One lead for e
 | Department | Lead | Team |
 | --- | --- | --- |
 | 1. YouTube | `youtube-manager` | Channels: `sundarban-manager`, `what-if-manager`, `bhaktir-pradip`. Making: `channel-manager` (plans What If videos), `topic-picker`, `story-writer`, `video-maker`, `thumbnail-maker`, `seo-ranker`, `uploader`. Care: `channel-analyst`, `channel-doctor`, `owner-checks` |
-| 2. Facebook, Instagram, comments | `facebook-manager` | `comment-manager` (YouTube comments too) |
+| 2. Facebook, Instagram, comments | `facebook-manager` | `instagram-manager` (daily work), `instagram-analyst` (finds faults and sees them through), `facebook-doctor` (health of the page), `comment-manager` (YouTube comments too) |
 | 3. Website | `website-manager` | `shopify-keeper` (store texts and list before opening), `shop-website`, `platform-builder`, `order-keeper` (payment, delivery, buyers) |
 | 4. Products | `shop-manager` | Deciding: `product-manager`, `research-lead`, `topic-finder-learning`, `topic-finder-work`, `topic-finder-life`, `product-scout`, `india-sales-watcher`, `world-sales-watcher`, `shop-analyst`. Making: `product-maker`, `app-maker`, `printable-maker`, `audiobook-maker`, `template-maker`, `english-teacher`. To order: `service-manager`, `customer-site-maker` |
 | 5. Print shop packs | `print-manager` | `print-designer` (one per pack), `print-tester`; `template-maker` keeps the engine |
