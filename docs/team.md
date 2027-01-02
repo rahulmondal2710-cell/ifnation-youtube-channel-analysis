@@ -13,7 +13,7 @@ Put in order on 2027-01-02 at the owner's request. Kept by `ceo`. One lead for e
 | 5. Print shop packs | `print-manager` | `print-designer` (one per pack), `print-tester`; `template-maker` keeps the engine |
 | 6. Languages | `language-editor` | `hindi-expert`, `bengali-expert`, `listing-writer` |
 | 7. Marketing and earning | `marketing-manager` | `shop-marketer`, `earning-manager` |
-| 8. Money | `finance-manager` | `bill-watcher`, `book-keeper`, `money-keeper`, `account-helper` |
+| 8. Money | `finance-manager` | `bill-watcher`, `book-keeper`, `money-keeper`, `price-keeper`, `account-helper` |
 | 9. Automation tool | `automation-builder` | `flow-maker`, `connection-keeper`, `automation-watcher` |
 | 10. Voice (on hold) | `voice-tool-builder` | `voice-director`, `voice-tester`, `voice-cloner`, `model-scout`, `voiceover-maker` |
 
