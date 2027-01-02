@@ -20,3 +20,6 @@ The owner wants a tool of their own with which they take payments.
 - Price comes from our own list, never from the address or the buyer's browser.
 - Shown before payment: full price, what is delivered and when, refund within 7 days, seller's name and contact.
 - Live only after one real payment of Rs 1 by the owner, and the owner's yes.
+
+## Joining it to Shopify (owner, 2027-01-02: "when complete, check everything, then add it to Shopify")
+Order: tests, `safety-keeper` attacks it, `rules-keeper` reads the terms, `simple-tester` buys as a first-time buyer, the owner pays Rs 1 as a trial. Each must pass. Then it is added as the manual payment method "Pay by UPI"; switching that on is a press only the owner can make.
