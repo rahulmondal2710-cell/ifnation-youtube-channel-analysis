@@ -5,7 +5,7 @@ Read from the store on 2027-01-02, about 10:35 IST. Kept by `shopify-keeper`.
 | Point | Who | State |
 | --- | --- | --- |
 | Plan | owner | Basic, done |
-| New design | lead | published; newer texts for home, contact and password page saved, waiting for the owner's yes |
+| New design | lead | published, newer texts for home, contact and password page too (2027-01-02, owner said yes) |
 | Store password | owner | still on: nobody outside can see the store |
 | Store name | owner, `originality-keeper` | "My Store"; the wished name must be checked first |
 | Payment | owner | cannot be read from here |
