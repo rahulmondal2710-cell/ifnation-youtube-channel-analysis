@@ -10,10 +10,10 @@ Source: owner's screenshot, 2027-01-01 16:23 India time. Second screenshot 16:34
 
 | Task | Target | Progress | Left | Who |
 | --- | --- | --- | --- | --- |
-| Posts | 16 | 6 | 10 | Posting job; planned if all goes well: 3 on 2 January (one delayed long video, two Shorts), 2 on 3 January. Extra posts need a yes each |
-| Stories | 14 | 0 | 14 | `facebook-stories`; publishing route not tested yet, until then the owner gets finished files |
-| Comments | 10 | 0 | 10 | `comment-manager`, from 2 January; possible only if enough people have commented |
+| Posts | 16 | 7 by our count | 9 | Posting job. Extra posts need a yes each |
+| Stories | 14 | 0 | 14 | `facebook-stories`; reading stories through the connection works (2 January); first picture waits for the owner's yes |
+| Comments | 10 | 0 | 10 | `comment-manager`; on 2 January no viewer comment was found under the newest posts |
 
-Page posts and comments not checked on 2027-01-01: Zapier's daily limit was used up (reset 05:30 India time).
+Checked on 2027-01-02, about 08:25 India time, through the connection: six videos (30 December to 1 January) and one photo (1 January, 19:14). The long honey video of 1 January was not on the page. No comments were returned for the newest posts, and no stories were live.
 
 Facebook's own hint in the same screenshot: the video about the women of the Sundarbans got about three times the views of the other recent videos.
