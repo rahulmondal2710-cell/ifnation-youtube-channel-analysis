@@ -20,7 +20,7 @@ This file is public: no files for sale, no private data, no endings of stories, 
 | Voice pack for story videos | ready spoken lines: openings, turns, endings | no person shown | English and Hindi recordings; Bengali script only | on hold |
 | Shop look | kept privately until the mark search is done | not listed here | all | direction chosen, official mark search open |
 | Prompt tool for everyday jobs | person fills blanks, the full prompt is written, copied into any AI chat; 30 jobs, 6 groups | no pictures | Bengali, Hindi, English | made, to be tried on a phone |
-| Eight tools for all ages (brief 8, 2027-01-02) | child's picture day chart; study planner with revision days; first interview practice; kitchen week; work slip for trades; wedding book; family health file; important things in big letters | own drawings for each | Bengali, Hindi, English in one file | being made |
+| Eight tools for all ages (brief 8, 2027-01-02) | child's picture day chart; study planner with revision days; first interview practice; kitchen week; work slip for trades; wedding book; family health file; important things in big letters | own drawings for each | Bengali, Hindi, English in one file | built 2027-01-02, makers' tests pass; on Shopify as drafts; not sold: product-checker, a reader per language and a real phone still to come |
 | Free pages, six | page 10 of each activity book, page 6 of each picture story | as in the books | three | drafts; page 10 in Bengali also lies in the first-sale kit |
 
 ## Shop: planned
