@@ -31,8 +31,8 @@ Our own shop page (`shop/build.mjs`) is not developed further while Shopify stan
 | Activity book, Hindi and English | | on hold, same fault as the Bengali one | the accepted new design, then a reader for each |
 | Picture story, three languages | `product-checker` | passed the check before; to be looked at again | does a child of 5 to 8 follow it? The owner sees it before anything else is done |
 | "One book in three editions" in every listing | `listing-writer` | to do | before any second edition is sold |
-| Money books, Hindi and English | `product-checker` | being checked again, 2 January | then phone and Hindi reader |
-| Video templates | `product-checker` | being checked again, 2 January | a person tries them in an editor |
+| Money books, Hindi and English | `product-checker` | failed the recheck of 2 January: cut and paste can move a debt to another person; being repaired | new check, then phone and Hindi reader |
+| Video templates | `product-checker` | files pass; licence in the zips is a draft, seller and price are blank | seller details after the owner decides; a person tries them in an editor |
 | Brief: a second script for a child who already reads | `product-manager` | to do after 5 January | first `originality-keeper` and `rules-keeper`; school rule read at its source; made only after three sales, else dropped on 14 February |
 | Payment account and written answer on AI-made books | owner, `account-helper` | waiting, no hurry | needed for the book only |
 | Free official help for tax and seller questions | `finance-manager` | to do | questions in `rules_list.md` |
