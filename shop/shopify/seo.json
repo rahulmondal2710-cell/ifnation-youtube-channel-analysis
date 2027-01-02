@@ -1,0 +1,136 @@
+{
+  "readFromStore": "2027-01-02",
+  "language": "en",
+  "products": [
+    {
+      "id": "gid://shopify/Product/10602935287994",
+      "handle": "where-did-the-ladder-go",
+      "seo": {
+        "title": "Picture Story for Kids Aged 5 to 8 (PDF and EPUB E-book)",
+        "description": "An illustrated story in Hindi, English or Bengali. 15 colour picture pages and a look-again game. An e-book for ages 5 to 8, made with AI help."
+      }
+    },
+    {
+      "id": "gid://shopify/Product/10602935451834",
+      "handle": "money-books",
+      "seo": {
+        "title": "Home Budget and Small Shop Spreadsheets (XLSX)",
+        "description": "Monthly home budget sheet, and a small shop sheet for stock, sales, costs and money owed. English and Hindi, in rupees. Not accounting or tax software."
+      }
+    },
+    {
+      "id": "gid://shopify/Product/10602935484602",
+      "handle": "story-template-pack",
+      "seo": {
+        "title": "Story Video Templates: Intro, End Screen, Thumbnails",
+        "description": "Lower thirds, a book intro, an end screen, a subscribe reminder and 4 thumbnail layouts for story videos and Shorts. MOV, WebM, MP4, PNG and SVG files."
+      }
+    },
+    {
+      "id": "gid://shopify/Product/10602935517370",
+      "handle": "everyday-prompts",
+      "seo": {
+        "title": "30 AI Prompts for Letters, Cooking, Homework and Home",
+        "description": "Fill in the blanks, then copy the prompt into your own AI chat. 30 everyday prompts in Hindi, English or Bengali. Works on a phone. No AI chat is included."
+      }
+    },
+    {
+      "id": "gid://shopify/Product/10602989551802",
+      "handle": "my-day-picture-chart",
+      "seo": {
+        "title": "Printable Daily Routine Chart for Kids, with Pictures",
+        "description": "Choose from 26 drawings, put them in order and print a picture routine chart. For children who cannot read yet. Hindi, English and Bengali in one file."
+      }
+    },
+    {
+      "id": "gid://shopify/Product/10602989617338",
+      "handle": "revise-today-study-planner",
+      "seo": {
+        "title": "12-Week Study Planner and Revision Timetable",
+        "description": "Write what you studied and see what to revise today. Topics come back after 1, 7 and 21 days. Hindi, English and Bengali. Works without internet."
+      }
+    },
+    {
+      "id": "gid://shopify/Product/10602989650106",
+      "handle": "first-interview-practice",
+      "seo": {
+        "title": "First Job Interview Practice: 30 Common Questions",
+        "description": "Practise 30 common interview questions in your own words, with notes, a timer and a one-page summary. For a first job. Hindi, English and Bengali."
+      }
+    },
+    {
+      "id": "gid://shopify/Product/10602989813946",
+      "handle": "kitchen-week",
+      "seo": {
+        "title": "Weekly Meal Planner with Shopping List: 43 Dishes",
+        "description": "Plan a week of meals and get one grocery list. 43 dishes: veg, egg, fish and meat, and you can add your own. Hindi, English and Bengali. No recipes."
+      }
+    },
+    {
+      "id": "gid://shopify/Product/10602989879482",
+      "handle": "work-slip",
+      "seo": {
+        "title": "Job Estimate Slip for Plumbers, Electricians, Tailors",
+        "description": "Write the work and the price, and let the customer agree before you start. Share the slip as a picture or print it. Not a tax invoice. Works offline."
+      }
+    },
+    {
+      "id": "gid://shopify/Product/10602989945018",
+      "handle": "wedding-book",
+      "seo": {
+        "title": "Wedding Planner: Checklist, Guest List and Budget",
+        "description": "Keep wedding jobs, guests for each ceremony, payments and gifts in one place. 25 usual jobs by week. Hindi, English and Bengali. Works without internet."
+      }
+    },
+    {
+      "id": "gid://shopify/Product/10602990010554",
+      "handle": "family-health-file",
+      "seo": {
+        "title": "Family Medical Record: Medicine List for Doctor Visits",
+        "description": "Write down medicines, readings, visits and questions, then show the doctor one page. A separate file for each person. Gives no medical advice."
+      }
+    },
+    {
+      "id": "gid://shopify/Product/10602990305466",
+      "handle": "important-things-in-big-letters",
+      "seo": {
+        "title": "Large Print Emergency Contact List for Elderly Parents",
+        "description": "Big name buttons for phone calls, where papers are kept and coming dates. Fill it in for your parents and print 3 wall pages. Hindi, English and Bengali."
+      }
+    }
+  ],
+  "pages": [
+    {
+      "id": "gid://shopify/Page/165309055162",
+      "handle": "contact",
+      "seo": {
+        "title": "Contact Us: Orders, Refunds and Website Requests",
+        "description": "Ask about a file, a refund or a one-page website for your business. Please give the product name and order number. Never send an OTP, PIN or card number."
+      }
+    },
+    {
+      "id": "gid://shopify/Page/165332746426",
+      "handle": "how-to-buy",
+      "seo": {
+        "title": "How to Buy, Download and Open Your File",
+        "description": "How to pay, download your file and open a ZIP on iPhone, Android, Windows or Mac, and what to do if the file does not open. Nothing comes by post."
+      }
+    },
+    {
+      "id": "gid://shopify/Page/165332779194",
+      "handle": "privacy-and-policy",
+      "seo": {
+        "title": "Refunds, Privacy and Use of Files in Plain Words",
+        "description": "Full price back within 7 days of paying for a file, no reason needed. How we use your details, and how refunds work for websites made to order."
+      }
+    },
+    {
+      "id": "gid://shopify/Page/165332811962",
+      "handle": "what-you-may-do",
+      "seo": {
+        "title": "What You May Do with the Files: Printing and Sharing",
+        "description": "Use the files yourself and with your family, and print your own copy at a print shop. Please do not sell them, send them on or post them online."
+      }
+    }
+  ]
+}

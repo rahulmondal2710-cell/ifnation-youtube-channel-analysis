@@ -1,0 +1,732 @@
+{
+ "ready": [
+  {
+   "resourceId": "gid://shopify/Page/165309055162",
+   "key": "title",
+   "digest": "2b5c3d26721ae9c350cf3009318b626f0fc8a90b4a2ac0ca8099c05aa849282e",
+   "value": "যোগাযোগ"
+  },
+  {
+   "resourceId": "gid://shopify/Page/165332746426",
+   "key": "title",
+   "digest": "7f2469b30362a5bab9d4c1371b0a12e7e3674a0d4e2d2a19207b65ae5122efe8",
+   "value": "কীভাবে কিনবেন"
+  },
+  {
+   "resourceId": "gid://shopify/Page/165332746426",
+   "key": "body_html",
+   "digest": "198fbafad71de3642299468897252a85da38f1ecc996eac9c69549675f1ea94c",
+   "value": "<h2>ডাউনলোড করার ফাইল</h2><ol><li><strong>আগে ভেতরটা দেখে নিন।</strong> বয়স, ভাষা আর ফাইলের ধরন মিলিয়ে নিন।</li><li><strong>চেকআউটে দাম দিন।</strong> আমরা মেসেজে বা ফোনে কখনও কার্ডের নম্বর, UPI PIN, পাসওয়ার্ড বা OTP চাই না।</li><li><strong>ফাইল ডাউনলোড করুন।</strong> ডাকে কিছু আসে না।</li><li><strong>গোলমাল হলে আমাদের লিখুন।</strong> ফাইল না পেলে বা না খুললে আমরা সাহায্য করব, নয়তো আপনি টাকা ফেরত পাবেন।</li></ol><h2>ZIP ফাইল কীভাবে খুলব?</h2><ul><li><strong>iPhone:</strong> Files অ্যাপে ZIP ফাইলটায় একবার টিপুন।</li><li><strong>Android ফোন:</strong> ফাইলের অ্যাপে সেটা খুলে Extract টিপুন।</li><li><strong>Windows কম্পিউটার:</strong> ফাইলে রাইট ক্লিক করে Extract All বেছে নিন।</li><li><strong>Mac:</strong> ফাইলে ডবল ক্লিক করুন।</li></ul><h2>ফাইল খুলছে না</h2><p>ভালো ইন্টারনেটে আর একবার ডাউনলোড করুন, কারণ মাঝপথে কেটে যাওয়া ফাইল খোলে না। তাতেও না খুললে <a href=\"/pages/contact\">আমাদের লিখুন</a>, কোন ফোন বা কম্পিউটার ব্যবহার করেন আর পর্দায় কী দেখছেন, জানান।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Page/165332779194",
+   "key": "title",
+   "digest": "3b2c5db9a6d75cea3cd649aef6ca1be6344a1aae90a63ecc9e9d2b90371ea541",
+   "value": "গোপনীয়তা ও নিয়ম"
+  },
+  {
+   "resourceId": "gid://shopify/Page/165332779194",
+   "key": "body_html",
+   "digest": "d58856128ec0f96f48628dc452611dbc4fdf433e088fb9c439b87303e5863c26",
+   "value": "<h2>আপনার তথ্য</h2><p>আপনার নাম, যোগাযোগের তথ্য আর অর্ডার আমরা শুধু এই কাজে লাগাই: আপনাকে ফাইল পাঠানো, প্রশ্নের উত্তর দেওয়া, টাকা ফেরত দেওয়া আর নিজেদের হিসাব রাখা। জানতে চাইলে বলব আমাদের কাছে আপনার কী তথ্য আছে, অথবা আইন যেখানে অনুমতি দেয়, সেখানে মুছে দেব। দয়া করে বাচ্চাদের তথ্য আমাদের পাঠাবেন না। পুরো লেখাটা <a href=\"/policies/privacy-policy\">গোপনীয়তা নীতিতে</a> আছে।</p><h2>আপনি কী পাচ্ছেন</h2><p>ডাউনলোড করার একটা ফাইল, অথবা আপনার জন্য তৈরি একটা ওয়েবসাইট। কী আছে আর কী নেই, প্রতিটা পাতায় লেখা থাকে। ডাকে কিছু আসে না।</p><h2>ফাইলের ব্যবহার</h2><p>ফাইলগুলো আপনার আর আপনার পরিবারের জন্য। দয়া করে এগুলো বিক্রি করবেন না বা অন্যকে পাঠাবেন না। <a href=\"/pages/what-you-may-do\">কী কী করা যাবে, দেখুন</a>।</p><h2>ফাইলটা আপনার কাজে না লাগলে</h2><p>দাম দেওয়ার ৭ দিনের মধ্যে আমাদের লিখুন, পুরো দাম ফেরত পাবেন। কারণ জানাতে হবে না।</p><h2>আপনার জন্য তৈরি ওয়েবসাইট</h2><p>দাম দেওয়ার আগে আপনি তৈরি ওয়েবসাইটটা দেখেন। যা ঠিক হয়েছিল তার সঙ্গে না মিললে ৭ দিনের মধ্যে জানান, আমরা ঠিক করে দেব বা পুরো টাকা ফেরত দেব।</p><h2>আমাদের সঙ্গে যোগাযোগ</h2><p><a href=\"/pages/contact\">আমাদের লিখুন</a>। সঙ্গে জানান কী কিনেছেন, কোন দিন দাম দিয়েছেন আর অর্ডার নম্বর। যেভাবে টাকা দিয়েছিলেন, ফেরতও সেভাবেই যায়। ব্যাঙ্কে দেখাতে কয়েক দিন লাগতে পারে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Page/165332811962",
+   "key": "title",
+   "digest": "5e0dbe22fba9384ff19d3b3fa6c3bfce338d4fb1f8ab3196d59ff83cd2d5cdb9",
+   "value": "ফাইল দিয়ে কী কী করা যাবে"
+  },
+  {
+   "resourceId": "gid://shopify/Page/165332811962",
+   "key": "body_html",
+   "digest": "af8b2248b202f89ab68bda7d9ffda76fded2054fd22f6428531eb6ba37c36950",
+   "value": "<h2>যা করা যাবে</h2><ul><li>ফাইলগুলো নিজে আর পরিবারের সঙ্গে ব্যবহার করা।</li><li>নিজের ফোন, ট্যাব বা কম্পিউটারে রাখা।</li><li>নিজের কপি ছাপাতে ফাইলটা ছাপার দোকানে নিয়ে যাওয়া।</li><li>ভিডিও টেমপ্লেট নিজের তৈরি ভিডিওতে লাগানো, যে ভিডিও থেকে আয় হয় তাতেও।</li></ul><h2>দয়া করে এগুলো করবেন না</h2><ul><li>ফাইল বিক্রি করা, অন্যকে পাঠানো বা ইন্টারনেটে তোলা।</li><li>আমাদের গল্প বা ছবি অন্য কোনো পণ্যে লাগানো।</li></ul><p>কোনো জিনিসের নিজের পাতায় সেটা নিয়ে আরও কিছু লেখা থাকতে পারে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Menu/275264897210",
+   "key": "title",
+   "digest": "45c892de4963e29cfb5b5d42754a589ba11e647c72037d67241c4fc8178457a6",
+   "value": "মূল মেনু"
+  },
+  {
+   "resourceId": "gid://shopify/Menu/275264929978",
+   "key": "title",
+   "digest": "357956504457e190bd1aa992def19227ef937bc26dea0aa02d23696e1d97de2a",
+   "value": "নিচের মেনু"
+  },
+  {
+   "resourceId": "gid://shopify/Menu/275264962746",
+   "key": "title",
+   "digest": "6d4e8500576a2991ed749e542318522b34539c64cbbdbf32a6cc3ff130514a5d",
+   "value": "গ্রাহক অ্যাকাউন্টের মূল মেনু"
+  },
+  {
+   "resourceId": "gid://shopify/Link/679708524730",
+   "key": "title",
+   "digest": "b7e8acdd522e6190ac9567ad16dff9873cbb78882bbf435b7e189c440a949159",
+   "value": "অর্ডার"
+  },
+  {
+   "resourceId": "gid://shopify/Link/679708557498",
+   "key": "title",
+   "digest": "d696a35bdd1883da07a8d6c41bb7a3153381b23aa197629ee273479a6eaa5a9c",
+   "value": "প্রোফাইল"
+  },
+  {
+   "resourceId": "gid://shopify/Link/679833174202",
+   "key": "title",
+   "digest": "3a78695388b38b5cceefaf6796b0137877514593543b91af2752d5a17e3d736c",
+   "value": "হোম"
+  },
+  {
+   "resourceId": "gid://shopify/Link/679833206970",
+   "key": "title",
+   "digest": "7f2469b30362a5bab9d4c1371b0a12e7e3674a0d4e2d2a19207b65ae5122efe8",
+   "value": "কীভাবে কিনবেন"
+  },
+  {
+   "resourceId": "gid://shopify/Link/679833239738",
+   "key": "title",
+   "digest": "3b2c5db9a6d75cea3cd649aef6ca1be6344a1aae90a63ecc9e9d2b90371ea541",
+   "value": "গোপনীয়তা ও নিয়ম"
+  },
+  {
+   "resourceId": "gid://shopify/Link/679833272506",
+   "key": "title",
+   "digest": "2b5c3d26721ae9c350cf3009318b626f0fc8a90b4a2ac0ca8099c05aa849282e",
+   "value": "যোগাযোগ"
+  },
+  {
+   "resourceId": "gid://shopify/Link/679833305274",
+   "key": "title",
+   "digest": "7f2469b30362a5bab9d4c1371b0a12e7e3674a0d4e2d2a19207b65ae5122efe8",
+   "value": "কীভাবে কিনবেন"
+  },
+  {
+   "resourceId": "gid://shopify/Link/679833338042",
+   "key": "title",
+   "digest": "3b2c5db9a6d75cea3cd649aef6ca1be6344a1aae90a63ecc9e9d2b90371ea541",
+   "value": "গোপনীয়তা ও নিয়ম"
+  },
+  {
+   "resourceId": "gid://shopify/Link/679833370810",
+   "key": "title",
+   "digest": "5e0dbe22fba9384ff19d3b3fa6c3bfce338d4fb1f8ab3196d59ff83cd2d5cdb9",
+   "value": "ফাইল দিয়ে কী কী করা যাবে"
+  },
+  {
+   "resourceId": "gid://shopify/Link/679833403578",
+   "key": "title",
+   "digest": "2b5c3d26721ae9c350cf3009318b626f0fc8a90b4a2ac0ca8099c05aa849282e",
+   "value": "যোগাযোগ"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602935287994",
+   "key": "title",
+   "digest": "235d6a18683eb5ce5f501c46a03a0d6ea884f19d3bd7bad7f8f72d9caeaaa82c",
+   "value": "মইটা গেল কোথায়?"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602935287994",
+   "key": "body_html",
+   "digest": "b1f391d3ad93554114b03aabaf6da39ec24516a272e0299bcc41155b813e4093",
+   "value": "<p>পাড়ার একমাত্র মইটা নেই! অথচ সন্ধের ট্রেন আসার আগেই মিতুলকে তার লাল কাগজের মাছটা খুব উঁচুতে ঝোলাতে হবে। চায়ের দোকান থেকে বরবটির উঠোন, সেখান থেকে টালির চাল, মই এক হাত থেকে আর এক হাতে ঘুরছে। কিন্তু সবার আগে মইটা কে নিয়েছিল, আর কেন?</p><h3>এতে কী আছে</h3><ul><li>প্রচ্ছদ আর ১৫টা রঙিন ছবির পাতা</li><li>ছোট ছোট চার পর্বে একটা গল্প (ইংরেজিতে প্রায় ৯৭০ শব্দ)</li><li>শেষে ছবিতে খুঁজে দেখার খেলা, উত্তরসহ</li><li>PDF আর EPUB ফাইল, ১৯ পাতা</li></ul><h3>কেনার আগে জেনে নিন</h3><ul><li>৫ থেকে ৮ বছরের বাচ্চাদের জন্য।</li><li>এটা ই-বুক। ছাপা বই পাঠানো হয় না।</li><li>যে একটা ভাষা বাছবেন, বইটা সেই ভাষাতেই পাবেন।</li><li>শুধু আপনার নিজের পরিবারের জন্য। দয়া করে বিক্রি করবেন না, অন্যকে পাঠাবেন না, ইন্টারনেটে তুলবেন না।</li></ul><p>গল্প আর ছবি AI-এর সাহায্যে তৈরি। মানুষ আর ঘটনা সবই কাল্পনিক।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602935287994",
+   "key": "product_type",
+   "digest": "954e57e2f6cc2b1a4d0f64c53f6314f87d8449973d42374ed2c9e847f6d15e79",
+   "value": "ছবির গল্প"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602935451834",
+   "key": "title",
+   "digest": "976213a12e7db23a04d3401fe520eaf7fdb110684a4fa5de4816205279817cba",
+   "value": "ঘর আর ছোট দোকানের হিসাব"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602935451834",
+   "key": "body_html",
+   "digest": "5630573abac285191649aa680d29fc5ee6a8e1798fa24c5faec68b55de5cdcd6",
+   "value": "<p>দুটো স্প্রেডশিট, যোগের কাজটা নিজেই করে। আপনি শুধু লিখবেন কত এল আর কত গেল। টাকার অঙ্ক ভারতীয় ধাঁচে দেখায়: 1,00,000।</p><h3>এতে কী আছে</h3><ul><li>ঘরের জন্য: বাজেট, রোজের হিসাব, মাসের পাতা, বছরের পাতা আর জমানোর লক্ষ্য</li><li>ছোট দোকানের জন্য: মাল, বিক্রি, খরচ, কার কাছে কত পাওনা আর মাসে মাসে লাভ</li><li>ছাপার জন্য সাদামাটা বিল। এটা GST ট্যাক্স ইনভয়েস নয়।</li></ul><h3>কেনার আগে জেনে নিন</h3><ul><li>ইংরেজি আর হিন্দিতে, XLSX ফাইল।</li><li>এগুলো হিসাবরক্ষা বা ট্যাক্সের সফটওয়্যার নয়, ট্যাক্সের পরামর্শও দেয় না।</li></ul><p>স্প্রেডশিট, লেখা আর ছবি AI টুল দিয়ে তৈরি। নমুনার সব নাম আর সংখ্যা বানানো।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602935451834",
+   "key": "product_type",
+   "digest": "fdae6602c2bebdcc277f82edeb2c3d448d5695dc2fc6650fe58dcabc3f179ad9",
+   "value": "স্প্রেডশিট"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602935484602",
+   "key": "title",
+   "digest": "bacad17fd158391a32f142933db6bcadd0e0cc39721d182529151c7f91d142d6",
+   "value": "গল্পের ভিডিও টেমপ্লেট"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602935484602",
+   "key": "body_html",
+   "digest": "bb69fd240ef15d9b55e30aea3b88e66485936ac435f75cb49deb63c74955ce46",
+   "value": "<p>লণ্ঠন, নৌকা, পেঁচা আর খোলা বই, সব এক ধাঁচে আঁকা। যাঁরা ভিডিওতে গল্প বলেন, তাঁদের জন্য।</p><h3>এতে কী আছে</h3><ul><li>নাম আর শিরোনামের ৩টে পটি</li><li>সাবস্ক্রাইব বা ফলো করার কথা মনে করানোর পেঁচা</li><li>বই দিয়ে শুরু, আর শেষের পর্দা</li><li>থাম্বনেলের ৪টে নকশা</li><li>বাড়তি ব্যাকগ্রাউন্ড আর আলাদা কাটা ছবি</li></ul><p>লম্বা ভিডিও আর Shorts-এর জন্য। MOV, WebM, MP4, PNG আর SVG ফাইল।</p><p>ছবিগুলো AI-এর সাহায্যে তৈরি।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602935484602",
+   "key": "product_type",
+   "digest": "552a1e61540be9e3f6536930775aabe050199fa39264f6c80f0da9155e38e449",
+   "value": "ভিডিও টেমপ্লেট"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602935517370",
+   "key": "title",
+   "digest": "c03b807be12cc5285e7cbae43f32f6c99508bba65b00d2be5281f08d4ad6c544",
+   "value": "রোজকার কাজের প্রম্পট"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602935517370",
+   "key": "body_html",
+   "digest": "0c2a6a8b130a73d11418222077ebdb657d0a361b71e99a999a8dd3430ff01664",
+   "value": "<p>ফাঁকা ঘরে নিজের কথা লিখুন, পুরো প্রম্পট নিজেই তৈরি হয়ে যাবে। তারপর কপি করে যে কোনো AI চ্যাটে বসান।</p><h3>এতে কী আছে</h3><ul><li>৬ ভাগে ৩০টা প্রম্পট: চিঠি, রান্না, হোমওয়ার্ক, কঠিন কথাবার্তা, সংসারের পরিকল্পনা, ফোন আর ইন্টারনেট</li><li>ফোনে চলে</li></ul><h3>কেনার আগে জেনে নিন</h3><ul><li>AI চ্যাট আপনার নিজের থাকতে হবে, সেটা এর মধ্যে নেই।</li><li>AI ভুল করতে পারে। টাকা, তারিখ আর যোগ-বিয়োগ নিজে মিলিয়ে নিন।</li></ul><p>প্রম্পট আর পাতাটা AI-এর সাহায্যে তৈরি।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602935517370",
+   "key": "product_type",
+   "digest": "9a336f0600736f9175be7d7dcbd3f164b58eab15cf701b2009079bc8c540b035",
+   "value": "AI প্রম্পটের টুল"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602989551802",
+   "key": "title",
+   "digest": "df173eda24f28c5e518cbb776c606e835340ae9c4eb8042ea9afe6585ae0811d",
+   "value": "আমার দিন: বাচ্চার রোজকার কাজের চার্ট, ছবি দিয়ে"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602989551802",
+   "key": "body_html",
+   "digest": "7a5b2307d660143355873f69d6c9ac4669ab9e653df4741ca48ea399e21374da",
+   "value": "<p>ছবি বাছুন, পরপর সাজান আর এমন একটা চার্ট ছাপুন, যা বাচ্চা পড়তে না জানলেও বুঝবে।</p><ul><li>২৬টা ছবি, আর নিজের কাজ যোগ করার জায়গা</li><li>দুটো চার্ট: একটা কাপড়ের ক্লিপ দিয়ে, একটা সারা সপ্তাহ রং করার</li><li>হিন্দি, ইংরেজি আর বাংলা, তিনটেই এক ফাইলে</li></ul><p>ফোন বা কম্পিউটারে খোলে, ইন্টারনেট ছাড়াই চলে। ছাপতে প্রিন্টার বা ছাপার দোকান লাগবে। এটা বানাতে AI টুলের সাহায্য নেওয়া হয়েছে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602989617338",
+   "key": "title",
+   "digest": "fa0ac6f881a01c63a58381fe6462d6d4af2b13491f45c9487e49c595892ce3cd",
+   "value": "আজকের রিভিশন: ১২ সপ্তাহের স্টাডি প্ল্যানার"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602989617338",
+   "key": "body_html",
+   "digest": "91614461dbf9359fd3334cc0c77982730909dd28ac05a8ff95e66b65799f8fd1",
+   "value": "<p>যা পড়লেন, লিখে রাখুন। আজ কী রিভিশন করতে হবে, প্রথম পাতাই বলে দেবে।</p><ul><li>প্রতিটা টপিক ১, ৭ আর ২১ দিন পরে ফিরে আসে, দিনগুলো আপনি বদলাতে পারেন</li><li>চ্যাপ্টারের পুরো তালিকা ১২ সপ্তাহে ভাগ করে নেওয়া যায়</li><li>ছাপার জন্য পাতা</li><li>হিন্দি, ইংরেজি আর বাংলা, তিনটেই এক ফাইলে</li></ul><p>এটা নিজে থেকে মনে করিয়ে দেয় না, নম্বরের প্রতিশ্রুতিও দেয় না। ইন্টারনেট ছাড়াই চলে। এটা বানাতে AI টুলের সাহায্য নেওয়া হয়েছে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602989650106",
+   "key": "title",
+   "digest": "a04cc504269aaa3ba44c44d242e9c338edf90bd67703384991d2ecc1f5ad8821",
+   "value": "নিজের কথায়: প্রথম ইন্টারভিউয়ের অভ্যাস"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602989650106",
+   "key": "body_html",
+   "digest": "ec5968df2909f7ab6ba9f8f8e19bf54c71586e9d940406989b1dda387ec30645",
+   "value": "<p>প্রায়ই জিজ্ঞেস করা হয় এমন তিরিশটা প্রশ্ন, আর প্রতিটায় আসলে কী জানতে চাওয়া হয়। ছোট ছোট নোট লিখুন, ঘড়ি ধরে উত্তরটা মুখে বলে দেখুন, আর একটা পাতা সঙ্গে নিয়ে যান।</p><ul><li>মুখস্থ করার তৈরি উত্তর নেই: আপনার নিজের কথা</li><li>সেদিন সঙ্গে কী নেবেন আর ওঁদের কী জিজ্ঞেস করবেন</li><li>হিন্দি, ইংরেজি আর বাংলা, তিনটেই এক ফাইলে</li></ul><p>চাকরির প্রতিশ্রুতি দেয় না। ইন্টারনেট ছাড়াই চলে। এটা বানাতে AI টুলের সাহায্য নেওয়া হয়েছে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602989813946",
+   "key": "title",
+   "digest": "3303a2142b33e3fd3082e59b1a207afb5aa995c33c10ca71922da6590ad651c3",
+   "value": "সপ্তাহের রান্না: খাবার আর বাজারের ফর্দ"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602989813946",
+   "key": "body_html",
+   "digest": "0a48f7363cfd946f170a2c7fdbb72e5c33e6b63f6356621632fcafc6ecad3946",
+   "value": "<p>একটা বোতাম টিপে সারা সপ্তাহের রান্না ঠিক করুন, আর সবটার জন্য একটাই বাজারের ফর্দ পান।</p><ul><li>৪৩টা রান্না, নিজেরটাও যোগ করতে পারেন</li><li>ঘরে যা আছে, সেটা আগে কাজে লাগে</li><li>নিরামিষ, ডিম, বা মাছ-মাংস</li><li>হিন্দি, ইংরেজি আর বাংলা, তিনটেই এক ফাইলে</li></ul><p>পরিমাণগুলো মোটামুটি আন্দাজ, আর দাম আপনি যা লিখবেন তাই। রান্নার প্রণালী বা খাওয়াদাওয়ার পরামর্শ নেই। ইন্টারনেট ছাড়াই চলে। এটা বানাতে AI টুলের সাহায্য নেওয়া হয়েছে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602989879482",
+   "key": "title",
+   "digest": "eec3b8c59fd849109573318005d30e561d8bca3a7ac43b6060c7292537a94121",
+   "value": "কাজের স্লিপ: আগে দাম ঠিক করুন"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602989879482",
+   "key": "body_html",
+   "digest": "8549683c008ce7db6f9dd8f37f8f0965545e94e7ed323f3222038671b9bbdec1",
+   "value": "<p>কলের মিস্ত্রি, ইলেকট্রিশিয়ান, রাজমিস্ত্রি, দর্জি, বিউটিশিয়ান, আর যাঁরাই কাজ ধরে টাকা নেন, তাঁদের জন্য। কাজ আর দাম লিখুন, শুরু করার আগে খদ্দেরকে পড়ে রাজি হতে দিন।</p><ul><li>বাড়তি কাজের আলাদা লাইন, তার জন্য আলাদা হ্যাঁ</li><li>স্লিপটা ছবি করে পাঠান, বা দুই ভাগে ছাপুন</li><li>কার কাছে কত টাকা পাওনা, দেখে নিন</li><li>হিন্দি, ইংরেজি আর বাংলা, তিনটেই এক ফাইলে</li></ul><p>এটা ট্যাক্স ইনভয়েস বা আইনি চুক্তি নয়। ইন্টারনেট ছাড়াই চলে। এটা বানাতে AI টুলের সাহায্য নেওয়া হয়েছে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602989945018",
+   "key": "title",
+   "digest": "6a30e9ea0de9aa831fd3a8caeb8c19903329edf02fca9a09ad17fd9336ef304d",
+   "value": "বিয়ের খাতা: কাজ, অতিথি, টাকা আর উপহার"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602989945018",
+   "key": "body_html",
+   "digest": "34ee47033f9467ac3c8885feada70cd133276d1dc9ea743b7b137817d2d056cb",
+   "value": "<p>বিয়ের আগে একটা পরিবারকে যা যা মনে রাখতে হয়, সব এক জায়গায়।</p><ul><li>২৫টা সাধারণ কাজ, বিয়ের কত সপ্তাহ আগে করতে হবে সেই হিসেবে</li><li>পরিবার ধরে অতিথি, আপনি যে যে অনুষ্ঠানের নাম লিখবেন তার প্রতিটার জন্য</li><li>কত টাকায় ঠিক হল, কত দেওয়া হল আর কত বাকি</li><li>পাওয়া আর দেওয়া উপহার</li><li>হিন্দি, ইংরেজি আর বাংলা, তিনটেই এক ফাইলে</li></ul><p>যে কোনো সমাজের বিয়ের জন্য। দুটো ফোন নিজে থেকে জুড়ে যায় না। ইন্টারনেট ছাড়াই চলে। এটা বানাতে AI টুলের সাহায্য নেওয়া হয়েছে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602990010554",
+   "key": "title",
+   "digest": "259baa5886611ff884f97bd4f26a7536e49a4d20b889d48bc50fb163e0dec535",
+   "value": "পরিবারের স্বাস্থ্য ফাইল: ডাক্তারের জন্য এক পাতা"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602990010554",
+   "key": "body_html",
+   "digest": "0633517366fed5d39047f49ea5515cfd58a992c69633b0c3495364c89760647e",
+   "value": "<p>ওষুধ, প্রেশার-সুগারের মতো মাপ, ডাক্তার দেখানোর দিন আর প্রশ্ন বাড়িতে বসে লিখুন। ডাক্তারকে একটা পরিষ্কার পাতা দেখান।</p><ul><li>পরিবারের প্রত্যেকের আলাদা ফাইল</li><li>পাতাটা ছাপুন বা ফোনেই দেখান</li><li>আপনার লেখা আপনার নিজের ব্রাউজারেই থাকে</li><li>হিন্দি, ইংরেজি আর বাংলা, তিনটেই এক ফাইলে</li></ul><p>আপনি যা লেখেন, এটা শুধু তা-ই রাখে। চিকিৎসার পরামর্শ দেয় না, কিছু মনে করিয়েও দেয় না, আর এটা চিকিৎসার যন্ত্র নয়। যে কোনো মাপ নিয়ে নিজের ডাক্তারকে জিজ্ঞেস করুন। এটা বানাতে AI টুলের সাহায্য নেওয়া হয়েছে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602990305466",
+   "key": "title",
+   "digest": "9a34a58a461f44ec1ca666ff3fed235b52dbdae09dec0605dc04f7fbdbeae4ab",
+   "value": "দরকারি কথা, বড় হরফে"
+  },
+  {
+   "resourceId": "gid://shopify/Product/10602990305466",
+   "key": "body_html",
+   "digest": "52f8982762c62b720174291ab46711d9644fc34cae6af386073474335383ce86",
+   "value": "<p>কাকে ফোন করবেন, কাগজপত্র কোথায় আছে আর কোন তারিখ আসছে, সব এমন হরফে যা সহজে পড়া যায়। মা-বাবার জন্য আপনি ভরে দিন, তৈরি ফাইলটা ওঁদের দিন।</p><ul><li>নাম লেখা বড় বোতাম, টিপলেই নম্বরটা ফোন করার জন্য তৈরি</li><li>দরকারি কাগজ কোথায় আছে, কিন্তু কাগজের নম্বর কখনও নয়</li><li>দেওয়ালে লাগানোর তিনটে পাতা, ছাপার জন্য</li><li>হিন্দি, ইংরেজি আর বাংলা, তিনটেই এক ফাইলে</li></ul><p>এতে অ্যালার্ম নেই, আর এটা নিজে থেকে সাহায্যের জন্য ফোন করে না। ইন্টারনেট ছাড়াই চলে। এটা বানাতে AI টুলের সাহায্য নেওয়া হয়েছে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeSectionGroup/footer-group?theme_id=163377774778",
+   "key": "section.sections/footer-group.json.footer_m9NzUG.group_H6VpwJ__text_LWt8Pz.text:11a6kwfibxsn8",
+   "digest": "b83bea69974d78e19d1ee8f30e3397cf208ea4427f02568569569c1742c8fa46",
+   "value": "<h2>কেনার আগে দেখে নিন</h2>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeSectionGroup/footer-group?theme_id=163377774778",
+   "key": "section.sections/footer-group.json.footer_m9NzUG.group_H6VpwJ__text_f9CFLH.text:ne10ekm1b2pz",
+   "digest": "fc8b6ac590d6e863768194763c56860cd9444c8cad26bebbe530765784c23689",
+   "value": "<p>কোনো গোলমাল হলে আমাদের লিখুন, আমরা ঠিক করে দেব।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeSectionGroup/footer-group?theme_id=163377774778",
+   "key": "section.sections/footer-group.json.footer_m9NzUG.links.heading:2d7kcwgeou8zc",
+   "digest": "b79cac926e0b2e347e72cc91d5174037c9e17ae7733fd7bdb570f71b10cd7bfc",
+   "value": "সাহায্য"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeSectionGroup/header-group?theme_id=163377774778",
+   "key": "section.sections/header-group.json.header_announcements_9jGBFp.announcement_BxgCk9.text:pmxvxwkljjsj",
+   "digest": "58386be888da47cb4f64e6e1e113abca45965b3ae63ec3a58e7e298d868d2e76",
+   "value": "দোকান এখনও সাজানো হচ্ছে। এখনও কিছু বিক্রি হচ্ছে না।"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.hero.copy__act.label:1rb25qo8hgtwu",
+   "digest": "9e5ca3e390ebc7b519064837eb5ff92aa8fc957d1596ea72768936120b68690a",
+   "value": "ওয়েবসাইট বানাতে চাই"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.website.words__title.text:3p8gqy6ubobrk",
+   "digest": "43244214108e26cf14dd4e30290caa10f318b1c043cb7a99be50cb963931427b",
+   "value": "<h2>আপনার নিজের ওয়েবসাইট, ₹১,৯৯৯</h2>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.website.words__what.text:gauk95dxm1m",
+   "digest": "781000af7a11ab39e185874b6c2825156515cda359126e7f6cbf40ff29c6fc6b",
+   "value": "<p>আপনার দাম, খোলা থাকার সময়, ঠিকানা আর ফোন করার বোতাম, সব একটা পরিষ্কার পাতায়। বাংলা, হিন্দি বা ইংরেজিতে। তৈরি পাতাটা আগে দেখবেন, দুবার বদল করাতে পারবেন। পছন্দ হলে তবেই দাম দেবেন।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.website.words__note.text:2oz58rl6jgri8",
+   "digest": "f338ae64d7bf376a742d49f2ae5964ce34da109a76157bd78681776eeaf037d8",
+   "value": "<p>ছবিতে একটা নমুনা দেখানো হয়েছে। তার নাম, ঠিকানা আর ফি সব বানানো।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.website.words__act.label:b189993vu8al",
+   "digest": "f05233dd8fa12bc5a6d22c7f63ee6a2e4ce1182b7708334863a4947b25d167da",
+   "value": "আপনার ব্যবসার কথা জানান"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.title.text:1828y65q5bv82",
+   "digest": "4a4cd87c84c6d1bd38e3c2bb143961ee2162bc1d844215ebc74d150f3e86b592",
+   "value": "<h2>সব বয়সের জন্য কাজের কিছু</h2>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.h1.text:1jrwft6zqq2z",
+   "digest": "dc1a93dd496227eff3afd3e9bf84f4f7e637a52c58ec053028d6ec27c9ea31cf",
+   "value": "<h3>ছোটরা, পড়ুয়া আর প্রথম চাকরি</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r1__a__name.text:8j3jrk238fr",
+   "digest": "a6dd6394f3f4c7b8ce07ce3f3ad9fdde904bb48e82465158a72599c0eb433bcb",
+   "value": "<h3>আমার দিন</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r1__a__line.text:hfk8j88ltsgu",
+   "digest": "e32663b19f3ae0716ad89c6b03738329b8898d0e2a84bdcd800173e699feee97",
+   "value": "<p>ছবির চার্ট, বাচ্চা নিজেই বুঝে চলতে পারে। বয়স ৩ থেকে ৯।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r1__a__state.text:1jebj6fykk2ef",
+   "digest": "541ca622a3b83b86d386a0aba21d586cd106b3b235ddcf70c9e578acdc32afec",
+   "value": "<p><strong>শিগগিরই আসছে</strong></p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r1__b__name.text:3st058yoztj04",
+   "digest": "7c6f585b48d3ec3c2d02bd19c4a09aa582bf71df2a32458d0c07c4ce3e3bd3f3",
+   "value": "<h3>মইটা গেল কোথায়?</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r1__b__line.text:3ergperv7akv1",
+   "digest": "f9aab2025a0938a92161b814ef6a073001865bb21016afd0bf78c4112e6bb4e4",
+   "value": "<p>৫ থেকে ৮ বছরের বাচ্চাদের জন্য ছবির গল্প। হিন্দি, ইংরেজি আর বাংলা।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r1__b__state.text:2a7qx4qeqizlw",
+   "digest": "541ca622a3b83b86d386a0aba21d586cd106b3b235ddcf70c9e578acdc32afec",
+   "value": "<p><strong>শিগগিরই আসছে</strong></p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r1__c__name.text:j1touxmmiw6t",
+   "digest": "659c5a3a4c37ebfe10df78b32b273dac2efc13d2c7f8171ef568c83c3a7ca1da",
+   "value": "<h3>আজকের রিভিশন</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r1__c__line.text:k3381mfznivw",
+   "digest": "c2abed1a23722f3d5c52c0aa1c5df8401baa7adb8c992972431ba2c5e7f48e61",
+   "value": "<p>আজ কী রিভিশন করতে হবে, পড়ুয়াকে দেখিয়ে দেয়।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r1__c__state.text:35701v2w5dm91",
+   "digest": "541ca622a3b83b86d386a0aba21d586cd106b3b235ddcf70c9e578acdc32afec",
+   "value": "<p><strong>শিগগিরই আসছে</strong></p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r1__d__name.text:3qi1b3w56ibua",
+   "digest": "57685ee3462743b520f6ab5209c7a16360c9542b4708ece42c9849220c1f2fbe",
+   "value": "<h3>নিজের কথায়</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r1__d__line.text:2j4mip7pa1zq3",
+   "digest": "5c180f758281843ef5fb4349f7140e3a5c23aec1e04b8a82ebad5610d350ea2d",
+   "value": "<p>প্রথম ইন্টারভিউয়ের অভ্যাস।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r1__d__state.text:2g8pccuza8kua",
+   "digest": "541ca622a3b83b86d386a0aba21d586cd106b3b235ddcf70c9e578acdc32afec",
+   "value": "<p><strong>শিগগিরই আসছে</strong></p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.h2.text:3qwgsomoxfmiw",
+   "digest": "81dadd71927aa60c0076f8de59b1814876d6cd0ac43e387526f623ad00195310",
+   "value": "<h3>কাজ আর ছোট ব্যবসা</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r2__a__name.text:ycezfd0nmavo",
+   "digest": "ea67dbc3afb3e8f9a9bbe8b335ca8161fb0b4346b6055a255dfd1038cd43b448",
+   "value": "<h3>কাজের স্লিপ</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r2__a__line.text:6rpqouvdypx9",
+   "digest": "db3010524e1832702e8835eacfb1451b44ffcbaade747f7c51c39ac4917e0d77",
+   "value": "<p>কাজ শুরুর আগে দাম ঠিক করুন। সব পেশার মিস্ত্রি আর কারিগরের জন্য।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r2__a__state.text:1q1ea8s9j79us",
+   "digest": "541ca622a3b83b86d386a0aba21d586cd106b3b235ddcf70c9e578acdc32afec",
+   "value": "<p><strong>শিগগিরই আসছে</strong></p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r2__b__name.text:3cp3trnprue1j",
+   "digest": "7161e30c405dfb7ba217fd84e5b7470b7e6ed47b40cb26ac973a50f51509caac",
+   "value": "<h3>ঘর আর ছোট দোকানের হিসাব</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r2__b__line.text:aamvgogk5fcu",
+   "digest": "1a91be1e74c1f16b6fcd9675bb447f969ca019c40781f0ad08507cd631c56507",
+   "value": "<p>দুটো স্প্রেডশিট, একটা ঘরের জন্য, একটা ছোট দোকানের জন্য। ইংরেজি আর হিন্দিতে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r2__b__state.text:2c3kyyv8lcglj",
+   "digest": "541ca622a3b83b86d386a0aba21d586cd106b3b235ddcf70c9e578acdc32afec",
+   "value": "<p><strong>শিগগিরই আসছে</strong></p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r2__c__name.text:l9wy5caz1qqe",
+   "digest": "590738ad56dc9058f349ee3984e2fcef846c37d627047fe098030ea503a0a0b0",
+   "value": "<h3>গল্পের ভিডিও টেমপ্লেট</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r2__c__line.text:9uzb7m0w033z",
+   "digest": "70cd54cdf7acc05ef2aa402a39e2636ddcdd60b0de6b7fbd88bd13dcfdeadfd1",
+   "value": "<p>গল্পের ভিডিওর জন্য নামের পটি, শুরু, শেষের পর্দা আর থাম্বনেল।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r2__c__state.text:2eu0aj5g7x3ae",
+   "digest": "541ca622a3b83b86d386a0aba21d586cd106b3b235ddcf70c9e578acdc32afec",
+   "value": "<p><strong>শিগগিরই আসছে</strong></p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r2__d__name.text:13abz3dq5s6tt",
+   "digest": "5904c99e28bf38b185c7ed76efe5faf28dcc3fe31a99e02f357619bc00060978",
+   "value": "<h3>রোজকার কাজের প্রম্পট</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r2__d__line.text:1gvhg0orw9rlk",
+   "digest": "410a54fae2682b25377b397741657e2eb642d233668e6d63738a2b94501470f9",
+   "value": "<p>AI চ্যাটের জন্য ৩০টা তৈরি প্রম্পট: চিঠি, রান্না, হোমওয়ার্ক, আরও অনেক কিছু।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r2__d__state.text:3hd9lp3k3hx6p",
+   "digest": "541ca622a3b83b86d386a0aba21d586cd106b3b235ddcf70c9e578acdc32afec",
+   "value": "<p><strong>শিগগিরই আসছে</strong></p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.h3.text:37qw0ws3zurt",
+   "digest": "143778400a396622e61df8db0ab0bbd378abb33c539c37236fafcca338ddbe77",
+   "value": "<h3>ঘর, পরিবার আর বয়স্ক মানুষ</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r3__a__name.text:lstp0qt6l1yt",
+   "digest": "893b02fcb4f26db7562aa3bc829fa69f99ebfa32a5c32227ef94a67bff247050",
+   "value": "<h3>সপ্তাহের রান্না</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r3__a__line.text:3360uhekxeo7w",
+   "digest": "fdce1ef7242f2fd3fd23402752d87379bce779ece722c6ed210350aee8851224",
+   "value": "<p>রান্না ঠিক করুন, একটাই বাজারের ফর্দ পান। যিনিই রান্না করেন, তাঁর জন্য।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r3__a__state.text:2j8smo1b9cn51",
+   "digest": "541ca622a3b83b86d386a0aba21d586cd106b3b235ddcf70c9e578acdc32afec",
+   "value": "<p><strong>শিগগিরই আসছে</strong></p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r3__b__name.text:fb3ixgv40fg6",
+   "digest": "c368e9e286dcee9f39614b1b48264534fd8588c9471b89ec301a0603045418dd",
+   "value": "<h3>বিয়ের খাতা</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r3__b__line.text:1nwmplovny8yn",
+   "digest": "164df21b20ba0723799e91b527d6dc806afae8f3c43289bafb82f5283be0b30c",
+   "value": "<p>কাজ, অতিথি, টাকা আর উপহার, সব এক জায়গায়।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r3__b__state.text:3cz9ljr7562x2",
+   "digest": "541ca622a3b83b86d386a0aba21d586cd106b3b235ddcf70c9e578acdc32afec",
+   "value": "<p><strong>শিগগিরই আসছে</strong></p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r3__c__name.text:35z4qtyynwm5z",
+   "digest": "6d59a2bf10d05c7cd8c2ec067d01a455474f48c2679db182d1c7b57dac174793",
+   "value": "<h3>পরিবারের স্বাস্থ্য ফাইল</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r3__c__line.text:xv2ip2y60dni",
+   "digest": "68040efd88bbf25820691fff5bf6710c35ca093fd6eddcacf38d282b7fe1d699",
+   "value": "<p>বাড়িতে লিখুন, ডাক্তারকে এক পাতা দেখান।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r3__c__state.text:115xne10614yv",
+   "digest": "541ca622a3b83b86d386a0aba21d586cd106b3b235ddcf70c9e578acdc32afec",
+   "value": "<p><strong>শিগগিরই আসছে</strong></p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r3__d__name.text:27si9beeilsmo",
+   "digest": "5c2989edad019061616ebbf1e8a9d60a3d25a11e6b1d9ed7009b3b2f687c301e",
+   "value": "<h3>বড় হরফে</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r3__d__line.text:3089u6ujvxot5",
+   "digest": "26234c2fe3c27cc42d84c749908284f26fb7848455b414125ec62cf4324fd96b",
+   "value": "<p>কাকে ফোন করবেন, কাগজপত্র কোথায়, কোন তারিখ আসছে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.shop.r3__d__state.text:2qqdhpgu889ds",
+   "digest": "541ca622a3b83b86d386a0aba21d586cd106b3b235ddcf70c9e578acdc32afec",
+   "value": "<p><strong>শিগগিরই আসছে</strong></p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.buying.title.text:2cs7h1xzhb260",
+   "digest": "a7a5cb51e7f9811c12fb4149a4760c41cca82783cf6e9bb560068b120f9fcb13",
+   "value": "<h2>কীভাবে কেনা হয়</h2>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.buying.steps__a__head.text:29qgeney5r88g",
+   "digest": "2c7aa8a04c8343278a40b32087a3cc3feb55115457789cecd82f14b4b3abdd8c",
+   "value": "<h3>আগে ভেতরটা দেখে নিন</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.buying.steps__a__line.text:1j9ii3au1ueom",
+   "digest": "56230529a6f38ab482711b16ed5a61c17ef611e51835a6dc51c71dc9156ae061",
+   "value": "<p>নমুনার ছবি আসল ফাইল থেকেই নেওয়া। কী নেই, সেটাও পাতায় লেখা থাকে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.buying.steps__b__head.text:kvhriced3hir",
+   "digest": "3f0be3446585ec9cc9fbfe1bf66d3bfd416945e11d4b3f1666bf93a025dace3c",
+   "value": "<h3>চেকআউটে দাম দিন</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.buying.steps__b__line.text:kg0xxsaiiqad",
+   "digest": "fcc0f23845078ff86d46ea48af9b5ccba3459edd8968ccc371e9a6add21cc51e",
+   "value": "<p>আমরা মেসেজে বা ফোনে কখনও কার্ডের নম্বর, UPI PIN, পাসওয়ার্ড বা OTP চাই না।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.buying.steps__c__head.text:1dqvo84o3cjci",
+   "digest": "f47bc61aeb18510789dff05e1bf5c60c2d20c6c732673d3d4cf0158c835245a1",
+   "value": "<h3>ফাইল ডাউনলোড করুন</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.buying.steps__c__line.text:1lx1hlp1fo53o",
+   "digest": "1b98f111dc13c9baba559612e1f9929a7c54412464a673dbec24a8533b926f0d",
+   "value": "<p>ডাকে কিছু আসে না। পর্দায় পড়ুন বা নিজে ছেপে নিন।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.buying.steps__d__head.text:3mfm99os608ol",
+   "digest": "f082b5e5bf3201ebb7e1899908fc8c39d129ae31f150098d72eedcc485ebbf40",
+   "value": "<h3>গোলমাল হয়েছে? আমাদের জানান</h3>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.buying.steps__d__line.text:3kyks9aaq2lxv",
+   "digest": "62b4c1d645362a3bbca4d0acf18d5b836d6cd80e407c20605de067a1ec0c5ba6",
+   "value": "<p>৭ দিনের মধ্যে লিখুন। আমাদের নিয়ম অনুযায়ী আমরা ঠিক করে দেব বা দাম ফেরত দেব।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.questions.title.text:18yyooewune8b",
+   "digest": "8e2d886acdf381d8669907670b382e6efb5e13b4b987082447ebdeea6539535a",
+   "value": "<h2>আগে জেনে নেওয়া ভালো</h2>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.questions.list__a.heading:2ztvskiz2tlrx",
+   "digest": "df3ae8e5488d10cce1b1d06ca6f8a34b00521b63ee748969c70a528251c3587b",
+   "value": "ছাপা বই কি ডাকে আসবে?"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.questions.list__a__answer.text:2m78g02mdn48k",
+   "digest": "a2e62f832dd8915e5c7fc4ceed3b901593cb10d537214eff2dab4089915b1edb",
+   "value": "<p>না। আপনি একটা ফাইল পাবেন। সেটা পর্দায় পড়তে পারেন বা নিজে ছেপে নিতে পারেন।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.questions.list__b.heading:17pdwdnzl07mm",
+   "digest": "eb61c9d6e6074454b49997f8f8f04145f1795696c0f8fde88bbd3f800290f2d2",
+   "value": "এটা কি AI দিয়ে তৈরি?"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.questions.list__b__answer.text:37ny71x085p6f",
+   "digest": "8d8cb8d19588149ab319a325d88c17ceb6bbf0664a82ca4fae96f3a2a715cb4e",
+   "value": "<p>হ্যাঁ। লেখা, ছবি আর ফাইল AI-এর সাহায্যে তৈরি, আর প্রতিটা জিনিসের পাতায় সে কথা লেখা আছে।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.questions.list__c.heading:39k4jqpqlbydb",
+   "digest": "f6787b01d39a410850da96ae97703ef34ca895880b171b9ade9f57715b911f61",
+   "value": "ফাইলটা কি বন্ধুকে দিতে পারি?"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.questions.list__c__answer.text:bvh1h3juw306",
+   "digest": "3cfc17692e40070bd3c285e0687d52f4f54c6a4d2e32d49f7c2b95cf113e48c4",
+   "value": "<p>না, বন্ধুকে বরং এই দোকানের ঠিকানাটা দিন। নিজের কপি ছাপাতে ফাইলটা ছাপার দোকানে নিয়ে যেতে পারেন।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.questions.list__d.heading:ifb8199gh908",
+   "digest": "7e8467c0eab38edf88a09499952dba4f2a3384f1b3ca0d1ebf000a0618d1bcec",
+   "value": "ওয়েবসাইট দেখার আগেই কি দাম দিতে হবে?"
+  },
+  {
+   "resourceId": "gid://shopify/OnlineStoreThemeJsonTemplate/index?theme_id=163377774778",
+   "key": "section.index.json.questions.list__d__answer.text:9gqf3b9awnu9",
+   "digest": "f84691d46df6edcac5a904c897cffab9c70ffc1b61555668576ed62f90d17748",
+   "value": "<p>না। আগে তৈরি পাতাটা দেখবেন, তারপর দাম দেবেন।</p>"
+  },
+  {
+   "resourceId": "gid://shopify/Page/165309055162",
+   "key": "body_html",
+   "digest": "9fc3814354f30ac1b0f4e1a0dc1a19fc6f46bf945dcdc3d3f677a24a913c09fd",
+   "value": "<p>কিছু জানতে চাইলে, কোনো গোলমাল হলে, বা ওয়েবসাইট বানাতে চাইলে আমাদের লিখুন।</p><p><strong>ওয়েবসাইটের জন্য:</strong> আপনার দোকান বা ক্লাসের নাম, কোন শহরে, আর লোকে সেখানে কী দেখবে বলে চান, লিখুন।</p><p><strong>অর্ডার নিয়ে:</strong> যা কিনেছেন তার নাম আর অর্ডার নম্বর লিখুন।</p><p>পাসওয়ার্ড, PIN, OTP বা কার্ডের নম্বর কখনও পাঠাবেন না।</p>"
+  }
+ ],
+ "after_publish": [
+  {
+   "where": "home: headline",
+   "en": "Simple tools for everyday life, at every age",
+   "value": "রোজকার জীবনের সহজ টুল, সব বয়সে"
+  },
+  {
+   "where": "home: lead under the headline",
+   "en": "For children, students, work, home and older people. Most come in English, Hindi and Bengali. We also make websites for small shops and classes.",
+   "value": "ছোটদের, পড়ুয়াদের, কাজের, ঘরের আর বয়স্ক মানুষদের জন্য। বেশির ভাগই ইংরেজি, হিন্দি আর বাংলায়। ছোট দোকান আর ক্লাসের জন্য আমরা ওয়েবসাইটও বানাই।"
+  },
+  {
+   "where": "home: new line below 'Something useful for every age'",
+   "en": "None of these is on sale yet. Tell us which one you need first.",
+   "value": "এগুলোর কোনোটাই এখনও বিক্রি হচ্ছে না। কোনটা আপনার আগে দরকার, আমাদের জানান।"
+  },
+  {
+   "where": "password page: headline",
+   "en": "Our new store is opening soon",
+   "value": "আমাদের নতুন দোকান শিগগিরই খুলছে"
+  },
+  {
+   "where": "password page: text",
+   "en": "Simple tools for everyday life, for every age: children's routines, study, kitchen, work, family and health. Most come in English, Hindi and Bengali.",
+   "value": "রোজকার জীবনের সহজ টুল, সব বয়সের জন্য: বাচ্চাদের রোজের রুটিন, পড়াশোনা, রান্নাঘর, কাজ, পরিবার আর স্বাস্থ্য। বেশির ভাগই ইংরেজি, হিন্দি আর বাংলায়।"
+  },
+  {
+   "where": "button",
+   "en": "Send message",
+   "value": "মেসেজ পাঠান"
+  }
+ ]
+}

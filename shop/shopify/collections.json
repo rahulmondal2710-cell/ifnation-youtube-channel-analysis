@@ -1,0 +1,69 @@
+{
+  "readFromStore": "2027-01-02",
+  "note": "Titles and order match the three groups on the home page. All 12 products are drafts, so the collections look empty to buyers until the products are on sale.",
+  "collections": [
+    {
+      "handle": "children-students-first-job",
+      "title": "Children, students and a first job",
+      "descriptionHtml": "<p>A picture chart for the day, a picture story, a study planner and practice for a first interview. Files to download; nothing comes by post.</p>",
+      "seo": {
+        "title": "Kids Routine Chart, Picture Story and Study Planner",
+        "description": "A picture routine chart, a story for ages 5 to 8, a 12-week study planner and first interview practice. Files to download in Hindi, English and Bengali."
+      },
+      "productHandles": [
+        "my-day-picture-chart",
+        "where-did-the-ladder-go",
+        "revise-today-study-planner",
+        "first-interview-practice"
+      ],
+      "productIds": [
+        "gid://shopify/Product/10602989551802",
+        "gid://shopify/Product/10602935287994",
+        "gid://shopify/Product/10602989617338",
+        "gid://shopify/Product/10602989650106"
+      ]
+    },
+    {
+      "handle": "work-and-small-business",
+      "title": "Work and small business",
+      "descriptionHtml": "<p>Agree a price, keep track of money, make story videos and write better AI prompts. Files to download; nothing comes by post.</p>",
+      "seo": {
+        "title": "Small Business Spreadsheets, Work Slips and Templates",
+        "description": "Job slips, budget and small shop spreadsheets, story video templates and AI prompts. Files to download. Each page lists its languages and what is included."
+      },
+      "productHandles": [
+        "work-slip",
+        "money-books",
+        "story-template-pack",
+        "everyday-prompts"
+      ],
+      "productIds": [
+        "gid://shopify/Product/10602989879482",
+        "gid://shopify/Product/10602935451834",
+        "gid://shopify/Product/10602935484602",
+        "gid://shopify/Product/10602935517370"
+      ]
+    },
+    {
+      "handle": "home-family-older-people",
+      "title": "Home, family and older people",
+      "descriptionHtml": "<p>Plan the week's meals, a wedding, a doctor's visit, or a page in big letters for your parents. Files to download; nothing comes by post.</p>",
+      "seo": {
+        "title": "Meal Planner, Wedding Planner and Family Health Record",
+        "description": "A weekly meal planner, wedding planner, family health file and large-print contact list. Files to download in Hindi, English and Bengali."
+      },
+      "productHandles": [
+        "kitchen-week",
+        "wedding-book",
+        "family-health-file",
+        "important-things-in-big-letters"
+      ],
+      "productIds": [
+        "gid://shopify/Product/10602989813946",
+        "gid://shopify/Product/10602989945018",
+        "gid://shopify/Product/10602990010554",
+        "gid://shopify/Product/10602990305466"
+      ]
+    }
+  ]
+}
