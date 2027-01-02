@@ -11,7 +11,7 @@ A separate part of the website with a tool for every usual job of a cyber cafe. 
 | PDF and papers | pictures to PDF, join, split, turn, order, make smaller to a wanted size in KB, PDF to pictures, page numbers, ready applications and letters (school, bank, lost thing, leave, address change), marriage biodata | `shop/out/cafe-papers/` |
 | Counter | customer slip with work and amount, day's book, price board, QR code, age on a date, form dates list | next, after the first three pass |
 
-**Decided by the CEO:** free on the website for now; it brings people every day. A whole kit for cafes that works without internet may be sold later.
+**Price:** the CV maker costs Rs 99 (owner, 2027-01-02). The other tools, decided by the CEO: free on the website for now; it brings people every day. A whole kit for cafes that works without internet may be sold later.
 
 **Hard rules**
 - Everything happens in the browser. No file leaves the device. Nothing of a customer stays after "finish": one button wipes all, and the page wipes by itself after 15 minutes without use.

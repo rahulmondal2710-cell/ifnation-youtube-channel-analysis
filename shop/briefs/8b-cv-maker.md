@@ -2,7 +2,11 @@
 
 The visitor fills in their details on our website and the finished CV appears by itself, in many modern templates.
 
-**Decided by the CEO:** free for visitors, all templates, no sign-in, no watermark. Reasons: it brings job seekers to the shop, and one payment company refuses "resume writing" (`docs/rules_list.md`), so nothing is charged for it now. It is a tool: we write nobody's CV. The sold "Resume set" stays stopped.
+**Price: Rs 99 (owner, 2027-01-02; replaces the free plan).**
+- Free: filling in, all templates, and the whole CV on the screen with "SAMPLE" across it. The buyer sees exactly what they get before paying.
+- Rs 99: clean PDF without the mark, all templates, all three languages, changes and new downloads for 30 days. One payment, no subscription. Said plainly beside the button before anybody starts typing.
+- Opened with a code that the buyer gets after payment. Codes are signed; only the public key is in the page; the maker of codes stays private and never in this repository.
+- We sell a tool with templates. We write nobody's CV, promise no job, and do not call it "resume writing": one payment company refuses that service (`docs/rules_list.md`). `rules-keeper` checks each payment way before sale.
 
 **How it works**
 1. Three languages for the page and for the CV's headings: English (first choice for the CV), Hindi, Bengali.

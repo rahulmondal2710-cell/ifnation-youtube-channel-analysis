@@ -109,3 +109,4 @@ Another free way at once; if there is none, we build it. Now open:
 - **Host for websites made to order (`ceo`, 2027-01-02):** Netlify's free plan, contract read (`rules_list.md`). The price of Rs 1,999 is for making the page; hosting is the buyer's own free account, without a promise that it stays free or online. Money is taken only after one page has been put online in a trial with the owner.
 - **Cyber cafe department (owner, 2027-01-02):** `shop/briefs/9-cyber-cafe.md`. Free tools on our website, CV maker first; moving rows on the home page for it and for all products.
 - **Automation tool in the cloud (owner, 2027-01-02):** `auto/cloud/`, in the owner's own Google account, not on their computer.
+- **CV maker Rs 99 (owner, 2027-01-02):** seeing it is free, the clean PDF is paid. `shop/briefs/8b-cv-maker.md`.
