@@ -111,3 +111,9 @@ Another free way at once; if there is none, we build it. Now open:
 - **Automation tool in the cloud (owner, 2027-01-02):** `auto/cloud/`, in the owner's own Google account, not on their computer.
 - **CV maker Rs 99 (owner, 2027-01-02):** seeing it is free, the clean PDF is paid. `shop/briefs/8b-cv-maker.md`.
 - **PSD packs Rs 99 each (owner, 2027-01-02):** ten packs by kind of work; bundles Rs 249 (3), Rs 399 (5), Rs 699 (10). `shop/briefs/7-print-shop-packs.md`.
+- **Small prices in the whole shop (owner asked, prices by `ceo`, 2027-01-02).** Replaces all earlier prices. Two steps only, set in the store drafts:
+  - **Rs 49:** picture book, My Day, Kitchen Week, study planner, interview practice, everyday prompts, Important Things in Big Letters.
+  - **Rs 99:** money books, story template pack, Work Slip, Wedding Book, Family Health File, CV maker, each PSD pack.
+  - Dearer only: bundles (Rs 249, 399, 699), shop kit Rs 149, websites made to order Rs 1,999.
+  - Looked at again after the first 30 sales. No crossed-out prices.
+- **CV maker, way of payment (`rules-keeper`, 2027-01-02):** Razorpay and Instamojo only after their written yes. Free way looked for first: merchant UPI (a business QR, not the private UPI ID), once the provider confirms use in an online shop.
