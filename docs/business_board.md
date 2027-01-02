@@ -1,12 +1,16 @@
 # Business board
 
-Kept by `ceo`. Public: no amounts earned, buyers or account details. Updated 2027-01-01. Every line: cost Rs 0. Plan: `business_plan.md`. Decisions: `decisions.md`.
+Kept by `ceo`. Public: no amounts earned, buyers or account details. Updated 2027-01-02. Every line: cost Rs 0. Plan: `business_plan.md`. Decisions: `decisions.md`.
 
 **Nothing is live. Nothing goes live before the owner has seen it work and said yes.**
 
 ## Now, in this order
 | Work | Who | State | What stops it / next |
 | --- | --- | --- | --- |
+| **Free site (maths sheets, English talks) and sample website** | lead of the session | built, tested in a browser, private at 07:55 IST on 2 January | the owner presses Share on both pages; try on a real phone |
+| **Website to order, Rs 1,999: five-day push** | `marketing-manager`, then `service-manager` | plan, texts and pictures ready (`shop/marketing/launch-5-days.md`); nothing posted, nobody asked yet | the owner's yes to the list; talks with people they know |
+| **Free host for a buyer's website** | `rules-keeper` | staff answers support our way, contract unread, its page is blocked here | read the contract before the first payment |
+| Shop kit: web address, phone trial, readers, wording of "Bill / Cash Memo" | `shop-manager` | not started | after the first website order, or in the CEO round |
 | Spreadsheet to order: Bengali sample, "who owes what" in a small shop | `product-maker`, then `product-checker` | to do, first | then the owner opens it on a phone |
 | Activity book, Bengali | lead of the session | **being redesigned, waiting for the owner's word on the samples** | not understandable for a child; old kit out of date |
 | YouTube earning, Sundarban channel | `owner-checks` | waiting for the owner | picture of Studio > Earn; rules change on 1 February |

@@ -117,6 +117,8 @@ Use: **(a)** our shop and small offline tools; **(b)** a small business's one-pa
 
 **Answer:** (a) and (b): Netlify first, the only one whose own pages were found to say yes to commercial use. Cloudflare Pages is second and has the better limits. **Nothing goes live until the contract has been read on its own page.** For (b) the business opens and owns the account; we ask no money for hosting. Whether we may be paid to make the page is a question for Netlify support. Stay on the free plan, add no card, switch on no automatic top-up; if the site pauses, it waits or moves, never a second account to get round the limit.
 
+**Added 2027-01-02 (search summaries only; no Netlify or Cloudflare page could be opened from here):** Netlify staff wrote in its forum, years ago, that building or maintaining sites for clients and handing them over is fine on the free plan, but charging clients for the hosting is not ([thread](https://answers.netlify.com/t/netlify-for-client-websites/4859), [thread](https://answers.netlify.com/t/real-projects-to-clients/17708)). This supports our way: paid for making the page, hosting on the buyer's own account, no money for hosting. The contract itself is still unread; the rule above stays.
+
 **Question for Netlify support:** May a free account host a shop that links to an outside payment page and offers our own small tools for download? May a small business use its own free account for a page that we were paid to make, if we charge nothing for hosting?
 
 ## Not readable here
