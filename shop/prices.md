@@ -14,7 +14,7 @@ Kept by `price-keeper`. First round: 2027-01-02. All prices were looked at on th
 | What | Figure | Known |
 | --- | --- | --- |
 | Shopify Basic, India | Rs 1,994 a month, or Rs 1,499 a month paid for a year at once (Rs 17,988) | S, [Shopify](https://www.shopify.com/in/pricing), blocked here; also [Avada](https://avada.io/blog/shopify-price-in-india/) |
-| Opening offer | 3 days free, then "Rs 20 a month for the first 3 months" on most plans | S, same Shopify page. **Whether our shop has it is not known** |
+| Opening offer | 3 days free, then "Rs 20 a month for the first 3 months" on most plans | S, same Shopify page. **Our shop has it, until 3 April 2027** (owner's picture, 2027-01-02) |
 | GST on the plan | charged when no GSTIN is given ([Shopify help](https://help.shopify.com/en/manual/your-account/manage-billing/billing-charges/types-of-charges/taxes/billing-taxes-india-malaysia-singapore-thailand)) S; the rate of 18% is G | with it: Rs 2,352.92 a month |
 | Our shop | made on 1 January 2027, 23:33 IST; shows plan "Basic" | P, store data. It does not show trial, offer or next bill. A 3-day trial would end about 4 January |
 | Shopify's fee for an outside payment company | 2% on Basic | S, [Avada](https://avada.io/blog/shopify-price-in-india/), [user forum](https://community.shopify.com/t/can-someone-explain-the-2-transaction-fee-in-the-basic-plan/154679); [Shopify help](https://help.shopify.com/en/manual/your-account/manage-billing/billing-charges/types-of-charges/third-party-charges/third-party-transaction-fees) says only that it depends on the plan |

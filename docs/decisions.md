@@ -124,3 +124,4 @@ Another free way at once; if there is none, we build it. Now open:
   - The eight tools: same tool, for 1, up to 5, up to 50 users (children, students, homes, workers, weddings). To be put into their licence before sale.
   - Book, money books, templates, prompts, PSD packs: more content in each step.
 - **Eight products visible on the website (owner: "make it live", 2027-01-02, 16:02 UTC).** They had passed `product-checker`. Stock 0 on purpose: nobody can pay before payment and delivery work. The other five follow after their check.
+- **Shopify cost is known (owner's picture, 2027-01-02):** Rs 20 a month until 3 April 2027, then Rs 1,994. Looked at again on 25 March: keep only if the sales cover it.
