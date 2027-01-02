@@ -18,7 +18,7 @@ Our own shop page (`shop/build.mjs`) is not developed further while Shopify stan
 | --- | --- | --- | --- |
 | Spreadsheet to order: Bengali sample, "who owes what" in a small shop | `product-checker` | passed as a sample | the owner opens it in Google Sheets on a phone |
 | Shop kit: price lists, bills, credit book, one price | `app-maker`, `product-checker` | passed for a helped trial; private trial pages are with the owner | real phones, a web address, readers, an accountant's word on "Bill / Cash Memo" |
-| Website maker (tuition, parlour) | `product-maker` | passed for a helped trial | host's contract unread, so no going online and no payment yet |
+| Website maker (tuition, parlour) | `product-maker` | passed for a helped trial | Netlify's contract read on 2 January: allowed. Next: one trial of going online with the owner, then payment is possible |
 | English scenes | `app-maker` | our own tests pass; private trial page is with the owner | real phone and voice |
 | Activity book, Bengali (Tuni) | `printable-maker` | new design made, 26 pages, sent to the owner | 3 to 4 pages tried with a child; a teacher looks at ৫ and the start dots |
 | YouTube earning, Sundarban channel | `owner-checks` | waiting for the owner | picture of Studio > Earn; rules change on 1 February |
