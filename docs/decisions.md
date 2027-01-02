@@ -119,3 +119,4 @@ Another free way at once; if there is none, we build it. Now open:
 - **CV maker, way of payment (`rules-keeper`, 2027-01-02):** Razorpay and Instamojo only after their written yes. Free way looked for first: merchant UPI (a business QR, not the private UPI ID), once the provider confirms use in an online shop.
 - **Own payment tool (owner, 2027-01-02):** `shop/briefs/10-payment-tool.md`. UPI straight into the owner's bank; the tool keeps the orders and hands out the files.
 - **First price round (2027-01-02):** `shop/prices.md`. No sale loses money. Prices stay as set; Kitchen Week (Rs 79) and money books (Rs 149) are looked at again after the first 30 sales. The real risk is the monthly Shopify bill, about Rs 2,000: it needs 32 to 39 sales a month.
+- **CV maker in three steps (owner, 2027-01-02):** Normal Rs 19, Premium Rs 49, Best Premium Rs 99; replaces the single Rs 99.

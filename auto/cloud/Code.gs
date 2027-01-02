@@ -3,7 +3,8 @@
  *
  * Put a video in the Drive folder "Auto Upload" (made by start), with the details beside it as same-name.json and a cover as same-name.jpg.
  * Nothing is sent before the owner's yes on the page; a yes counts only for the text, film and cover that the page showed.
- * The code can delete nothing and holds no key: Google gives a fresh one for an hour at each run, and it goes only to www.googleapis.com.
+ * The code can delete nothing. Keys of further channels and of Meta lie in the script properties (names beginning with "k:"); they never reach the page,
+ * a log or a mail, and each goes only to the address it belongs to. One file may go to YouTube, Facebook and Instagram; each place works alone.
  */
 
 const API = 'https://www.googleapis.com';
@@ -12,7 +13,14 @@ const PIECE = 16 * MB;            // Apps Script moves at most 50 MB in one requ
 const WORK_MS = 150 * 1000;       // no new piece after this; a run is ended by Google after 6 minutes
 const FETCH_S = 70;               // two requests of this length still fit in before that
 const DAY_MS = 75 * 60 * 1000;    // of the 90 minutes that Google gives to timed runs in a day
+const EARLY_MS = 3 * 3600 * 1000; // a planned Facebook or Instagram film is prepared this long before its time
 const LATE_MS = 12 * 3600 * 1000; // a planned time that passed longer ago than this needs a new yes
+const V = '/v25.0/';
+const GRAPH = 'https://graph.facebook.com' + V, GRAPH_VIDEO = 'https://graph-video.facebook.com' + V, RUPLOAD = 'https://rupload.facebook.com/ig-api-upload' + V;
+const SIGN = 'https://oauth2.googleapis.com/token';
+const DOORS = {google: [API + '/'], sign: [SIGN], meta: [GRAPH, GRAPH_VIDEO, RUPLOAD]};  // which key may go where
+const META_NEEDS = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'instagram_basic', 'instagram_content_publish'];
+const PLACES = ['youtube', 'facebook', 'instagram'];
 const CATEGORIES = {film: 1, autos: 2, music: 10, pets: 15, sports: 17, travel: 19, gaming: 20, people: 22, comedy: 23, entertainment: 24, news: 25, howto: 26, education: 27, science: 28};
 
 // ---- what the owner starts by hand, once
@@ -22,9 +30,14 @@ function start() {
   owner_();
   folder_(true);
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'tick')) ScriptApp.newTrigger('tick').timeBased().everyMinutes(10).create();
-  const c = channel_();
-  put_('channel', c);
-  console.log('READY. Channel: ' + c.title + ' (' + c.id + '). Now open: Deploy > Test deployments > the web app link.');
+  let c;
+  try {
+    c = channel_();
+  } catch (e) {
+    if (e.c !== 'no_channel' || !Object.keys(conn_(props_().getProperties()).channels).length) throw e;
+  }
+  put_('channel', c || null);
+  console.log('READY. Channel: ' + (c ? c.title + ' (' + c.id + ')' : 'the ones on the page') + '. Now open: Deploy > Test deployments > the web app link.');
 }
 
 /** Stops the clock. The page and the lists stay. */
@@ -66,22 +79,23 @@ function owner_() {
 
 function pageState() {
   owner_();
-  const all = props_().getProperties(), out = {jobs: [], log: read_(all.log) || [], pause: read_(all.pause), mail: !!read_(all.mail), lang: read_(all.lang) || 'bn', channel: read_(all.channel), folder: read_(all.folder), faults: read_(all.faults) || [], now: now_()};
+  const all = props_().getProperties(), out = {jobs: [], log: read_(all.log) || [], pause: read_(all.pause), mail: !!read_(all.mail), lang: read_(all.lang) || 'bn', conn: conn_(all), sb: read_(all.sb), folder: read_(all.folder), faults: read_(all.faults) || [], now: now_()};
   if (!out.folder) return Object.assign(out, {faults: [{c: 'not_started'}]});
   let scan;
   try {
-    scan = scan_(out.folder);
+    NOW = {};
+    scan = films_(all);
   } catch (e) {
     return Object.assign(out, {faults: [told_(e)]});
   }
   out.faults = out.faults.concat(scan.faults);
   let shown = 0;
-  for (const f of scan.films) {
-    const id = f.id + ':youtube', job = read_(all['j:' + id]) || {state: 'wait'}, act = read_(all['a:' + id]);
-    const row = {id, name: f.name, state: job.state, fault: job.fault, note: job.note, done: job.pos ? Math.floor(100 * job.pos / f.size) : 0, link: job.mem && job.mem.id ? 'https://youtu.be/' + job.mem.id : '', stage: job.stage, next: job.next, act: act && act.do, film: f.webViewLink};
-    if (job.state !== 'done' && shown++ < 30) {
+  for (const f of scan.films) for (const place of wanted_(f, scan, all)) {
+    const id = f.id + ':' + place, job = read_(all['j:' + id]) || {state: 'wait'}, act = read_(all['a:' + id]);
+    const row = {id, place, name: f.name, state: job.state, fault: job.fault, note: job.note, done: job.pos ? Math.floor(100 * job.pos / f.size) : 0, link: link_(place, job.mem), stage: job.stage, next: job.next, act: act && act.do, film: f.webViewLink};
+    if (job.state !== 'done' && shown++ < 40) {
       try {
-        row.plan = plan_(f, scan, out.channel, job);
+        row.plan = plan_(f, scan, out.conn, place, job);
       } catch (e) {
         row.bad = [told_(e)];
       }
@@ -94,7 +108,7 @@ function pageState() {
 /** A press on the page. It is only written down; the next run reads it, so that it also counts while a run is under way. */
 function act(id, what, hash) {
   owner_();
-  if (!/^[\w-]{5,100}:youtube$/.test(id) || !['yes', 'no', 'again', 'skip', 'resend'].includes(what)) throw new Error('Unknown.');
+  if (!/^[\w-]{5,100}:(youtube|facebook|instagram)$/.test(id) || !['yes', 'no', 'again', 'skip', 'resend'].includes(what)) throw new Error('Unknown.');
   put_('a:' + id, {do: what, h: String(hash || '').slice(0, 64), t: now_()});
 }
 
@@ -144,22 +158,45 @@ function told_(e) { return e instanceof Fault ? {c: e.c, d: e.d} : {c: 'inside',
 
 /** No key and no upload address ever reaches the page, the list, a log or a mail. */
 function scrub_(text) {
-  return String(text || '').replace(/https?:\/\/\S+/g, '[address]').replace(/ya29\.[\w.-]+/g, '[hidden]').replace(/(Bearer|OAuth)\s+\S+/gi, '[hidden]').replace(/(token|key|secret|upload_id|code)["']?\s*[=:]\s*["']?[^\s"'&]+/gi, '$1=[hidden]').slice(0, 300);
+  return String(text || '').replace(/https?:\/\/\S+/g, '[address]').replace(/ya29\.[\w.-]+|1\/\/[\w-]+|GOCSPX-[\w-]+|EAA[A-Za-z0-9]{10,}/g, '[hidden]').replace(/(Bearer|OAuth)\s+\S+/gi, '[hidden]').replace(/(token|key|secret|upload_id|code)["']?\s*[=:]\s*["']?[^\s"'&]+/gi, '$1=[hidden]').slice(0, 300);
 }
 
-/** One request to Google. Redirects are never followed and no other address gets the key. */
+/** Things kept for one run only: fresh keys and details files already read. */
+let NOW = {};
+
+/** The key for one channel: its own sign-in if it has one, else the sign-in of this script. */
+function key_(channel) {
+  const own = channel && get_('k:c:' + channel);
+  if (!own) return ScriptApp.getOAuthToken();
+  if (!NOW[channel]) {
+    const k = get_('k:client');
+    NOW[channel] = sign_({client_id: k.id, client_secret: k.secret, refresh_token: own.refresh, grant_type: 'refresh_token'}).access_token;
+  }
+  return NOW[channel];
+}
+function sign_(form) {
+  const a = call_('post', SIGN, {door: 'sign', form});
+  if (a.s === 200) return a.json();
+  if (a.s >= 500 || a.s === 429) throw new Fault('later', 'busy');
+  throw new Fault('stop', 'sign_ended');  // the answer may repeat a key, so it is not kept
+}
+
+/** One request. Redirects are never followed, and a key goes only through its own door. */
 function call_(method, url, o) {
   o = o || {};
-  if (!url.startsWith(API + '/')) throw new Fault('stop', 'address');
-  const q = {method, headers: Object.assign({Authorization: 'Bearer ' + ScriptApp.getOAuthToken()}, o.headers), muteHttpExceptions: true, followRedirects: false, timeoutSeconds: FETCH_S};
+  const door = o.door || 'google';
+  if (!DOORS[door].some(d => url.startsWith(d))) throw new Fault('stop', 'address');
+  const auth = door === 'google' ? {Authorization: 'Bearer ' + key_(o.as)} : o.key ? {Authorization: (o.scheme || 'Bearer') + ' ' + o.key} : {};
+  const q = {method, headers: Object.assign(auth, o.headers), muteHttpExceptions: true, followRedirects: false, timeoutSeconds: FETCH_S};
   if (o.json) Object.assign(q, {payload: JSON.stringify(o.json), contentType: 'application/json; charset=utf-8'});
+  if (o.form) q.payload = o.form;  // with a film or picture in it Apps Script makes it multipart
   if (o.blob) Object.assign(q, {payload: o.blob, contentType: o.type || 'application/octet-stream'});
   let r;
   try {
     r = UrlFetchApp.fetch(url, q);
   } catch (e) {  // the text of this error names the address, so it is not kept
-    if (/too many times/i.test(e.message)) throw new Fault('later', 'google_limit', '', 360);
-    if (/permission|authori[sz]/i.test(e.message)) throw new Fault('stop', 'permission');
+    if (/too many times/i.test(e.message)) throw Object.assign(new Fault('later', 'google_limit', '', 360), {sure: true});
+    if (/permission|authori[sz]/i.test(e.message)) throw Object.assign(new Fault('stop', 'permission'), {sure: true});
     throw new Fault('later', 'net');
   }
   const h = {}, was = r.getHeaders();
@@ -207,13 +244,41 @@ function folder_(make) {
   return made.id;
 }
 
-/** The films in the folder, each with the files beside it. */
-function scan_(folder) {
+/** Our folder and, when switched on, the SBPOST files. */
+function films_(all) {
+  const scan = scan_("'" + read_(all.folder) + "' in parents and trashed = false"), sb = read_(all.sb);
+  if (!sb || !sb.on) return scan;
+  const more = scan_("name contains 'SBPOST-' and 'me' in owners and trashed = false", true);
+  for (const f of more.films) {
+    f.sb = sbpost_(f, sb);
+    if (f.sb && !scan.films.some(x => x.id === f.id)) {
+      scan.films.push(f);
+      scan.beside[f.stem] = more.beside[f.stem];
+    }
+  }
+  return scan;
+}
+
+/** SBPOST-<date>-<s1|s2|long>.mp4: what to send stands in its Drive description. Null when it is none of ours or its time was before the switch. */
+function sbpost_(f, sb) {
+  const kind = /^SBPOST-\d{4}-?\d\d-?\d\d-(s1|s2|long)\.mp4$/i.exec(f.name), lines = String(f.description || '').split(/\r?\n/);
+  const at = /^AT (\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)(:\d\d)?(?:\.\d+)?(?: ?(?:Z|UTC))? YT [\w-]{11}\s*$/.exec(lines[0]), title = /^TITLE (.+)/.exec(lines[1] || '');
+  if (!kind || !at || !title || (lines[2] || '').trim() !== '---') return null;
+  const when = at[1] + 'T' + at[2] + (at[3] || ':00') + 'Z', t = Date.parse(when), text = lines.slice(3).filter(l => !/^\W*(FB|IG)-SENT/.test(l)).join('\n').trim();
+  if (!(t > sb.from) || t < now_() - 3 * 86400000) return null;
+  const to = {};
+  if (!/FB-SENT/.test(f.description)) to.facebook = sb.page;
+  if (!/IG-SENT/.test(f.description) && kind[1].toLowerCase() !== 'long') to.instagram = sb.page;
+  return {to, title: title[1].trim(), facebook_caption: text, instagram_caption: text, ai_label: true, times: {facebook: when, instagram: when}};
+}
+
+/** The films of a search, each with the files beside it. */
+function scan_(q, quiet) {
   const files = [], faults = [];
   let page = '';
   do {
-    const a = ask_(API + '/drive/v3/files?pageSize=1000&spaces=drive&orderBy=createdTime&q=' + encodeURIComponent("'" + folder + "' in parents and trashed = false") +
-      '&fields=' + encodeURIComponent('nextPageToken,files(id,name,size,mimeType,md5Checksum,sha256Checksum,webViewLink)') + (page ? '&pageToken=' + encodeURIComponent(page) : ''));
+    const a = ask_(API + '/drive/v3/files?pageSize=1000&spaces=drive&orderBy=createdTime&q=' + encodeURIComponent(q) +
+      '&fields=' + encodeURIComponent('nextPageToken,files(id,name,size,mimeType,md5Checksum,sha256Checksum,webViewLink,description,videoMediaMetadata(durationMillis,width,height))') + (page ? '&pageToken=' + encodeURIComponent(page) : ''));
     files.push(...(a.files || []));
     page = a.nextPageToken;
   } while (page);
@@ -221,18 +286,26 @@ function scan_(folder) {
   for (const f of files) {
     const m = /^(.*?)\.(json|json\.txt|jpe?g|png|mp4|mov|m4v|webm)$/i.exec(f.name.normalize('NFC').trim());
     if (!m) {
-      if (!/google-apps/.test(f.mimeType || '')) faults.push({c: 'strange_file', d: f.name.slice(0, 80)});
+      if (!quiet && !/google-apps/.test(f.mimeType || '')) faults.push({c: 'strange_file', d: f.name.slice(0, 80)});
       continue;
     }
     f.stem = m[1].trim().toLowerCase();
     f.size = Number(f.size);
     f.sum = f.sha256Checksum || f.md5Checksum;
-    const kind = /json/i.test(m[2]) ? 'json' : /jpe?g|png/i.test(m[2]) ? 'cover' : 'film';
-    const b = beside[f.stem] = beside[f.stem] || {json: [], cover: [], film: []};
+    let kind = /json/i.test(m[2]) ? 'json' : /jpe?g|png/i.test(m[2]) ? 'cover' : 'film';
+    const own = kind === 'cover' && /^(.+)\.(youtube|facebook|instagram)$/.exec(f.stem);  // a cover for one place only
+    if (own) [, f.stem, kind] = own;
+    const b = beside[f.stem] = beside[f.stem] || {json: [], cover: [], film: [], youtube: [], facebook: [], instagram: []};
     b[kind].push(f);
     if (kind === 'film' && f.size && f.sum) films.push(f);
   }
   return {films, beside, faults};
+}
+
+/** Is the film still the one of the yes? Asked right before the step that makes it a post. */
+function still_(f) {
+  const now = ask_(API + '/drive/v3/files/' + f.id + '?fields=size,md5Checksum,sha256Checksum,trashed,description');
+  if (now.trashed || Number(now.size) !== f.size || (now.sha256Checksum || now.md5Checksum) !== f.sum || f.sb && now.description !== f.description) throw new Fault('stop', 'film_changed');
 }
 
 /** The bytes of a file from a to b, both included. */
@@ -246,38 +319,85 @@ function bite_(f, a, b) {
 
 // ---- what is going to be sent
 
-/** Everything that goes out for one film, read afresh each time. hash is what a yes is tied to. */
-function plan_(f, scan, channel, job) {
-  const b = scan.beside[f.stem], bad = [], notes = [];
-  let j = {};
-  if (b.film.length > 1 || b.json.length > 1 || b.cover.length > 1) throw new Fault('stop', 'same_name');
-  if (b.json.length) {
+/** What stands in the details file, or null without one. */
+function details_(f, scan) {
+  const b = scan.beside[f.stem];
+  if (b.film.length > 1 || b.json.length > 1 || ['cover', ...PLACES].some(k => b[k].length > 1)) throw new Fault('stop', 'same_name');
+  if (f.sb) return f.sb;
+  if (!b.json.length) return null;
+  const at = b.json[0].id + b.json[0].sum;
+  if (!NOW[at]) {
     if (b.json[0].size > 200000) throw new Fault('stop', 'bad_json');
     const a = call_('get', API + '/drive/v3/files/' + b.json[0].id + '?alt=media');
     if (a.s !== 200) refuse_(a);
-    try {
-      j = JSON.parse(a.r.getContentText('UTF-8').replace(/^\uFEFF/, ''));
-    } catch (e) {
-      throw new Fault('stop', 'bad_json');
-    }
-    if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Fault('stop', 'bad_json');
-  } else notes.push('no_json');
+    NOW[at] = a.r.getContentText('UTF-8').replace(/^\uFEFF/, '');
+  }
+  let j;
+  try {
+    j = JSON.parse(NOW[at]);
+  } catch (e) {
+    throw new Fault('stop', 'bad_json');
+  }
+  if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Fault('stop', 'bad_json');
+  return j;
+}
+
+/** What a saved decision belongs to: the film and every file beside it. */
+function sig_(f, scan) {
+  const b = scan.beside[f.stem];
+  return hash_([f.sum, f.sb ? f.description : '', ...Object.keys(b).sort().map(k => b[k].map(x => x.id + x.sum))]);
+}
+
+/** To which places a film goes. Remembered, so that not every details file is read at every run. */
+function wanted_(f, scan, all) {
+  const sig = sig_(f, scan), was = read_(all['w:' + f.id]);
+  if (was && was.sig === sig) return was.places;
+  let places = ['youtube'];
+  try {
+    const j = details_(f, scan);
+    if (j && j.to && typeof j.to === 'object' && !Array.isArray(j.to)) places = PLACES.filter(p => j.to[p]);
+  } catch (e) {
+    if (e.kind === 'later') throw e;  // a faulty file: its fault is shown on the card for YouTube
+  }
+  put_('w:' + f.id, {sig, places});
+  return places;
+}
+
+/** Everything that goes out for one film to one place, read afresh each time. hash is what a yes is tied to. */
+function plan_(f, scan, conn, place, job) {
+  const bad = [], notes = [], found = details_(f, scan), j = found || {}, b = scan.beside[f.stem];
+  if (!found) notes.push('no_json');
   const say = (k, test) => { if (!test) bad.push({c: 'field', d: k}); return test; };
   const to = j.to === undefined ? {youtube: true} : j.to, times = j.times || {};
   if (!say('to', to && typeof to === 'object' && !Array.isArray(to))) return {bad, notes, hash: ''};
-  if (to.facebook || to.instagram) notes.push('others_off');
-  if (!to.youtube) return {none: true, bad: [], notes, hash: ''};
   say('times', typeof times === 'object' && !Array.isArray(times));
+  const time = () => {
+    const at = times[place] || place === 'youtube' && j.publish_at || '';
+    if (!at || !say('times.' + place, typeof at === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?(Z|[+-]\d\d:\d\d)$/.test(at) && Date.parse(at) > 0)) return 0;
+    if (Date.parse(at) < now_() - (job.state === 'go' ? LATE_MS : 0)) bad.push({c: 'time_over'});
+    return Date.parse(at);
+  };
+  const cover = () => {
+    const c = b[place][0] || b.cover[0];
+    if (!c) return notes.push('no_cover') && undefined;
+    say(c.name, c.size >= 4 && c.size <= 8 * MB && c.sum && !(place === 'instagram' && /png$/i.test(c.name)));
+    return {id: c.id, name: c.name, sum: c.sum, type: /png$/i.test(c.name) ? 'image/png' : 'image/jpeg', size: c.size};
+  };
   const text = (k, v) => say(k, typeof v === 'string' && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff]/u.test(v)) ? v.trim() : '';
-  const p = {channel: typeof to.youtube === 'string' ? to.youtube : typeof j.channel === 'string' ? j.channel : channel ? channel.id : ''};
+  const noted = s => {
+    if (j.ai_note === undefined) return s;
+    const n = text('ai_note', j.ai_note);
+    return n && !s.includes(n) ? (s + '\n\n' + n).trim() : s;
+  };
+  if (place !== 'youtube') return social_(f, j, place, conn, {bad, notes, say, text, time, cover, noted, to: to[place]});
+  const mine = Object.keys(conn.channels), only = mine.length === 1 ? mine[0] : '';
+  const p = {channel: typeof to.youtube === 'string' ? to.youtube : typeof j.channel === 'string' ? j.channel : only};
   if (!say('to.youtube', /^UC[\w-]{22}$/.test(p.channel))) p.channel = '';
+  else if (!conn.channels[p.channel]) bad.push({c: 'not_connected', d: p.channel});
   p.title = text('title', j.title === undefined ? f.name.replace(/\.[^.]*$/, '').slice(0, 100) : j.title);
   say('title', p.title && [...p.title].length <= 100 && !/[<>]/.test(p.title));
   p.description = text('description', j.description === undefined ? '' : j.description);
-  if (j.ai_note !== undefined) {
-    const n = text('ai_note', j.ai_note);
-    if (n && !p.description.includes(n)) p.description = (p.description + '\n\n' + n).trim();
-  }
+  p.description = noted(p.description);
   say('description', bytes_(p.description) <= 5000 && !/[<>]/.test(p.description));
   p.tags = j.tags === undefined ? [] : j.tags;
   if (!say('tags', Array.isArray(p.tags) && p.tags.every(t => typeof t === 'string' && t.trim() && !/[<>]/.test(t)) && p.tags.reduce((n, t) => n + t.length + (/\s/.test(t) ? 3 : 1), 0) <= 500)) p.tags = [];
@@ -290,24 +410,15 @@ function plan_(f, scan, channel, job) {
   if (!say('language', p.language === '' || /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(p.language))) p.language = '';
   p.privacy = j.privacy === undefined ? 'private' : j.privacy;
   if (!say('privacy', ['private', 'unlisted', 'public'].includes(p.privacy))) p.privacy = 'private';
-  const at = times.youtube || j.publish_at || '';
-  p.at = 0;
-  if (at) {
-    if (say('times.youtube', typeof at === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?(Z|[+-]\d\d:\d\d)$/.test(at) && Date.parse(at) > 0)) p.at = Date.parse(at);
-    p.privacy = 'public';
-    if (p.at && p.at < now_() - (job.state === 'go' ? LATE_MS : 0)) bad.push({c: 'time_over'});
-  }
+  p.at = time();
+  if (times.youtube || j.publish_at) p.privacy = 'public';
   for (const [k, name] of [['kids', 'made_for_kids'], ['ai', 'realistic_ai']]) {
     p[k] = j[name] === undefined ? null : j[name];
     say(name, typeof p[k] === 'boolean' || p[k] === null && p.privacy === 'private');  // these two are only guessed for nobody else's eyes
   }
-  const c = b.cover[0];
-  if (c) {
-    p.cover = {id: c.id, name: c.name, sum: c.sum, type: /png$/i.test(c.name) ? 'image/png' : 'image/jpeg', size: c.size};
-    say(c.name, c.size >= 4 && c.size <= 8 * MB && c.sum);
-  } else notes.push('no_cover');
+  p.cover = cover();
   p.film = f.sum;
-  return Object.assign({bad, notes, size: f.size, channelName: channel && channel.id === p.channel ? channel.title : '', text: hash_([p.title, p.description, p.tags, p.category, p.language]), hash: hash_(p)}, p);
+  return Object.assign({bad, notes, size: f.size, channelName: (conn.channels[p.channel] || {}).title || '', text: hash_([p.title, p.description, p.tags, p.category, p.language]), hash: hash_(p)}, p);
 }
 
 // ---- the work
@@ -319,19 +430,19 @@ function run_() {
   const fresh = [];
   let more = false;
   try {
+    NOW = {};
     if (get_('pause')) return {paused: true};
     const faults = [];
     try {
-      const channel = get_('channel'), folder = get_('folder');
-      if (!folder) throw new Fault('stop', 'not_started');
+      if (!get_('folder')) throw new Fault('stop', 'not_started');
       folder_();
-      const scan = scan_(folder), all = props_().getProperties(), there = {};
-      for (const f of scan.films) {
-        const id = f.id + ':youtube';
-        there[id] = true;
-        if (now_() - from > WORK_MS) { more = true; break; }
-        if (get_('pause')) break;
-        if (one_(id, f, scan, channel, all, from, fresh)) more = true;
+      const all = props_().getProperties(), conn = conn_(all), scan = films_(all), there = {};
+      round: for (const f of scan.films) for (const place of wanted_(f, scan, all)) {
+        const id = f.id + ':' + place;
+        there[id] = there[f.id] = true;
+        if (now_() - from > WORK_MS) { more = true; break round; }
+        if (get_('pause')) { more = true; break round; }
+        if (one_(id, place, f, scan, conn, all, from, fresh)) more = true;
       }
       if (!more) tidy_(all, there, fresh);
     } catch (e) {
@@ -347,8 +458,8 @@ function run_() {
 }
 
 /** One film. True when there is more to do at once. */
-function one_(id, f, scan, channel, all, from, fresh) {
-  const b = scan.beside[f.stem], sig = [f.sum, ...b.json.concat(b.cover, b.film).map(x => x.id + x.sum)].join();
+function one_(id, place, f, scan, conn, all, from, fresh) {
+  const sig = sig_(f, scan);
   let job = read_(all['j:' + id]) || {state: 'wait', mem: {}, t: now_()};
   const keep = () => put_('j:' + id, job), press = props_().getProperty('a:' + id), act = read_(press);
   let taken = false;
@@ -358,34 +469,35 @@ function one_(id, f, scan, channel, all, from, fresh) {
   if (!act && job.state !== 'go' && job.sig === sig) return;
   if (!act && job.state === 'go' && job.next > now_()) return;
   try {
-    const plan = plan_(f, scan, channel, job);
+    const plan = plan_(f, scan, conn, place, job);
     taken = true;
     if (act) {
-      if (act.do === 'yes' && !plan.none && !plan.bad.length) {
+      if (act.do === 'yes' && !plan.bad.length) {
         if (act.h === plan.hash) Object.assign(job, {state: 'go', h: plan.hash, tries: 0, next: 0, note: '', fault: null});
         else Object.assign(job, {state: 'wait', note: 'changed'});
       }
       if (act.do === 'no') Object.assign(job, {state: 'no', h: plan.hash, note: '', fault: null});
       if (act.do === 'again' && job.state === 'stop') Object.assign(job, {state: 'go', fault: null, tries: 0, next: 0, looks: 0});
       if (act.do === 'again' && job.state === 'no') Object.assign(job, {state: 'wait', h: ''});
-      if (act.do === 'skip' && job.mem.id) Object.assign(job, {state: 'go', fault: null, tries: 0, next: 0, skip: true});
-      if (act.do === 'resend' && job.fault && ['lost', 'same_title', 'sent_before'].includes(job.fault.c)) job = {state: 'wait', mem: {}, t: now_(), any: true};
+      if (act.do === 'skip') Object.assign(job, {state: 'go', fault: null, tries: 0, next: 0, skip: true});
+      if (act.do === 'resend' && job.fault && ['lost', 'same_title', 'sent_before'].includes(job.fault.c)) job = {state: 'wait', mem: {}, t: now_(), any: true, before: (job.before || []).concat(job.mem.video || job.mem.box || []).slice(-5)};
     } else if (job.state === 'no' && job.h !== plan.hash || job.state === 'stop' && job.sig !== sig) Object.assign(job, {state: 'wait', note: 'changed', fault: null});
     job.sig = sig;
-    if (job.state === 'go' && (plan.none || plan.bad.length || job.h !== plan.hash)) Object.assign(job, {state: 'wait', note: 'changed'});
+    const posted = place !== 'youtube' && job.mem.all;  // it may be public already: nothing to ask any more, only to look
+    if (job.state === 'go' && !posted && (plan.bad.length || job.h !== plan.hash)) Object.assign(job, {state: 'wait', note: 'changed'});
     keep();
     gone();
     if (job.state !== 'go') return;
-    const more = youtube_(f, plan, job, keep, id, from);
+    const more = {youtube: youtube_, facebook: facebook_, instagram: instagram_}[place](f, plan, job, keep, id, from);
     if (!more) {
-      Object.assign(job, {state: 'done', film: f.sum, fault: null, stage: '', next: 0, pos: 0, mem: {id: job.mem.id}});
+      Object.assign(job, {state: 'done', film: f.sum, fault: null, stage: '', next: 0, pos: 0, mem: {id: job.mem.id, link: job.mem.link}});
       keep();
-      log_({n: f.name, c: plan.privacy === 'private' ? 'done_private' : plan.at > now_() ? 'done_planned' : 'done_' + plan.privacy, l: job.mem.id});
+      log_({n: f.name, c: place !== 'youtube' ? 'done_' + place + (job.mem.hidden ? '_hidden' : '') : plan.privacy === 'private' ? 'done_private' : plan.at > now_() ? 'done_planned' : 'done_' + plan.privacy, l: link_(place, job.mem)});
     }
     return more;
   } catch (e) {
     if (e.kind === 'later') {
-      if (!['processing', 'looking', 'held'].includes(e.c)) job.tries = (job.tries || 0) + 1;
+      if (!['processing', 'looking', 'held', 'planned'].includes(e.c)) job.tries = (job.tries || 0) + 1;
       Object.assign(job, {stage: e.c, next: now_() + 60000 * (e.minutes || Math.min(60, Math.pow(2, job.tries || 0)))});
       if (job.tries > 30) Object.assign(job, {state: 'stop', fault: {c: 'tired', d: e.d}});
     } else Object.assign(job, {state: job.state === 'go' ? 'stop' : job.state, fault: told_(e), sig});
@@ -393,7 +505,7 @@ function one_(id, f, scan, channel, all, from, fresh) {
     if (taken || e.kind !== 'later') gone();  // a yes is not lost because the line broke before it was read
     if (job.state === 'stop') {
       log_({n: f.name, c: job.fault.c});
-      fresh.push(f.name + ': ' + job.fault.c);
+      fresh.push(place + ', ' + f.name + ': ' + job.fault.c);
     }
     if (e.kind === 'halt') throw e;
   }
@@ -403,14 +515,19 @@ function one_(id, f, scan, channel, all, from, fresh) {
 function tidy_(all, there, fresh) {
   for (const k in all) {
     const id = k.slice(2);
-    if (there[id] || !/^[ja]:/.test(k)) continue;
+    if (there[id] || !/^[jaw]:/.test(k)) continue;
     const job = k[0] === 'j' ? read_(all[k]) : null;
     if (job && job.state === 'go' && (job.mem.id || job.mem.all)) {
-      log_({n: id.slice(0, 8), c: 'gone', l: job.mem.id});
+      log_({n: id.replace(/^[^:]+:/, ''), c: 'gone', l: link_(id.split(':')[1], job.mem)});
       fresh.push('gone');
     }
     props_().deleteProperty(k);  // what was sent stays written down under "s:"
   }
+}
+
+function link_(place, mem) {
+  if (!mem || !mem.id) return '';
+  return mem.link || (place === 'youtube' ? 'https://youtu.be/' + mem.id : place === 'facebook' ? 'https://www.facebook.com/' + mem.id : 'https://www.instagram.com/');
 }
 
 function halt_(e, fresh) {
@@ -435,8 +552,8 @@ function mail_(lines) {
 // ---- YouTube
 
 /** The channel that this sign-in really reaches. */
-function channel_() {
-  const got = ask_(API + '/youtube/v3/channels?part=snippet&mine=true').items || [];
+function channel_(as) {
+  const got = ask_(API + '/youtube/v3/channels?part=snippet&mine=true', {as}).items || [];
   if (!got.length) throw new Fault('stop', 'no_channel');
   if (got.length > 1) throw new Fault('halt', 'many_channels');
   return {id: got[0].id, title: got[0].snippet.title};
@@ -444,7 +561,7 @@ function channel_() {
 
 /** Before every change on YouTube: is it still the right channel, and has nobody pressed stop? */
 function mine_(plan, id) {
-  const c = channel_();
+  const c = channel_(plan.channel);
   if (c.id !== plan.channel) throw new Fault('halt', 'wrong_channel', c.title + ' (' + c.id + ')');
   held_(id);
 }
@@ -454,7 +571,7 @@ function held_(id) {
 }
 
 function video_(vid, plan) {
-  const v = (ask_(API + '/youtube/v3/videos?part=snippet,status,processingDetails&id=' + encodeURIComponent(vid)).items || [])[0];
+  const v = (ask_(API + '/youtube/v3/videos?part=snippet,status,processingDetails&id=' + encodeURIComponent(vid), {as: plan.channel}).items || [])[0];
   if (!v) throw new Fault('later', 'processing', '', 5);
   if (v.snippet.channelId !== plan.channel) throw new Fault('halt', 'wrong_channel', v.snippet.channelId);
   return v;
@@ -462,15 +579,22 @@ function video_(vid, plan) {
 
 /** The newest 50 films of the channel, private ones too. */
 function newest_(plan) {
-  const a = call_('get', API + '/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=UU' + plan.channel.slice(2));
+  const a = call_('get', API + '/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=UU' + plan.channel.slice(2), {as: plan.channel});
   if (a.s === 404) return [];  // a channel without films
   if (a.s !== 200) refuse_(a);
   return a.json().items || [];
 }
 
+/** Written down before the step that makes a post, so that a film is known as sent even when its answer never came. */
+function ledger_(to, f) { return 's:' + to + ':' + f.sum.slice(0, 40); }
+function first_(ledger, job) {
+  const before = get_(ledger);
+  if (before && !job.any) throw new Fault('stop', 'sent_before', before.id);
+}
+
 /** True when the time is up and there is more to do. Private first; the cover next; public or planned only at the end. */
 function youtube_(f, plan, job, keep, id, from) {
-  const mem = job.mem, size = f.size, ledger = 's:' + plan.channel + ':' + f.sum.slice(0, 40);
+  const mem = job.mem, size = f.size, as = plan.channel, ledger = ledger_(plan.channel, f);
   const stage = s => { if (job.stage !== s) { job.stage = s; keep(); } };
   if (mem.film && (mem.film !== f.sum || mem.channel !== plan.channel)) {
     if (mem.id || mem.all) throw new Fault('stop', 'film_changed');
@@ -480,8 +604,7 @@ function youtube_(f, plan, job, keep, id, from) {
   }
   mine_(plan, id);
   if (!mem.id) {
-    const before = get_(ledger);
-    if (before && !job.any) throw new Fault('stop', 'sent_before', before.id);
+    if (!mem.url) first_(ledger, job);
     stage('sending');
     let pos = 0;
     const took = a => {
@@ -494,12 +617,12 @@ function youtube_(f, plan, job, keep, id, from) {
       if (!v.snippet || v.snippet.channelId !== plan.channel) video_(v.id, plan);
     };
     if (mem.url) {
-      const a = call_('put', mem.url, {headers: {'Content-Range': 'bytes */' + size}});
+      const a = call_('put', mem.url, {as, headers: {'Content-Range': 'bytes */' + size}});
       if (a.s === 200 || a.s === 201) took(a);
       else if (a.s === 308) {
         pos = a.h.range ? Number(a.h.range.split('-')[1]) + 1 : 0;
         if (pos >= size) throw new Fault('later', 'processing', '', 2);
-        if (mem.text !== plan.text) delete mem.url;  // corrected meanwhile; half an upload never becomes a video
+        if (mem.text !== plan.text) props_().deleteProperty(ledger), delete mem.url;  // corrected meanwhile; half an upload never becomes a video
       } else if (a.s === 404 || a.s === 410) {
         if (mem.all) return lost_(plan, job, keep, took);
         delete mem.url;
@@ -511,7 +634,7 @@ function youtube_(f, plan, job, keep, id, from) {
       const status = {privacyStatus: 'private'};
       if (plan.kids !== null) status.selfDeclaredMadeForKids = plan.kids;
       if (plan.ai !== null) status.containsSyntheticMedia = plan.ai;
-      const a = call_('post', API + '/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {json: {snippet: snippet_(plan), status}, headers: {'X-Upload-Content-Length': String(size), 'X-Upload-Content-Type': 'video/*'}});
+      const a = call_('post', API + '/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {as, json: {snippet: snippet_(plan), status}, headers: {'X-Upload-Content-Length': String(size), 'X-Upload-Content-Type': 'video/*'}});
       if (a.s !== 200) refuse_(a);
       if (!/^https:\/\/www\.googleapis\.com\/(resumable\/)?upload\/youtube\/v3\/videos\?/.test(a.h.location || '')) throw new Fault('stop', 'address');
       Object.assign(mem, {url: a.h.location, text: plan.text, film: f.sum, channel: plan.channel, t: now_(), all: false});
@@ -522,15 +645,17 @@ function youtube_(f, plan, job, keep, id, from) {
       const end = Math.min(pos + PIECE, size) - 1, blob = bite_(f, pos, end);
       held_(id);
       if (end === size - 1) {  // with the last piece it becomes a video, so look once more whether the film is still the one of the yes
-        const now = ask_(API + '/drive/v3/files/' + f.id + '?fields=size,md5Checksum,sha256Checksum,trashed');
-        if (now.trashed || Number(now.size) !== size || (now.sha256Checksum || now.md5Checksum) !== f.sum) {
-          job.mem = {};
-          throw new Fault('stop', 'film_changed');
+        try {
+          still_(f);
+        } catch (e) {
+          if (e.c === 'film_changed') job.mem = {};
+          throw e;
         }
         mem.all = true;
         keep();
+        put_(ledger, {t: now_()});
       }
-      const a = call_('put', mem.url, {blob, type: 'video/*', headers: {'Content-Range': 'bytes ' + pos + '-' + end + '/' + size}});
+      const a = call_('put', mem.url, {as, blob, type: 'video/*', headers: {'Content-Range': 'bytes ' + pos + '-' + end + '/' + size}});
       if (a.s === 200 || a.s === 201) took(a);
       else if (a.s === 308) {
         const next = a.h.range ? Number(a.h.range.split('-')[1]) + 1 : 0;
@@ -552,7 +677,7 @@ function youtube_(f, plan, job, keep, id, from) {
     stage('cover');
     const pic = bite_({id: plan.cover.id, size: plan.cover.size}, 0, plan.cover.size - 1);
     mine_(plan, id);
-    const a = call_('post', API + '/upload/youtube/v3/thumbnails/set?uploadType=media&videoId=' + encodeURIComponent(mem.id), {blob: pic, type: plan.cover.type});
+    const a = call_('post', API + '/upload/youtube/v3/thumbnails/set?uploadType=media&videoId=' + encodeURIComponent(mem.id), {as, blob: pic, type: plan.cover.type});
     if (a.s !== 200) {
       try {
         refuse_(a);
@@ -566,10 +691,10 @@ function youtube_(f, plan, job, keep, id, from) {
   for (const list of plan.playlists) {
     if ((mem.lists || []).includes(list)) continue;
     stage('playlist');
-    const has = ask_(API + '/youtube/v3/playlistItems?part=id&playlistId=' + encodeURIComponent(list) + '&videoId=' + encodeURIComponent(mem.id)).items || [];
+    const has = ask_(API + '/youtube/v3/playlistItems?part=id&playlistId=' + encodeURIComponent(list) + '&videoId=' + encodeURIComponent(mem.id), {as}).items || [];
     if (!has.length) {
       mine_(plan, id);
-      ask_(API + '/youtube/v3/playlistItems?part=snippet', {json: {snippet: {playlistId: list, resourceId: {kind: 'youtube#video', videoId: mem.id}}}});
+      ask_(API + '/youtube/v3/playlistItems?part=snippet', {as, json: {snippet: {playlistId: list, resourceId: {kind: 'youtube#video', videoId: mem.id}}}});
     }
     mem.lists = (mem.lists || []).concat(list);
     keep();
@@ -585,7 +710,7 @@ function youtube_(f, plan, job, keep, id, from) {
     if (planned) body.status.publishAt = new Date(plan.at).toISOString();
     if (other) body.snippet = snippet_(plan);
     mine_(plan, id);
-    ask_(API + '/youtube/v3/videos?part=status' + (other ? ',snippet' : ''), {method: 'put', json: body});
+    ask_(API + '/youtube/v3/videos?part=status' + (other ? ',snippet' : ''), {as, method: 'put', json: body});
     mem.text = plan.text;
     keep();
     if (!right(video_(mem.id, plan))) throw new Fault('stop', 'not_open');
@@ -610,6 +735,377 @@ function lost_(plan, job, keep, took) {
   keep();
   if (found.length || job.looks >= 4) throw new Fault('stop', 'lost');
   throw new Fault('later', 'looking', '', 5);
+}
+
+// ---- further YouTube channels: a sign-in of their own, in which Google asks for the channel
+
+/** Names and numbers of what is connected. Never a key. */
+function conn_(all) {
+  const out = {channels: {}, pages: {}, client: !!all['k:client']}, built = read_(all.channel);
+  if (built) out.channels[built.id] = {title: built.title, built: true};
+  for (const k in all) {
+    const v = /^k:[cp]:/.test(k) && read_(all[k]);
+    if (v) out[k[2] === 'c' ? 'channels' : 'pages'][k.slice(4)] = k[2] === 'c' ? {title: v.title} : {title: v.title, ig: v.ig, igName: v.igName};
+  }
+  return out;
+}
+
+function backAddress_() { return 'https://script.google.com/macros/d/' + ScriptApp.getScriptId() + '/usercallback'; }
+
+/** What the page needs for the next step: the address for Google Cloud, and with a saved client the sign-in link. */
+function channelLink() {
+  owner_();
+  const k = get_('k:client');
+  if (!k) return {back: backAddress_()};
+  const once = Utilities.getUuid(), state = ScriptApp.newStateToken().withMethod('channelBack').withArgument('once', once).withTimeout(3600).createToken();
+  put_('once', once);
+  const q = {client_id: k.id, redirect_uri: backAddress_(), response_type: 'code', scope: API + '/auth/youtube', access_type: 'offline', prompt: 'consent select_account', state};
+  return {back: backAddress_(), link: 'https://accounts.google.com/o/oauth2/v2/auth?' + Object.keys(q).map(x => x + '=' + encodeURIComponent(q[x])).join('&')};
+}
+
+/** The client file from Google Cloud. Returns a fault for the page, or nothing. */
+function saveClient(text) {
+  owner_();
+  try {
+    const c = JSON.parse(text).web;
+    if (!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(c.client_id) || !/^[\w-]{10,100}$/.test(c.client_secret)) throw 0;
+    if (!(c.redirect_uris || []).includes(backAddress_())) return {c: 'client_address'};
+    put_('k:client', {id: c.client_id, secret: c.client_secret});
+  } catch (e) {
+    return {c: 'client_file'};
+  }
+}
+
+/** Google sends the owner back here. The word works once. */
+function channelBack(e) {
+  owner_();
+  const q = e && e.parameter || {}, once = get_('once');
+  const say = t => HtmlService.createHtmlOutput('<p style="font:20px/1.5 system-ui;padding:20px">' + String(t).replace(/[&<>"]/g, x => '&#' + x.charCodeAt(0) + ';') + '</p>').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  props_().deleteProperty('once');
+  if (!once || q.once !== once || !q.code) return say('হয়নি। পাতায় ফিরে আবার চেষ্টা করুন। / Not done. Go back and try again.');
+  try {
+    const k = get_('k:client'), got = sign_({client_id: k.id, client_secret: k.secret, code: q.code, redirect_uri: backAddress_(), grant_type: 'authorization_code'});
+    if (!got.refresh_token || !String(got.scope || '').split(' ').includes(API + '/auth/youtube')) throw new Fault('stop', 'permission');
+    NOW = {new: got.access_token};
+    const a = call_('get', API + '/youtube/v3/channels?part=snippet&mine=true', {headers: {Authorization: 'Bearer ' + got.access_token}});
+    if (a.s !== 200) refuse_(a);
+    const mine = a.json().items || [];
+    if (mine.length !== 1) throw new Fault('stop', mine.length ? 'many_channels' : 'no_channel');
+    put_('k:c:' + mine[0].id, {title: mine[0].snippet.title, refresh: got.refresh_token});
+    return say('জোড়া হয়েছে / Connected: ' + mine[0].snippet.title + ' (' + mine[0].id + ')। এই জানালা বন্ধ করুন।');
+  } catch (x) {
+    return say('হয়নি / Not done: ' + told_(x).c);
+  }
+}
+
+/** Forgets the keys of one place here. At Google and Meta the access is taken back in the account itself. */
+function disconnect(kind, id) {
+  owner_();
+  if (['c', 'p'].includes(kind) && /^[\w-]{3,40}$/.test(id)) props_().deleteProperty('k:' + kind + ':' + id);
+}
+
+// ---- Facebook and Instagram
+
+/** From the short key of Meta's Graph API Explorer to the lasting key of each page. The app secret and the owner's own key are not kept. */
+function connectMeta(app, secret, short) {
+  owner_();
+  try {
+    if (!/^\d{5,25}$/.test(app) || !/^\w{16,80}$/.test(secret) || !/^\w{20,600}$/.test(short)) throw new Fault('stop', 'meta_fields');
+    const long = graph_('oauth/access_token?grant_type=fb_exchange_token&client_id=' + app + '&client_secret=' + secret + '&fb_exchange_token=' + short).access_token;
+    const has = (graph_('me/permissions', long).data || []).filter(p => p.status === 'granted').map(p => p.permission), miss = META_NEEDS.filter(p => !has.includes(p));
+    if (miss.length) throw new Fault('stop', 'meta_rights', miss.join(', '));
+    const pages = graph_('me/accounts?limit=100&fields=id,name,access_token,instagram_business_account%7Bid,username%7D', long).data || [];
+    if (!pages.length) throw new Fault('stop', 'no_page');
+    for (const p of pages) {
+      const ig = p.instagram_business_account || {};
+      if (/^\d+$/.test(p.id) && p.access_token) put_('k:p:' + p.id, {title: p.name, token: p.access_token, ig: ig.id || '', igName: ig.username || ''});
+    }
+  } catch (e) {
+    return told_(e);
+  }
+}
+
+/** page: the number of the page whose films are taken. Only after the owner has said that the earlier posting job is off. */
+function setSB(page, off) {
+  owner_();
+  if (!page) return put_('sb', {on: false});
+  if (off !== true || !get_('k:p:' + page)) throw new Error('Unknown.');
+  put_('sb', {on: true, page, from: now_()});
+}
+
+/** sure: Meta has certainly not done it. Otherwise it may have. */
+function refuseMeta_(a) {
+  let e = {};
+  try {
+    e = JSON.parse(a.r.getContentText()).error || {};
+  } catch (x) { /* no JSON in the answer */ }
+  const d = [a.s, e.code, e.error_subcode, e.error_user_msg || e.message].filter(Boolean).join(' ');
+  const say = (kind, c, min, sure) => { throw Object.assign(new Fault(kind, c, d, min), {sure}); };
+  if (e.code === 190) say('stop', 'meta_ended', 0, true);
+  if (e.code === 9 || e.error_subcode === 2207042) say('later', 'limit', 360, true);
+  if ([4, 17, 32, 613].includes(e.code)) say('later', 'busy', 60, true);
+  if (e.code === 9007) say('later', 'processing', 2, true);
+  if (!e.code || e.code === 1 || e.code === 2 || e.is_transient || a.s === 408 || a.s === 429 || a.s >= 500) say('later', 'busy', 0, false);
+  say('stop', e.code === 10 || e.code >= 200 && e.code < 300 ? 'meta_rights' : 'refused', 0, true);
+}
+function graph_(path, key, form, base) {
+  const a = call_(form ? 'post' : 'get', (base || GRAPH) + path, {door: 'meta', key, form});
+  if (a.s !== 200) refuseMeta_(a);
+  const d = a.json();
+  if (d.error) refuseMeta_(a);
+  return d;
+}
+
+/** Our rules 8 and 12 and Meta's limits for a text. */
+const LINK = /https?:|www\.|[a-z0-9-]\.(com|org|net|in|co|io|me|tv|be|ly|gl|gg|to|ai|app|dev|info|biz|xyz|shop|store|online|site|website|live|link|page|club|blog|news|tech|bd|uk|edu|gov|ভারত|भारत)(?![\p{L}\p{M}\d])|[a-z0-9-]\.[a-z]{2,}\/\S/iu;
+function caption_(s) {
+  const bad = [];
+  if (!s) bad.push('caption_none');
+  if (s.length > 2200) bad.push('caption_long');
+  if ((s.match(/[#＃][\p{L}\p{M}\d_]/gu) || []).length > 5) bad.push('caption_tags');
+  if (LINK.test(s)) bad.push('caption_link');
+  if (/\bsubscribe\b|সাবস্ক্রাইব|सब्सक्राइब/i.test(s)) bad.push('caption_subscribe');
+  return bad.map(c => ({c}));
+}
+
+/** The plan for Facebook or Instagram. */
+function social_(f, j, place, conn, t) {
+  const fb = place === 'facebook', ids = Object.keys(conn.pages).filter(i => fb || conn.pages[i].ig), p = {};
+  const page = typeof t.to === 'string' ? ids.find(i => i === t.to || conn.pages[i].ig === t.to || '@' + conn.pages[i].igName === t.to) : ids.length === 1 ? ids[0] : '';
+  if (!page) t.bad.push({c: ids.length ? 'not_connected' : 'no_' + place, d: typeof t.to === 'string' ? t.to : ''});
+  const c = conn.pages[page] || {};
+  p.page = page || '';
+  p.to = fb ? p.page : c.ig || '';
+  p.caption = t.noted(t.text(place + '_caption', j[place + '_caption'] === undefined ? '' : j[place + '_caption']));
+  t.bad.push(...caption_(p.caption));
+  p.title = fb && j.title !== undefined ? t.text('title', j.title) : '';
+  p.at = t.time();
+  p.cover = t.cover();
+  p.ai = j.ai_label === undefined ? null : j.ai_label;
+  t.say('ai_label', typeof p.ai === 'boolean');
+  const hidden = fb && j.facebook_published === false;
+  t.say('facebook_published', j.facebook_published === undefined || typeof j.facebook_published === 'boolean');
+  p.privacy = hidden ? 'hidden' : 'public';
+  if (hidden && p.at) t.bad.push({c: 'field', d: 'facebook_published'});
+  const v = f.videoMediaMetadata || {}, sec = Number(v.durationMillis || 0) / 1000;
+  if (fb) {
+    t.say('video', f.size <= 1.5e9);
+    if (p.ai) t.notes.push('fb_ai');
+  } else {
+    t.say('video', /\.(mp4|mov)$/i.test(f.name) && f.size <= 300e6);
+    if (sec && (sec < 3 || sec > 900)) t.bad.push({c: 'ig_length'});
+    if (!sec) t.notes.push('no_length');
+    if (v.width && Math.abs(v.width / v.height - 9 / 16) > 0.02) t.notes.push('not_upright');
+    if (f.size > 3 * PIECE) t.notes.push('ig_big');
+  }
+  p.film = f.sum;
+  return Object.assign({bad: t.bad, notes: t.notes, size: f.size, sec, channel: p.to, channelName: fb ? c.title || '' : c.igName ? '@' + c.igName : '', hash: hash_(p)}, p);
+}
+
+/** Before every change there: does the key still belong to this page or account, and has nobody pressed stop? */
+function who_(place, plan, id) {
+  const p = get_('k:p:' + plan.page);
+  if (!p) throw new Fault('stop', 'not_connected');
+  const me = graph_(place === 'facebook' ? 'me?fields=id' : plan.to + '?fields=id', p.token);
+  if (String(me.id) !== plan.to || !plan.to) throw new Fault('halt', 'wrong_page', me.id);
+  held_(id);
+  return p.token;
+}
+
+/** The one step that makes a post. The mark is written first and goes only when Meta has surely refused. */
+function once_(ledger, job, keep, f) {
+  job.mem.all = true;
+  keep();
+  put_(ledger, {t: now_()});
+  try {
+    return f();
+  } catch (e) {
+    if (!e.sure) throw new Fault('later', 'looking', '', 2);
+    job.mem.all = false;
+    props_().deleteProperty(ledger);
+    throw e;
+  }
+}
+
+function early_(plan, ahead) {
+  if (plan.at - ahead > now_()) throw new Fault('later', 'planned', '', (plan.at - ahead - now_()) / 60000);
+}
+
+/** Before the first byte, and again right before the post: was this film or this text here already? */
+function double_(place, plan, job, key) {
+  if (job.any) return;
+  const list = graph_(plan.to + (place === 'facebook' ? '/videos?fields=description' : '/media?fields=caption') + '&limit=25', key).data || [];
+  if (list.some(x => same_(x.description || x.caption, plan.caption))) throw new Fault('stop', 'same_title');
+}
+
+/** A half upload of another film, text or cover is dropped: nothing of it can be seen there. True when that was done. */
+function afresh_(plan, job, keep) {
+  if (!job.mem.plan || job.mem.plan === plan.hash + !!job.skip || job.mem.all) return false;
+  job.mem = {};
+  keep();
+  return true;
+}
+
+function facebook_(f, plan, job, keep, id, from) {
+  afresh_(plan, job, keep);
+  const mem = job.mem, ledger = ledger_(plan.to, f);
+  const look = v => graph_(v + '?fields=published,status,permalink_url', get_('k:p:' + plan.page).token);
+  if (!mem.all) {
+    early_(plan, EARLY_MS);
+    let key = who_('facebook', plan, id);
+    if (!mem.session) {
+      first_(ledger, job);
+      for (const v of job.before || []) if (look(v).published) throw new Fault('stop', 'sent_before', v);
+      double_('facebook', plan, job, key);
+      const a = graph_(plan.to + '/videos', key, {upload_phase: 'start', file_size: String(f.size)}, GRAPH_VIDEO);
+      if (!/^\d+$/.test(a.video_id) || !a.upload_session_id) throw new Fault('later', 'net');
+      Object.assign(mem, {video: String(a.video_id), session: String(a.upload_session_id), pos: Number(a.start_offset), end: Number(a.end_offset), plan: plan.hash + !!job.skip});
+    }
+    job.stage = 'sending';
+    keep();
+    while (mem.pos < mem.end) {
+      if (now_() - from > WORK_MS) return true;
+      const blob = bite_(f, mem.pos, Math.min(mem.end, mem.pos + PIECE, f.size) - 1).setName('film.mp4');
+      held_(id);
+      let a;
+      try {
+        a = graph_(plan.to + '/videos', key, {upload_phase: 'transfer', upload_session_id: mem.session, start_offset: String(mem.pos), video_file_chunk: blob}, GRAPH_VIDEO);
+      } catch (e) {
+        if (e.kind !== 'stop' || e.c === 'meta_ended') throw e;
+        job.mem = {};  // not finished, so nothing is there yet: from the start, three times at most
+        job.again = (job.again || 0) + 1;
+        throw job.again > 3 ? e : new Fault('later', 'busy', e.d, 2);
+      }
+      if (!(Number(a.start_offset) > mem.pos) || !(Number(a.end_offset) >= Number(a.start_offset))) throw new Fault('later', 'busy');
+      Object.assign(mem, {pos: Number(a.start_offset), end: Number(a.end_offset)});
+      Object.assign(job, {pos: mem.pos, tries: 0});
+      keep();
+    }
+    if (mem.pos !== f.size) throw new Fault('stop', 'film_changed');
+    early_(plan, 0);
+    const form = {upload_phase: 'finish', upload_session_id: mem.session, title: plan.title, description: plan.caption, published: String(plan.privacy !== 'hidden')};
+    if (plan.cover && !job.skip) form.thumb = bite_(plan.cover, 0, plan.cover.size - 1).setName('cover.jpg').setContentType(plan.cover.type);
+    still_(f);
+    double_('facebook', plan, job, key);
+    key = who_('facebook', plan, id);
+    mem.hidden = plan.privacy === 'hidden';
+    try {
+      const a = once_(ledger, job, keep, () => graph_(plan.to + '/videos', key, form, GRAPH_VIDEO));
+      mem.clear = a.success !== false;
+    } catch (e) {
+      throw e.kind === 'stop' && e.c === 'refused' && form.thumb ? new Fault('stop', 'cover_or_film', e.d) : e;
+    }
+    keep();
+  }
+  const v = look(mem.video), how = String((v.status || {}).video_status || '');
+  if (['error', 'upload_failed', 'expired'].includes(how)) throw new Fault('stop', 'meta_rejected', how);
+  if (mem.hidden && v.published) throw new Fault('stop', 'not_private');
+  if (mem.hidden ? how === 'ready' : v.published === true) {
+    mem.id = mem.video;
+    if (/^\/[\w\/.-]+$/.test(v.permalink_url || '')) mem.link = 'https://www.facebook.com' + v.permalink_url;
+    put_(ledger, {id: mem.id, t: now_()});
+    return false;
+  }
+  return wait_(job, mem.clear);
+}
+
+/** Sent, but not seen yet. It is looked for, never sent again. */
+function wait_(job, clear) {
+  job.looks = (job.looks || 0) + 1;
+  if (job.looks >= (clear ? 36 : 8)) throw new Fault('stop', clear ? 'meta_slow' : 'lost');
+  throw new Fault('later', clear ? 'processing' : 'looking', '', clear ? 5 : 3);
+}
+
+/** Box (Meta: container), film, wait, publish once. Until the last step nothing can be seen, so everything before it may be done afresh. */
+function instagram_(f, plan, job, keep, id, from) {
+  afresh_(plan, job, keep);
+  const mem = job.mem, ledger = ledger_(plan.to, f);
+  const state = (box, key) => graph_(box + '?fields=status_code,status', key);
+  const again = (c, d, min) => {
+    job.mem = {};
+    job.again = (job.again || 0) + 1;
+    throw job.again > 2 ? new Fault('stop', c, d) : new Fault('later', 'busy', d, min || 2);
+  };
+  const posted = (key, ident) => {
+    const list = ident ? [] : (graph_(plan.to + '/media?fields=caption,permalink&limit=25', key).data || []).filter(x => same_(x.caption, mem.caption));
+    mem.id = ident || (list.length === 1 ? String(list[0].id) : 'there');
+    try {
+      const l = list.length === 1 ? list[0].permalink : ident ? graph_(ident + '?fields=permalink', key).permalink : '';
+      if (/^https:\/\/www\.instagram\.com\/[\w\/.-]+$/.test(l || '')) mem.link = l;
+    } catch (e) { /* it is public; only its address is missing */ }
+    put_(ledger, {id: mem.id, t: now_()});
+    return false;
+  };
+  if (mem.all) {  // the line broke at the last step: only the box itself tells whether it became a post
+    const key = (get_('k:p:' + plan.page) || {}).token;
+    if (mem.id) return posted(key, mem.id);
+    if (state(mem.box, key).status_code === 'PUBLISHED') return posted(key);
+    return wait_(job, false);
+  }
+  early_(plan, EARLY_MS);
+  let key = who_('instagram', plan, id);
+  if (!mem.box) {
+    first_(ledger, job);
+    for (const b of job.before || []) {
+      let was = '';
+      try {
+        was = state(b, key).status_code;
+      } catch (e) {
+        if (e.kind === 'later') throw e;  // forgotten there after a day
+      }
+      if (was === 'PUBLISHED') throw new Fault('stop', 'sent_before');
+    }
+    double_('instagram', plan, job, key);
+    const q = (graph_(plan.to + '/content_publishing_limit?fields=quota_usage,config', key).data || [])[0] || {};
+    if (q.config && q.quota_usage >= q.config.quota_total) throw new Fault('later', 'limit', '', 360);
+    const form = {media_type: 'REELS', upload_type: 'resumable', caption: plan.caption, share_to_feed: 'true'};
+    if (plan.ai) form.is_ai_generated = 'true';
+    if (plan.cover && !job.skip) {  // Instagram fetches the cover from an address, so it lies for a day as an unseen picture of the owner's own page
+      job.stage = 'cover';
+      const pic = graph_(plan.page + '/photos', key, {published: 'false', temporary: 'true', source: bite_(plan.cover, 0, plan.cover.size - 1).setName('cover.jpg').setContentType('image/jpeg')});
+      const best = (graph_(pic.id + '?fields=images', key).images || []).sort((a, b) => b.width - a.width)[0] || {};
+      if (!/^https:\/\/[\w.-]+\.fbcdn\.net\//.test(best.source || '')) throw new Fault('stop', 'cover_or_film');
+      form.cover_url = best.source;
+    }
+    const box = String(graph_(plan.to + '/media', key, form).id);
+    if (!/^\d+$/.test(box)) throw new Fault('later', 'net');
+    Object.assign(mem, {box, pos: 0, caption: plan.caption, plan: plan.hash + !!job.skip, t: now_()});
+  }
+  job.stage = 'sending';
+  keep();
+  while (mem.pos < f.size) {
+    if (now_() - from > WORK_MS) return true;
+    const end = (f.size <= 3 * PIECE ? f.size : Math.min(mem.pos + PIECE, f.size)) - 1, blob = bite_(f, mem.pos, end);
+    held_(id);
+    if (end === f.size - 1) still_(f);
+    try {
+      const a = call_('post', RUPLOAD + mem.box, {door: 'meta', key, scheme: 'OAuth', blob, headers: {offset: String(mem.pos), file_size: String(f.size)}});
+      if (a.s !== 200) refuseMeta_(a);
+      if (a.json().success === false) throw new Fault('later', 'busy');
+    } catch (e) {
+      if (e.c === 'meta_ended') throw e;
+      again(f.size > 3 * PIECE ? 'ig_big' : 'meta_rejected', e.d);
+    }
+    mem.pos = end + 1;
+    job.pos = mem.pos;
+    keep();
+  }
+  const s = state(mem.box, key);
+  if (s.status_code === 'EXPIRED') again('meta_rejected', '', 1);
+  if (s.status_code === 'ERROR') {
+    job.mem = {};
+    throw new Fault('stop', plan.cover && !job.skip ? 'cover_or_film' : 'meta_rejected', s.status);
+  }
+  if (s.status_code !== 'FINISHED') throw now_() - mem.t > 20 * 3600000 ? new Fault('stop', 'meta_slow') : new Fault('later', 'processing', '', 2);
+  early_(plan, 0);
+  double_('instagram', plan, job, key);
+  still_(f);
+  key = who_('instagram', plan, id);
+  const a = once_(ledger, job, keep, () => graph_(plan.to + '/media_publish', key, {creation_id: mem.box}));
+  if (!/^\d+$/.test(a.id)) throw new Fault('later', 'looking', '', 2);
+  mem.id = String(a.id);
+  keep();
+  return posted(key, mem.id);
 }
 
 // ---- the page itself. Text from files is only ever put in as text, never as HTML.
