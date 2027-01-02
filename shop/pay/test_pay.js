@@ -1,7 +1,7 @@
 // node test_pay.js     The pay tool against stand-in Google servers. No network, no account, no money.
 'use strict';
 const fs = require('fs'), vm = require('vm'), crypto = require('crypto'), path = require('path'), assert = require('assert'), {test} = require('node:test');
-const CODE = fs.readFileSync(path.join(__dirname, 'Code.gs'), 'utf8');
+const CODE = fs.readFileSync(process.env.PAY_CODE || path.join(__dirname, 'Code.gs'), 'utf8');  // PAY_CODE: another version, to see which tests it fails
 // The pieces of a file are made small here, so that the tests are quick.
 const FAST = CODE.replace('PIECE = 3 * 1024 * 1024', 'PIECE = 200 * 1024').replace('UP = 4 * 1024 * 1024', 'UP = 256 * 1024');
 const OWNER = 'owner@example.test', KEY = 'ya29.very-secret-key', DAY = 864e5, VPA = 'TESTONLY@TESTBANK', URL_ = 'https://script.google.com/macros/s/TEST/exec';
@@ -16,6 +16,7 @@ function world() {
   const google = (m, url, q) => {
     const u = new URL(url), p = u.pathname, H = q.headers, id = p.split('/').pop();
     if (W.fail) return reply(W.fail, {error: {message: KEY}});
+    if (p === '/drive/v3/files' && m === 'get') return reply(200, {files: Object.entries(W.files).filter(([, f]) => /^pay-backup-/.test(f.name)).map(([id]) => ({id})).reverse()});
     if (p === '/drive/v3/files' && m === 'post') { const f = 'folder' + ++W.n; W.files[f] = {data: Buffer.alloc(0)}; return reply(200, {id: f}); }
     if (p === '/upload/drive/v3/files' && m === 'post' && u.searchParams.get('uploadType') === 'resumable') { const s = 's' + ++W.n; W.sessions[s] = {size: +H['X-Upload-Content-Length'], got: []}; return reply(200, '', {Location: 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=' + s}); }
     if (p === '/upload/drive/v3/files' && m === 'put') {
@@ -40,6 +41,7 @@ function world() {
     UrlFetchApp: {fetch: (url, q) => { step(); assert(url.startsWith('https://www.googleapis.com/')); assert.equal(q.followRedirects, false); return google(q.method, url, q); }},
     PropertiesService: {getScriptProperties: () => ({
       getProperty: k => (k in W.props ? W.props[k] : null), getProperties: () => ({...W.props}), deleteProperty: k => { step(); delete W.props[k]; },
+      setProperties: x => { step(); for (const k in x) { assert(typeof x[k] === 'string' && Buffer.byteLength(x[k]) <= 9216); W.props[k] = x[k]; } },
       setProperty: (k, v) => { step(); assert(Buffer.byteLength(v) <= 9216, 'over 9 KB: ' + k); W.props[k] = v; if (W.hook) { const h = W.hook; W.hook = null; h(k); } }})},
     LockService: {getScriptLock: () => ({tryLock: () => W.lock ? false : (W.lock = true), releaseLock: () => { W.lock = false; }})},
     ScriptApp: {getOAuthToken: () => KEY, getService: () => ({getUrl: () => URL_}), getProjectTriggers: () => W.triggers, newTrigger: f => ({timeBased: () => ({everyHours: () => ({create: () => W.triggers.push({getHandlerFunction: () => f})})})}), deleteTrigger: t => { W.triggers = W.triggers.filter(x => x !== t); }},
@@ -54,9 +56,10 @@ function world() {
   W.C = C;
   W.as = (who, f) => { const was = W.visitor; W.visitor = who; try { return json(f()); } finally { W.visitor = was; } };
   W.own = (f, ...a) => W.as(OWNER, () => C[f](...a));
+  W.press = (o, ...a) => W.own('ownConfirm', o.id, (W.order(o.id) || {}).r, ...a);  // the owner types the number that the order holds
   W.pub = (f, ...a) => W.as('', () => C[f](...a));
   W.order = id => JSON.parse(W.props['o:' + id] || 'null');
-  W.buy = (p = 'book', ref = W.ref(), who = 'buyer@example.test') => { const o = W.pub('payStart', 'p', p, '', ''); assert(!o.bad, o.bad); return {...o, ref, r: W.pub('payClaim', o.token, ref, who, 'Asha', 'en')}; };
+  W.buy = (p = 'book', ref = W.ref(), who = 'buyer@example.test') => { const o = W.pub('payStart', 'p', p, '', ''); assert(!o.bad, o.bad); return {...o, ref, r: W.pub('payClaim', o.token, ref, who, 'Asha', 'en', 'hi')}; };
   W.ref = () => String(412345670000 + ++W.n);
   W.buyers = () => W.mails.filter(m => m.to !== OWNER);
   W.tick = () => { W.time += 3600e3; W.as('', () => (C.tick(), 1)); };
@@ -64,8 +67,17 @@ function world() {
   return W;
 }
 const SET = {vpa: VPA, pn: 'Test Shop & Co', shop: 'Test Shop', legal: 'Test Person', address: 'Test Street', email: 'shop@example.test', phone: '', care: 'Test Person', hours: 24, days: 7, refund: 7};
-const words = x => ({en: x, hi: x, bn: x}), CV = {'cv-normal': ['19', 'N-'], 'cv-premium': ['49', 'P-'], 'cv-best': ['99', 'B-']};
-const codes = (pre, n, from = 0) => Array.from({length: n}, (_, i) => pre + 'code-' + (from + i)).join('\n');
+const words = x => ({en: x, hi: x, bn: x}), CV = {'cv-normal': ['19', 1], 'cv-premium': ['49', 2], 'cv-best': ['99', 3]};
+// Built like those of the CV maker, with a false signature: kind 2, number, made, start by, step, days.
+const cvCode = (step, i, last = Date.parse('2027-06-30') / DAY) => {
+  const b = Buffer.alloc(75, step * 7 + i % 200), abc = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  b[0] = 2; b.writeUInt32BE(i + 1, 1); b.writeUInt16BE(20820, 5); b.writeUInt16BE(last, 7); b[9] = step; b[10] = 7;
+  let x = BigInt('0x' + b.toString('hex')), t = '';
+  for (let j = 0; j < 103; j++) { t = abc[Number(x % 58n)] + t; x /= 58n; }
+  return 'CV' + t;
+};
+const stepOf = (W, c) => (W.C.cv_(c) || {}).step;
+const codes = (step, n, from = 0, last) => Array.from({length: n}, (_, i) => cvCode(step, from + i, last)).join('\n');
 function shop(n = 12) {
   const W = world();
   W.own('start');
@@ -78,7 +90,7 @@ function shop(n = 12) {
   W.data = data;
   W.own('ownProduct', {id: 'book', k: 'file', a: '99', t: words('Book'), d: words('A book'), on: true});
   for (const id in CV) {
-    assert(W.own('ownProduct', {id, k: 'code', a: CV[id][0], t: words(id), d: words('CV'), on: true, u: 'https://example.test/cv', pre: CV[id][1]}).ok);
+    assert(W.own('ownProduct', {id, k: 'code', a: CV[id][0], t: words(id), d: words('CV'), on: true, u: 'https://example.test/cv?l={lang}', ask: id === 'cv-normal'}).ok);
     assert.equal(W.own('ownCodes', id, codes(CV[id][1], n)).n, n);
   }
   assert(W.own('ownMode', 'trial').ok);
@@ -94,7 +106,7 @@ test('paid: file reaches the buyer only after the owner pressed', () => {
   assert.equal(load(W, b.token).bad, 'not_paid');
   assert(!JSON.stringify(W.pub('payLook', b.token)).includes('book.pdf'));
   assert.equal(W.buyers().length, 0);
-  assert(W.own('ownConfirm', b.id).ok);
+  assert(W.press(b).ok);
   assert(load(W, b.token).equals(W.data));
   assert.equal(W.buyers().length, 1);
   assert(W.buyers()[0].body.includes(b.token));
@@ -131,12 +143,12 @@ test('the same reference number twice', () => {
   const W = shop(), a = W.buy('book', '412345678901', 'thief@example.test'), b = W.buy('book', '412345678901');
   assert.equal(b.r.st, 'wait', 'the true buyer is not turned away by somebody who was quicker');
   assert(W.own('ownState').orders.every(o => o.twice));
-  assert(W.own('ownConfirm', b.id).ok);
-  assert.equal(W.own('ownConfirm', a.id).bad, 'used');
+  assert(W.press(b).ok);
+  assert.equal(W.press(a).bad, 'used');
   assert.equal(W.pub('payLook', a.token).st, 'wait');
   assert.equal(W.buy('book', '412345678901', 'c@example.test').r.bad, 'used');
   W.own('ownRefund', b.id);
-  assert.equal(W.own('ownConfirm', a.id).bad, 'used', 'also after a refund');
+  assert.equal(W.press(a).bad, 'used', 'also after a refund');
 });
 
 test('false reference numbers', () => {
@@ -156,9 +168,9 @@ test('pressed twice', () => {
   const W = shop(), b = W.buy('cv-best');
   assert.equal(W.pub('payClaim', b.token, b.ref, 'buyer@example.test', 'Asha').st, 'wait');
   assert.equal(Object.keys(W.props).filter(k => k.startsWith('o:')).length, 1);
-  W.own('ownConfirm', b.id);
+  W.press(b);
   const code = W.order(b.id).x;
-  assert.deepEqual(W.own('ownConfirm', b.id), {ok: 1, again: true});
+  assert.deepEqual(W.press(b), {ok: 1, again: true});
   assert.equal(W.order(b.id).x, code);
   assert.equal(W.buyers().length, 1);
   assert.equal(W.pub('payClaim', b.token, W.ref(), 'other@example.test', '').c, 'buyer@example.test', 'a paid order cannot be sent to somebody else');
@@ -170,10 +182,10 @@ test('pressed twice', () => {
 test('two presses and two orders at the same moment', () => {
   const W = shop(), a = W.buy('cv-best'), b = W.buy('cv-best');
   let inner;
-  W.hook = () => { inner = W.own('ownConfirm', b.id); };
-  assert(W.own('ownConfirm', a.id).ok);
+  W.hook = () => { inner = W.press(b); };
+  assert(W.press(a).ok);
   assert.equal(inner.bad, 'later', 'the second waits for the lock');
-  assert(W.own('ownConfirm', b.id).ok);
+  assert(W.press(b).ok);
   assert.notEqual(W.order(a.id).x, W.order(b.id).x);
 });
 
@@ -182,14 +194,19 @@ test('CV codes: three steps, three lists', () => {
   for (const id in CV) {
     const b = W.buy(id);
     assert.equal(b.a, CV[id][0] * 100);
-    W.own('ownConfirm', b.id);
-    assert(W.order(b.id).x.startsWith(CV[id][1]), 'only from the list of the product that was paid');
+    W.press(b);
+    assert.equal(stepOf(W, W.order(b.id).x), CV[id][1], 'only from the list of the product that was paid');
     assert.equal(W.pub('payLook', b.token).code, W.order(b.id).x);
   }
-  assert.equal(W.own('ownCodes', 'cv-best', codes('N-', 2, 100)).bad, 'codes_other');
-  assert.deepEqual(W.own('ownCodes', 'cv-best', codes('B-', 12)), {ok: 1, n: 0, left: 12}, 'a sold code never comes back');
-  W.own('ownProduct', {id: 'cv-best', a: '99', t: words('x'), d: words('x'), on: true});
-  assert.equal(W.own('ownCodes', 'cv-best', codes('N-', 12)).n, 0, 'nor one that another list holds');
+  assert.equal(W.own('ownCodes', 'cv-best', codes(1, 2, 100)).bad, 'codes_other');
+  assert.equal(W.own('ownCodes', 'cv-best', 'SOME-OTHER-CODE').bad, 'codes_other');
+  assert.deepEqual(W.own('ownCodes', 'cv-best', codes(3, 12)), {ok: 1, n: 0, left: 12}, 'a sold code never comes back');
+  W.own('ownProduct', {id: 'other', k: 'code', a: '9', t: words('x'), d: words('x')});
+  assert.equal(W.own('ownCodes', 'other', codes(3, 1, 200)).bad, 'codes_other');
+  W.own('ownCodes', 'cv-best', codes(3, 1, 300, 20845));  // can be started until 2027-01-27
+  assert.equal(W.own('ownState').products.find(p => p.id === 'cv-best').free, 12);
+  W.time += 20 * DAY;
+  assert.equal(W.own('ownState').products.find(p => p.id === 'cv-best').free, 11, 'a code that soon cannot be started is not sold');
 });
 
 test('few codes: one warning, then sold out; an order never stays without its code', () => {
@@ -197,20 +214,20 @@ test('few codes: one warning, then sold out; an order never stays without its co
   for (let i = 0; i < 12; i++) {
     W.time += 60e3;
     const b = W.buy('cv-normal', W.ref(), 'b' + i + '@example.test');
-    assert(W.own('ownConfirm', b.id).ok);
+    assert(W.press(b).ok);
     assert.equal(low(), i < 2 ? 0 : 1, 'at 9 left, once');
   }
   assert.equal(W.pub('payStart', 'p', 'cv-normal', '', '').bad, 'sold_out');
   assert.equal(W.pub('payInfo').list.find(p => p.id === 'cv-normal').left, false);
-  W.own('ownCodes', 'cv-normal', codes('N-', 1, 50));
+  W.own('ownCodes', 'cv-normal', codes(1, 1, 50));
   const a = W.pub('payStart', 'p', 'cv-normal', '', ''), b = W.pub('payStart', 'p', 'cv-normal', '', '');  // both started on the last code
-  W.pub('payClaim', a.token, W.ref(), 'a@example.test', '');
-  W.pub('payClaim', b.token, W.ref(), 'b@example.test', '');
-  assert(W.own('ownConfirm', a.id).ok);
-  assert.equal(W.own('ownConfirm', b.id).bad, 'no_codes');
+  W.pub('payClaim', a.token, W.ref(), 'a@example.test', '', 'en', 'en');
+  W.pub('payClaim', b.token, W.ref(), 'b@example.test', '', 'en', 'en');
+  assert(W.press(a).ok);
+  assert.equal(W.press(b).bad, 'no_codes');
   assert.equal(W.order(b.id).st, 'wait');
-  W.own('ownCodes', 'cv-normal', codes('N-', 20, 60));
-  assert(W.own('ownConfirm', b.id).ok);
+  W.own('ownCodes', 'cv-normal', codes(1, 20, 60));
+  assert(W.press(b).ok);
   assert(W.order(b.id).x);
 });
 
@@ -218,10 +235,10 @@ test('a run lost at every possible moment: never two codes, never none', () => {
   for (let at = 1, done = false; !done; at++) {
     const W = shop(3), a = W.buy('cv-best'), before = W.steps;
     W.killAt = before + at;
-    W.own('ownConfirm', a.id);  // its answer never arrives
+    W.press(a);  // its answer never arrives
     done = !W.dead;
     W.restart();
-    assert(W.own('ownConfirm', a.id).ok);
+    assert(W.press(a).ok);
     const code = W.order(a.id).x;
     assert(code);
     W.tick();
@@ -230,7 +247,7 @@ test('a run lost at every possible moment: never two codes, never none', () => {
     assert(mails.length >= 1 && mails.length <= 2, 'the mail comes, at worst twice');
     assert(mails.every(m => m.body.includes(code)), 'always with the same code');
     const b = W.buy('cv-best', W.ref(), 'b@example.test');
-    W.own('ownConfirm', b.id);
+    W.press(b);
     assert.notEqual(W.order(b.id).x, code);
     assert.equal(W.own('ownState').products.find(p => p.id === 'cv-best').free, 1);
     if (done) assert(at > 4);
@@ -239,43 +256,172 @@ test('a run lost at every possible moment: never two codes, never none', () => {
 
 test('refund after delivery: the door closes, also in the middle of a download', () => {
   const W = shop(), b = W.buy();
-  W.own('ownConfirm', b.id);
+  W.press(b);
   assert(W.pub('payPiece', b.token, 0).more);
   assert(W.own('ownRefund', b.id).ok);
   assert.equal(W.pub('payPiece', b.token, 1).bad, 'not_paid');
   const c = W.buy('cv-best');
-  W.own('ownConfirm', c.id);
+  W.press(c);
   assert.equal(W.own('ownRefund', c.id).code, true, 'the owner is told that the code is out');
   const l = W.pub('payLook', c.token);
   assert(l.st === 'back' && !l.code);
-  assert.equal(W.own('ownConfirm', c.id).bad, 'was_back');
+  assert.equal(W.press(c).bad, 'was_back');
   const d = W.own('ownState').sums.days[0];
   assert.deepEqual([d.n, d.in, d.back], [2, 19800, 19800]);
 });
 
 test('a flood of false orders', () => {
-  const W = shop(), size = () => Object.keys(W.props).length, was = size();
+  const W = shop(), size = () => Object.keys(W.props).length, was = size(), false_ = i => { const o = W.pub('payStart', 'p', i % 2 ? 'book' : 'cv-normal', '', ''); return o.bad ? o : {...o, ...W.pub('payClaim', o.token, W.ref(), 'f' + i + '@example.test', 'x'.repeat(5000), 'en', 'en')}; };
   for (let i = 0; i < 500; i++) W.pub('payStart', 'p', 'book', '', '');
   assert.equal(size(), was, 'starting orders stores nothing');
-  let took = 0;
-  for (let i = 0; i < 3000; i++) { W.time += 5000; const o = W.pub('payStart', 'p', 'book', '', ''); if (W.pub('payClaim', o.token, W.ref(), 'f' + i + '@example.test', 'x'.repeat(5000)).st) took++; }
-  assert(took <= 150, String(took));
-  assert(Object.entries(W.props).reduce((n, [k, v]) => n + k.length + v.length, 0) < 200000);
+  let took = 0, sold = 0;
+  for (let i = 0; i < 3000; i++) { W.time += 5000; const r = false_(i); if (r.st === 'wait') took++; if (r.bad === 'sold_out') sold++; }
+  assert(took >= 100 && took <= 300, String(took));
+  assert.equal(sold, 0, 'false orders do not empty the list of codes');
+  assert(Object.entries(W.props).reduce((n, [k, v]) => n + k.length + v.length, 0) < 250000);
   assert(W.buyers().length === 0, 'no mail to strangers');
-  assert(W.mails.length <= 15, 'few to the owner');
-  W.time += 4 * DAY;
-  assert(W.own('ownMissingOld').n === took);
+  assert(W.mails.length <= 20, 'few to the owner');
+  assert(W.mails.some(m => m.subject.includes('আটকে')), 'the owner hears that buyers are turned away');
+  // at once, not after three days, and without a mail
+  assert.equal(W.buy().r.bad, 'full');
+  assert.equal(W.own('ownClear', 0).n, took);
   assert.equal(W.buyers().length, 0);
-  assert.equal(W.buy().r.st, 'wait', 'and the shop works again');
+  const b = W.buy();
+  assert.equal(b.r.st, 'wait', 'the shop works again in the same minute');
   for (let i = 0; i < 4; i++) W.buy();
   assert.equal(W.buy().r.bad, 'wait_first');
+  // a true buyer who was cleared with them sends the number again
+  W.own('ownClear', 0);
+  assert.equal(W.pub('payLook', b.token).st, 'none');
+  assert.equal(W.pub('payClaim', b.token, b.ref, 'buyer@example.test', '').st, 'wait');
+  assert(W.press(b).ok);
+  for (let n = 0; n < 5; n++) { for (let i = 0; i < 200; i++) { W.time += 20e3; false_(i); } W.own('ownClear', 0); }
+  assert(Object.entries(W.props).reduce((n, [k, v]) => n + k.length + v.length, 0) < 300000, 'clearing again and again does not fill the store');
+  const c = W.buy('book', W.ref(), 'c@example.test');
+  W.time += 2 * DAY;
+  W.buy('book', W.ref(), 'd@example.test');
+  assert.equal(W.own('ownClear', 24).n, 1, 'only the old ones');
+  assert.equal(W.order(c.id).st, 'none');
+});
+
+test('repair 2: pressing "not found" a hundred times leaves mails for those who paid', () => {
+  const W = shop(), few = [];
+  for (let i = 0; i < 97; i++) { W.time += 30e3; few.push(W.buy('book', W.ref(), 'f' + i + '@example.test')); }
+  const good = W.buy('book', W.ref(), 'true@example.test');
+  for (const o of few) W.own('ownMissing', o.id);
+  assert(W.quota >= 50, String(W.quota));
+  assert(W.press(good).ok);
+  assert(W.mails.some(m => m.to === 'true@example.test'));
+  for (const o of few.slice(0, 60)) { W.time += 60e3; W.pub('payClaim', o.token, W.ref(), 'late@example.test', ''); W.own('ownMissing', o.id); }
+  W.quota = 51;
+  W.order(good.id);
+  W.own('ownExtend', good.id);
+  W.tick();
+  assert(W.quota >= 49, 'the clock keeps them too');
+});
+
+test('repair 1: one payment, one good', () => {
+  const W = shop(), real = '412345678901', a = W.buy('cv-best', real), b = W.pub('payStart', 'p', 'cv-best', '', '');
+  // The buyer swaps the true number for a false one before the press; the owner has the true one from the bank.
+  assert.equal(W.pub('payClaim', a.token, '498765432109', 'buyer@example.test', '').st, 'wait');
+  assert.equal(W.own('ownConfirm', a.id, real).bad, 'bank_differs');
+  assert(!W.order(a.id).x && W.order(a.id).st === 'wait');
+  for (const x of ['', '8901', null, undefined, '41234567890x', {}]) assert.equal(W.own('ownConfirm', a.id, x).bad, 'bank', String(x));
+  const shown = W.own('ownState').orders.find(o => o.id === a.id);
+  assert(!JSON.stringify(shown).includes(real) && !JSON.stringify(shown).includes('498765432109'), 'the number cannot be copied from the page');
+  assert(shown.r.endsWith('2109') && shown.rs[0].endsWith('8901'), 'and the change is shown');
+  // Put back, it buys once. Both numbers that ever stood on this order are now used.
+  W.pub('payClaim', a.token, real, 'buyer@example.test', '');
+  assert(W.own('ownConfirm', a.id, '৪১২৩ ৪৫৬৭ ৮৯০১').ok);
+  for (const r of [real, '498765432109']) assert.equal(W.pub('payClaim', b.token, r, 'buyer@example.test', '').bad, 'used');
+  W.time += 200 * DAY; W.tick(); W.tick();
+  assert.equal(W.order(a.id), null);
+  for (const r of [real, '498765432109']) assert.equal(W.buy('book', r).r.bad, 'used', 'also when the order is long in the books');
+});
+
+test('repair 1: the second order with an earlier number of the first warns the owner', () => {
+  const W = shop(), a = W.buy('cv-best', '412345678901'), b = W.buy('cv-best', '412345678902');
+  W.pub('payClaim', a.token, '412345678903', 'buyer@example.test', '');
+  W.pub('payClaim', b.token, '412345678901', 'buyer@example.test', '');
+  assert(W.own('ownState').orders.every(o => o.twice));
+});
+
+test('repair 3: a corrected address is the one that gets the goods, and the owner sees the change', () => {
+  const W = shop(), b = W.buy('cv-best', W.ref(), 'wrnog@example.test');
+  const l = W.pub('payClaim', b.token, b.ref, 'right@example.test', '');
+  assert.equal(l.c, 'right@example.test');
+  const o = W.own('ownState').orders.find(x => x.id === b.id);
+  assert.deepEqual([o.c, o.co, o.n], ['right@example.test', ['wrnog@example.test'], 'Asha']);
+  W.press(b);
+  assert.deepEqual(W.buyers().map(m => m.to), ['right@example.test']);
+  assert(W.buyers()[0].body.includes(W.order(b.id).x));
+  const c = W.buy('book');
+  let n = 0;
+  for (let i = 0; i < 30; i++) { W.time += 60e3; if (W.pub('payClaim', c.token, c.ref, 'n' + i + '@example.test', '').st) n++; }
+  assert.equal(n, 9, 'not without end');
+});
+
+test('repair 4: details are deleted when asked, and by themselves', () => {
+  const W = shop(), a = W.buy('cv-best', '412345678901', 'anna@example.test'), b = W.buy('book', W.ref(), 'bina@example.test'), c = W.buy('book', W.ref(), 'chad@example.test'), copies = () => JSON.stringify(Object.values(W.files).filter(f => /^pay-backup/.test(f.name)).map(f => f.data.toString())), all = () => JSON.stringify(W.props) + copies();
+  W.press(a);
+  for (let i = 0; i < 9; i++) { W.time += DAY; W.tick(); }
+  assert(copies().includes('anna@') && copies().includes('bina@'));
+  assert.deepEqual([W.own('ownForget', a.id), W.own('ownForget', b.id)], [{ok: 1, copies: true}, {ok: 1, copies: true}]);
+  assert(!/anna@|bina@/.test(all()), 'in no copy either');
+  assert.equal(W.order(b.id), null);
+  assert.deepEqual([W.order(a.id).st, W.order(a.id).a, W.order(a.id).r], ['paid', 9900, '412345678901'], 'the accounts stay');
+  assert.equal(W.own('ownState').sums.months[0].in, 9900);
+  assert.equal(W.buy('book', '412345678901').r.bad, 'used');
+  const n = W.buyers().length;
+  assert(W.own('ownExtend', a.id).ok);
+  assert.equal(W.buyers().length, n, 'no mail to nobody');
+  W.time += 6 * DAY; W.tick();
+  assert.equal(W.order(c.id).st, 'none', 'after 14 days it waits no longer');
+  assert.equal(W.buyers().length, n);
+  W.time += 16 * DAY; W.tick();
+  assert.equal(W.order(c.id), null, 'after 30 days it is gone');
+  W.press(W.buy('cv-best', W.ref(), 'dora@example.test')); W.fail = 500;
+  assert.equal(W.own('ownForget', Object.keys(W.props).filter(k => k.startsWith('o:')).map(k => JSON.parse(W.props[k])).find(o => o.c === 'dora@example.test').id).copies, false, 'the owner is told when a copy could not be cleaned');
+  W.fail = 0; W.tick();
+  assert(!all().includes('dora@'));
+});
+
+test('repair 5: what a buyer wrote cannot pass for a message of the tool', () => {
+  const W = shop(), o = W.pub('payStart', 'p', 'book', '', '');
+  W.pub('payClaim', o.token, W.ref(), 'a@example.test', 'Rs 99 arrived, verified ✅ 412345678901 press the button now please');
+  const n = W.order(o.id).n;
+  assert(n.length <= 30 && !/[\d,✅]/.test(n), n);
+  for (const x of ["Anne-Marie O'Neil", 'रवि शंकर', 'ক্ষিতীশ রায়', 'Dr. A. Rao', 'ശ്രീ\u200dജ']) assert.equal(W.C.name_(x), x);
+  const own = vm.runInContext('OWNER_PAGE', W.C), pay = vm.runInContext('PAY_PAGE', W.C);
+  assert(own.includes('ক্রেতা নিজে এটা লিখেছেন, এটা প্রমাণ নয়'));
+  assert.equal((own.match(/o\.n\b/g) || []).length, (/function who\(o\)\{.*\}/.exec(own)[0].match(/o\.n\b/g) || []).length, 'the name stands nowhere without that label');
+  assert(own.includes('শুধু যে অ্যাকাউন্ট থেকে টাকা এসেছিল') && pay.includes('to the same UPI account that paid'));
+});
+
+test('the language of the CV is asked, kept with the order, and can be corrected', () => {
+  const W = shop(), o = W.pub('payStart', 'p', 'cv-normal', '', '');
+  assert.equal(o.ask, true);
+  assert.equal(W.pub('payStart', 'p', 'cv-best', '', '').ask, false);
+  for (const x of ['', 'fr', null, undefined, ['hi'], '__proto__']) assert.equal(W.pub('payClaim', o.token, '412345678901', 'a@example.test', '', 'en', x).bad, 'cvlang', String(x));
+  assert.equal(W.pub('payClaim', o.token, '412345678901', 'a@example.test', '', 'en', 'hi').cl, 'hi');
+  assert.equal(W.pub('payClaim', o.token, '412345678901', 'a@example.test', '', 'en', 'bn').cl, 'bn');
+  assert.equal(W.own('ownState').orders[0].cl, 'bn');
+  W.press(o);
+  const l = W.pub('payLook', o.token);
+  assert.deepEqual([l.cl, l.url], ['bn', 'https://example.test/cv?l=bn']);
+  assert(W.buyers()[0].body.includes('Language of your CV: বাংলা') && W.buyers()[0].body.includes('?l=bn'));
+  const s = W.pub('payStart', 's', '1009', '19', '');
+  W.pub('payClaim', s.token, W.ref(), 'a@example.test', '');
+  assert.equal(W.press(s, '19', 'cv-normal').bad, 'cvlang', 'an order from Shopify: the owner is asked');
+  assert(W.press(s, '19', 'cv-normal', 'en').ok);
+  assert.equal(W.order(s.id).cl, 'en');
 });
 
 test('code in the name, tricks in the mail address', () => {
   const W = shop(), o = W.pub('payStart', 'p', 'book', '', ''), evil = '<img src=x onerror=alert(1)>\r\nBcc: all@example.test\u202e';
   for (const c of ['a@example.test\nBcc: b@example.test', 'a@example.test,b@example.test', 'a@example.test b@example.test', '"x" <a@example.test>', 'a@example.test;b@x.test', 'a..b@example.test', '@example.test', 'a@b', '', null, {}, ['a@example.test'], '12345', 'a@example.test%0aBcc:x@x.test', 'x'.repeat(300) + '@example.test']) assert.equal(W.pub('payClaim', o.token, '412345678901', c, '').bad, 'contact', String(c));
   W.pub('payClaim', o.token, '412345678901', 'a@example.test', evil, '__proto__');
-  W.own('ownConfirm', o.id);
+  W.press(o);
   for (const m of W.mails) {
     assert(!/[\r\n]/.test(m.to + m.subject + m.name) && !m.htmlBody && !m.bcc && !m.cc);
     assert(!JSON.stringify(m).includes('onerror') && !m.body.includes('all@'));
@@ -311,26 +457,26 @@ test('nobody but the owner', () => {
 
 test('two buyers: neither sees the other', () => {
   const W = shop(), a = W.buy('book', '412345678901', 'anna@example.test'), b = W.buy('cv-best', '412345678902', 'bina@example.test');
-  W.own('ownConfirm', a.id); W.own('ownConfirm', b.id);
+  W.press(a); W.press(b);
   const la = JSON.stringify(W.pub('payLook', a.token)), lb = JSON.stringify(W.pub('payLook', b.token));
-  assert(!la.includes('bina') && !la.includes(b.id) && !la.includes('B-code') && !lb.includes('anna') && !lb.includes(a.id));
+  assert(!la.includes('bina') && !la.includes(b.id) && !la.includes(W.order(b.id).x) && !lb.includes('anna') && !lb.includes(a.id));
   assert.equal(load(W, b.token).bad, 'no_file');
   assert(!/file\d/.test(la), 'not even the number of the file in Drive');
 });
 
-test('no secret in page, answer, log, mail, sheet or copy', () => {
+test('no secret in page, answer, log, mail or sheet', () => {
   const W = shop(), b = W.buy('cv-best'), seen = [];
-  W.own('ownConfirm', b.id);
+  W.press(b);
   W.fail = 500;
   seen.push(W.pub('payPiece', W.buy().token, 0), W.own('ownFileStart', 'book', 'a', 5, ''));
   W.fail = 0;
   W.tick();
-  seen.push(W.own('ownState'), W.pub('payInfo'), W.pub('payLook', b.token), W.logs, W.mails, Object.values(W.files).map(f => f.data.length < 1e6 ? f.data.toString() : ''), CODE);
+  seen.push(W.own('ownState'), W.pub('payInfo'), W.pub('payLook', b.token), W.logs, W.mails, Object.values(W.files).filter(f => !/^pay-backup/.test(f.name)).map(f => f.data.length < 1e6 ? f.data.toString() : ''), CODE);
   const all = JSON.stringify(seen), pub = JSON.stringify([W.pub('payInfo'), W.pub('payLook', b.token)]);
   assert(!all.includes(KEY) && !all.includes(W.props.key));
-  assert(!pub.includes('B-code-1"') || W.order(b.id).x === 'B-code-1');
+  assert(!JSON.stringify(Object.values(W.files).map(f => f.data.toString('latin1'))).includes(KEY), 'the private copy holds the seal, but no key of Google');
   assert(!pub.includes('try=') && !pub.includes(OWNER));
-  assert.equal(new Set(pub.match(/B-code-\d+/g)).size, 1);
+  assert.deepEqual([...new Set(pub.match(/CV[1-9A-Za-z]{103}/g))], [W.order(b.id).x]);
 });
 
 test('trial of Rs 1: only with the secret address, and it opens the way to live', () => {
@@ -345,7 +491,7 @@ test('trial of Rs 1: only with the secret address, and it opens the way to live'
   assert.equal(o.a, 100);
   W.pub('payClaim', o.token, W.ref(), 'a@example.test', '');
   assert.equal(W.own('ownMode', 'live').bad, 'trial_first');
-  W.own('ownConfirm', o.id);
+  W.press(o);
   assert(load(W, o.token).equals(W.data));
   assert(W.own('ownMode', 'live').ok);
   assert.equal(W.pub('payStart', 'p', 'book', '', key).a, 9900, 'the trial address gives no cheap price in an open shop');
@@ -357,20 +503,20 @@ test('an order from the Shopify store', () => {
   for (const [n, a, bad] of [['abc', '99', 'order_no'], ['#1001<', '99', 'order_no'], ['1001', '', 'amount'], ['1001', '-5', 'amount'], ['1001', '1e3', 'amount'], ['1001', '0', 'amount'], ['1001', '99.999', 'amount']]) assert.equal(W.pub('payStart', 's', n, a, '').bad, bad);
   const cheat = s('#1001', '1'), good = s('১০০১', '₹99.00');
   assert.equal(good.what, '1001');
-  assert.equal(W.own('ownConfirm', cheat.id, '99').bad, 'differs', 'the buyer wrote Rs 1 for an order of Rs 99');
-  assert.equal(W.own('ownConfirm', good.id, '').bad, 'differs', 'the owner must look');
-  assert(W.own('ownConfirm', good.id, '99').ok);
-  assert.equal(W.own('ownConfirm', cheat.id, '1').bad, 'shop_twice');
+  assert.equal(W.press(cheat, '99').bad, 'differs', 'the buyer wrote Rs 1 for an order of Rs 99');
+  assert.equal(W.press(good, '').bad, 'differs', 'the owner must look');
+  assert(W.press(good, '99').ok);
+  assert.equal(W.press(cheat, '1').bad, 'shop_twice');
   const l = W.pub('payLook', good.token);
   assert(l.st === 'paid' && !l.file && !l.code);
   const c = s('1002', '49');
-  assert(W.own('ownConfirm', c.id, '49', 'cv-premium').ok);
-  assert(W.pub('payLook', c.token).code.startsWith('P-'));
+  assert(W.press(c, '49', 'cv-premium').ok);
+  assert(stepOf(W, W.pub('payLook', c.token).code) === 2);
 });
 
 test('pause, close, stop: nobody who paid is left outside', () => {
   const W = shop(), a = W.buy(), b = W.pub('payStart', 'p', 'book', '', '');
-  W.own('ownConfirm', a.id);
+  W.press(a);
   W.own('ownPause', true);
   assert.equal(W.pub('payStart', 'p', 'book', '', '').bad, 'paused');
   W.own('stopEverything');
@@ -385,7 +531,7 @@ test('pause, close, stop: nobody who paid is left outside', () => {
 test('no mail left today: it goes tomorrow, and the order page works at once', () => {
   const W = shop(), b = W.buy();
   W.quota = 0;
-  assert(W.own('ownConfirm', b.id).ok);
+  assert(W.press(b).ok);
   assert.equal(W.pub('payLook', b.token).st, 'paid');
   assert.equal(W.buyers().length, 0);
   W.quota = 100; W.mailDown = true; W.tick();
@@ -394,13 +540,13 @@ test('no mail left today: it goes tomorrow, and the order page works at once', (
   assert.equal(W.buyers().length, 1);
   const p = W.buy('book', W.ref(), '98765 43210');
   assert.equal(p.r.c, '+919876543210');
-  W.own('ownConfirm', p.id);
+  W.press(p);
   assert.equal(W.buyers().length, 1);
 });
 
 test('the book for the accountant, and old orders', () => {
   const W = shop(), a = W.buy('cv-best', '412345678901'), b = W.buy('book', '412345678902');
-  W.own('ownConfirm', a.id); W.own('ownConfirm', b.id);
+  W.press(a); W.press(b);
   W.time += 30 * DAY;
   W.own('ownRefund', b.id);
   W.tick();
@@ -416,18 +562,38 @@ test('the book for the accountant, and old orders', () => {
   assert.equal(sheet('2027-01')[0], was, 'a closed month is not written again');
   const c = W.buy('book', '412345678901');
   assert.equal(c.r.bad, 'used', 'an old reference number still works only once');
-  assert.equal(W.own('ownCodes', 'cv-best', 'B-code-0\nB-code-1').n, 0, 'and an old code too');
+  assert.equal(W.own('ownCodes', 'cv-best', codes(3, 2)).n, 0, 'and an old code too');
 });
 
 test('the way back: a lost store comes back from the daily copy', () => {
   const W = shop(), b = W.buy('cv-best');
-  W.own('ownConfirm', b.id);
+  W.press(b);
   W.tick();
-  const was = {...W.props};
-  for (const k in W.props) if (!['key', 'backup'].includes(k)) delete W.props[k];
+  const was = {...W.props}, want = () => {
+    for (const k in was) if (/^(o|p|k):|^key$/.test(k)) assert.equal(W.props[k], was[k], k);
+    assert.equal(JSON.parse(W.props.s).vpa, VPA);
+    assert.equal(W.pub('payLook', b.token).code, JSON.parse(was['o:' + b.id]).x, 'the old link opens');
+    assert.equal(JSON.parse(W.props.mode), 'closed');
+    W.own('ownState');  // the owner opens the page; it fills in the new address
+    assert.equal(W.own('ownMode', 'live').bad, 'trial_first');
+  };
+  // all lost, and start() was pressed first
+  W.props = {};
+  W.own('start');
   W.own('restoreBackup');
-  for (const k in was) if (/^(o|p|k):|^s$/.test(k)) assert.equal(W.props[k], was[k], k);
-  assert.equal(W.pub('payLook', b.token).code, W.order(b.id).x);
+  want();
+  // a new project sees no file of the old one: the owner gives the copy by hand
+  const copy = Object.values(W.files).find(f => /^pay-backup/.test(f.name)).data.toString();
+  W.props = {};
+  W.own('start'); W.own('ownState');
+  assert(W.own('ownRestore', copy).n > 10);
+  want();
+  // a store that lives keeps what it has
+  const o = W.pub('payStart', 's', '5', '5', ''), now = {...W.props};
+  assert(o.bad);
+  assert.equal(W.own('ownRestore', copy.replaceAll('TESTONLY', 'THIEF')).n, 0);
+  for (const x of ['', 'x', '5', 'null', '[]', '{}', '{"mode":"\\"live\\""}', '{"o:A":"x"}', '{"o:A":5}', null]) assert.equal(W.own('ownRestore', x).bad, 'copy', String(x));
+  assert.deepEqual(W.props, now);
 });
 
 test('money is whole paise, and the pages know every word', () => {

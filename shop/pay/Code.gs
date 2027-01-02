@@ -16,8 +16,11 @@ const MIN = 60 * 1000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const PIECE = 3 * 1024 * 1024;      // a file goes to the buyer in pieces of this size
 const UP = 4 * 1024 * 1024;         // and comes from the owner in these; Drive wants multiples of 256 KB
 const MAX_FILE = 60 * 1024 * 1024;  // a phone must hold the whole file in memory
-const MAX_WAIT = 150;               // unchecked orders at one time
+const MAX_WAIT = 300;               // unchecked orders at one time
+const MAX_FULL = 350000;            // no new orders above this many letters; the store holds 500 KB, and paid orders must always find room
 const MAX_TRIES = 5;                // reference numbers for one order
+const MAX_SENDS = 10;               // and corrections of any kind
+const KEEP = 50;                    // mails of the day that are kept for buyers whose money has come
 const MAX_LOADS = 20;               // downloads of one order
 const LOW = 10;                     // the owner is warned when a list has fewer codes than this
 const SHOW_QR = DAY;                // how long a price holds
@@ -44,7 +47,7 @@ function stopEverything() {
   console.log('STOPPED.');
 }
 
-/** Brings back orders, products and settings that are missing, from the newest copy in Drive. Overwrites nothing that is there. */
+/** Brings back what is missing, from the newest copy in Drive. What is there stays. */
 function restoreBackup() {
   owner_();
   const b = get_('backup');
@@ -52,10 +55,27 @@ function restoreBackup() {
   if (!id) throw new Error('No copy found.');
   const a = call_('get', API + '/drive/v3/files/' + id + '?alt=media');
   if (a.s !== 200) throw new Error('The copy cannot be read.');
-  const was = JSON.parse(a.r.getContentText('UTF-8')), have = props_().getProperties();
+  console.log('Brought back: ' + locked_(() => take_(a.r.getContentText('UTF-8'))));
+}
+
+/** In a store without products and orders (new, or emptied) the copy also replaces the settings and the seal that start() made, or old links would stay dead. The shop then stays closed, and live needs a new Rs 1 trial, because the address for the money came out of a file. */
+function take_(text) {
+  const was = JSON.parse(text), have = props_().getProperties(), empty = !Object.keys(have).some(k => /^[op]:/.test(k));
+  const keys = Object.keys(was).filter(k => /^(?:[opkub]:[\w:-]{1,120}|s|key)$/.test(k) && typeof was[k] === 'string');
+  if (!keys.length || keys.some(k => !JSON.parse(k === 'key' ? '1' : was[k]))) throw new Error('This is not our copy.');
   let n = 0;
-  for (const k in was) if (!(k in have)) { props_().setProperty(k, was[k]); n++; }
-  console.log('Brought back: ' + n);
+  for (const k of keys) {
+    if (k in have && !(empty && /^(?:s|key)$/.test(k))) continue;
+    props_().setProperty(k, was[k]);
+    n++;
+  }
+  if (empty) {
+    const s = get_('s') || {};
+    delete s.url;  // in a new project the address is a new one; ownState fills it in
+    put_('s', s);
+    put_('mode', 'closed');
+  }
+  return n;
 }
 
 /** Every hour, by Google's clock. A stranger could start it too; then it does nothing, because it ran less than 50 minutes ago. */
@@ -64,8 +84,13 @@ function tick() {
     if (now_() - (get_('ticked') || 0) < 50 * MIN) return;
     put_('ticked', now_());
     const all = props_().getProperties(), orders = orders_(all);
-    for (const o of orders) if (o.m) post_(o);
-    for (const o of orders) if (o.st === 'none' && now_() - o.tc > 30 * DAY) props_().deleteProperty('o:' + o.id);
+    for (const o of orders) if (o.m && o.tp && now_() - o.tp > 30 * DAY) { delete o.m; save_(o); }
+    for (const o of orders.filter(o => o.m === 'paid').concat(orders.filter(o => o.m && o.m !== 'paid'))) post_(o);
+    for (const o of orders) {  // what nobody paid does not stay
+      const age = now_() - o.tc;
+      if (o.st === 'wait' && age > 14 * DAY) { o.st = 'none'; save_(o); }
+      if (o.st === 'none' && age > (o.z ? 3 : 30) * DAY) props_().deleteProperty('o:' + o.id);
+    }
     for (const p of products_(all)) if (p.k === 'code' && p.on) low_(p);
     notice_(0);
     books_(orders, all);
@@ -131,31 +156,35 @@ function payLook(token) {
   });
 }
 
-/** "I have paid": stores the order, or a corrected reference number. */
-function payClaim(token, ref, contact, name, lang) {
+/** "I have paid": stores the order, or a corrected number, address, name or CV language. The last word of the buyer counts until the owner has pressed. */
+function payClaim(token, ref, contact, name, lang, cv) {
   return safe_(() => {
-    const t = open_seal_(token), r = digits_(text_(ref, 40)).replace(/[\s-]/g, '');
-    if (!/^\d{12}$/.test(r) || /^(\d)\1+$/.test(r)) throw new Fault('ref');
-    const c = contact_(contact), n = text_(name, 60);
+    const t = open_seal_(token), r = ref_(ref);
+    if (!r) throw new Fault('ref');
+    const c = contact_(contact), p = t.k === 's' ? null : product_(t.w);
+    if (p && p.ask && !LANGS.includes(cv)) throw new Fault('cvlang');
     return locked_(() => {
-      const all = props_().getProperties(), orders = orders_(all), was = read_(all['o:' + t.id]);
+      const all = props_().getProperties(), orders = orders_(all), was = read_(all['o:' + t.id]), waits = !!was && was.st === 'wait', n = name_(name) || was && was.n || '';
       if (was && (was.st === 'paid' || was.st === 'back')) return look_(t, was);
-      if (was && was.st === 'wait' && was.r === r) return look_(t, was);  // pressed twice
+      const o = Object.assign({}, t, {c, n, r, l: LANGS.includes(lang) ? lang : 'en', st: 'wait', tc: waits && was.r === r ? was.tc : now_()});
+      if (p && p.ask) o.cl = cv;
+      if (waits && was.r === r && was.c === c && was.n === n && was.cl === o.cl) return look_(t, was);  // pressed twice
       if (!was && now_() - t.t * 1000 > CLAIM) throw new Fault('too_old');
       if (!was && t.k === 't' && get_('mode') !== 'trial') throw new Fault('closed');  // no Rs 1 orders once the shop is open
-      const tries = was ? (was.rs || []).concat(was.r) : [];
-      if (tries.length >= MAX_TRIES) throw new Fault('tries');
-      rate_();
-      if (used_(r, orders, all)) throw new Fault('used');
-      if (!was || was.st !== 'wait') {
-        const wait = orders.filter(o => o.st === 'wait');
-        if (wait.length >= MAX_WAIT) throw new Fault('full');
-        if (wait.filter(o => o.c === c).length >= 5) throw new Fault('wait_first');
+      if (was) {
+        const rs = [...new Set((was.rs || []).concat(was.r))].filter(x => x !== r), co = [...new Set((was.co || []).concat(was.c))].filter(x => x !== c).slice(-3);
+        if (rs.length >= MAX_TRIES || (was.q || 1) >= MAX_SENDS) throw new Fault('tries');
+        Object.assign(o, {q: (was.q || 1) + 1, nf: was.nf}, rs.length ? {rs} : {}, co.length ? {co} : {});
       }
-      const o = Object.assign({}, t, {c, n, r, l: LANGS.includes(lang) ? lang : 'en', st: 'wait', tc: now_()});
-      if (tries.length) Object.assign(o, {rs: tries, nf: was.nf});
+      const wait = orders.filter(x => x.st === 'wait');
+      if (!rate_() || !waits && wait.length >= MAX_WAIT || size_(all) > MAX_FULL) {
+        notice_(0, true);
+        throw new Fault('full');
+      }
+      if (used_(r, orders, all)) throw new Fault('used');
+      if ((!waits || was.c !== c) && wait.filter(x => x.c === c).length >= 5) throw new Fault('wait_first');
       save_(o);
-      notice_(1);
+      notice_(waits && was.r === r ? 0 : 1);
       return look_(t, o);
     });
   });
@@ -192,17 +221,17 @@ function payPiece(token, n) {
 function look_(t, o) {
   const s = get_('s') || {}, own = t.k !== 's', out = {token: seal_(t), id: t.id, kind: t.k, what: own ? '' : t.w, a: t.a, t: t.t * 1000, st: o ? o.st : 'new', hours: s.hours, contact: {email: s.email, phone: s.phone}};
   const p = product_(own ? t.w : o && o.g || '');
-  if (p) out.title = p.t;
+  if (p) Object.assign(out, {title: p.t, ask: !!p.ask});
   if (!o || o.st === 'none') {
     out.old = now_() - t.t * 1000 > SHOW_QR;
     if (!out.old && s.vpa) Object.assign(out, {upi: upi_(s, t), vpa: s.vpa, pn: s.pn});
   }
-  if (o) Object.assign(out, {r: o.r, c: o.c});
+  if (o) Object.assign(out, {r: o.r, c: o.c, cl: o.cl});
   if (o && o.st === 'paid') {
     out.until = o.u;
     out.ended = now_() > o.u;
     if (p && !out.ended) {
-      if (o.x) Object.assign(out, {code: o.x, url: p.u});
+      if (o.x) Object.assign(out, {code: o.x, url: link_(p, o)});
       else if (p.f) out.file = {name: p.f.name, size: p.f.size};
     }
   }
@@ -228,26 +257,29 @@ function ownState() {
       if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) { s.url = u; put_('s', s); }
     } catch (e) { /* the owner types it */ }
   }
-  const all = props_().getProperties(), orders = orders_(all), count = {};
-  for (const o of orders) count[o.r] = (count[o.r] || 0) + 1;
+  const all = props_().getProperties(), orders = orders_(all), count = {}, tail = r => '…' + r.slice(-4);
+  for (const o of orders) for (const r of new Set([o.r].concat(o.rs || []))) count[r] = (count[r] || 0) + 1;
   const shown = orders.filter(o => o.st === 'wait').concat(orders.filter(o => o.st !== 'wait').sort((a, b) => (b.tp || b.tc) - (a.tp || a.tc)).slice(0, 60));
   return {
     s, mode: get_('mode'), pause: !!get_('pause'), tried: !!get_('tried'), missing: missing_(s), now: now_(), mails: MailApp.getRemainingDailyQuota(),
-    full: Object.keys(all).reduce((n, k) => n + k.length + all[k].length, 0), low: LOW,
+    full: size_(all), most: MAX_FULL, low: LOW, keep: KEEP,
     products: products_(all), trial: s.url && all.key ? s.url + '?try=' + trial_() : '',
-    orders: shown.map(o => ({id: o.id, k: o.k, w: o.w, a: o.a, t: o.t * 1000, tc: o.tc, tp: o.tp, st: o.st, r: o.r, rs: o.rs, c: o.c, n: o.n, g: o.g, m: o.m, d: o.d, u: o.u, twice: count[o.r] > 1, code: !!o.x, link: s.url ? s.url + '?o=' + seal_(o) : '', l: o.l})),
+    // Until the press the owner sees only the last four digits, so that the number has to come from the bank and cannot be copied from here.
+    orders: shown.map(o => { const done = o.st === 'paid' || o.st === 'back', see = r => done ? r : tail(r); return {id: o.id, k: o.k, w: o.w, a: o.a, tc: o.tc, tp: o.tp, st: o.st, r: see(o.r), rs: (o.rs || []).map(see), c: o.c, co: o.co, n: o.n, g: o.g, m: o.m, d: o.d, u: o.u, cl: o.cl, twice: [o.r].concat(o.rs || []).some(r => count[r] > 1), code: !!o.x, link: s.url ? s.url + '?o=' + seal_(o) : ''}; }),
     sums: sums_(orders), books: Object.keys(all).filter(k => k.startsWith('b:')).sort().reverse().map(k => ({m: k.slice(2), id: read_(all[k]).id}))
   };
 }
 
-/** "Money has come". The order, its code and the last day are written in ONE step: a run that is lost before it changes nothing, one lost after it has given exactly one code. */
-function ownConfirm(id, total, give) {
+/** "Money has come". bank is the 12-digit number that the owner reads in the bank app. It must be the one this order holds now: a buyer who swapped the number in between gets nothing. The order, its code and the last day are written in ONE step: a run that is lost before it changes nothing, one lost after it has given exactly one code. */
+function ownConfirm(id, bank, total, give, cv) {
   owner_();
   return safe_(() => locked_(() => {
     const all = props_().getProperties(), orders = orders_(all), o = orders.find(x => x.id === id);
     if (!o) throw new Fault('no_order');
     if (o.st === 'paid') return {ok: 1, again: true};
     if (o.st === 'back') throw new Fault('was_back');
+    if (!ref_(bank)) throw new Fault('bank');
+    if (ref_(bank) !== o.r) throw new Fault('bank_differs');
     if (used_(o.r, orders, all)) throw new Fault('used');
     if (o.k === 's') {
       if (paise_(total) !== o.a) throw new Fault('differs');
@@ -256,6 +288,10 @@ function ownConfirm(id, total, give) {
     }
     const pid = given_(o), p = pid ? read_(all['p:' + pid]) : null, s = get_('s') || {};
     if (pid && !p) throw new Fault('no_product');
+    if (p && p.ask && !o.cl) {  // a Shopify order brings no language
+      if (!LANGS.includes(cv)) throw new Fault('cvlang');
+      o.cl = cv;
+    }
     let slot;
     if (p && p.k === 'code') {  // only from the list of the product that was paid
       slot = slots_(pid, all)[0];
@@ -287,12 +323,44 @@ function ownMissing(id) {
   }));
 }
 
-/** After a flood: everything that has waited over three days becomes "not found", without mails. */
-function ownMissingOld() {
+/** After a flood: everything that has waited longer than so many hours becomes "not found", 0 = all, without a mail. A true buyer among them can send the number again. The newest 300 that were cleared before stay, so that their buyers still see "do not pay again"; older ones make room. */
+function ownClear(hours) {
+  owner_();
+  return safe_(() => locked_(() => {
+    if (!Number.isInteger(hours) || hours < 0) throw new Fault('number');
+    const to = {}, orders = orders_(props_().getProperties());
+    for (const o of orders.filter(o => o.st === 'none' && o.z).reverse().slice(300)) props_().deleteProperty('o:' + o.id);
+    for (const o of orders) if (o.st === 'wait' && now_() - o.tc >= hours * HOUR) to['o:' + o.id] = JSON.stringify(Object.assign(o, {st: 'none', z: 1}));
+    props_().setProperties(to);
+    props_().deleteProperty('rate');
+    return {ok: 1, n: Object.keys(to).length};
+  }));
+}
+
+/** A buyer asked for it: mail, phone and name go, from the copies in Drive too. Of a paid order the amount and the UPI number stay, for the accounts; an unpaid one goes whole. */
+function ownForget(id) {
+  owner_();
+  return safe_(() => locked_(() => {
+    const o = get_('o:' + id);
+    if (!o) throw new Fault('no_order');
+    if (o.st === 'paid' || o.st === 'back') {
+      for (const k of ['co', 'm']) delete o[k];
+      save_(Object.assign(o, {c: '', n: ''}));
+    } else props_().deleteProperty('o:' + o.id);
+    return {ok: 1, copies: backup_(true)};
+  }));
+}
+
+/** The text of a copy, when a new project cannot see the files of the old one. */
+function ownRestore(text) {
   owner_();
   return safe_(() => locked_(() => {
     let n = 0;
-    for (const o of orders_(props_().getProperties())) if (o.st === 'wait' && now_() - o.tc > 3 * DAY) { o.st = 'none'; save_(o); n++; }
+    try {
+      n = take_(String(text));
+    } catch (e) {
+      throw new Fault('copy');
+    }
     return {ok: 1, n};
   }));
 }
@@ -382,7 +450,7 @@ function ownProduct(x) {
     x = x || {};
     const id = text_(x.id, 40).toLowerCase();
     if (!/^[a-z0-9][a-z0-9-]{0,30}$/.test(id)) throw new Fault('id');
-    const was = get_('p:' + id), p = {id, k: was ? was.k : x.k === 'code' ? 'code' : 'file', t: {}, d: {}, a: paise_(x.a), on: !!x.on, u: text_(x.u, 300), pre: text_(x.pre, 20)};
+    const was = get_('p:' + id), p = {id, k: was ? was.k : x.k === 'code' ? 'code' : 'file', t: {}, d: {}, a: paise_(x.a), on: !!x.on, u: text_(x.u, 300), ask: !!x.ask};
     if (!p.a || p.a < 100 || p.a > 10000000) throw new Fault('amount');
     for (const l of LANGS) { p.t[l] = text_(x.t && x.t[l], 90); p.d[l] = text_(x.d && x.d[l], 500); }
     if (!p.t.en || !p.d.en) throw new Fault('english');
@@ -403,7 +471,7 @@ function ownCodes(pid, lines) {
     if (!p || p.k !== 'code') throw new Fault('no_product');
     const list = String(lines || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
     if (list.some(c => !/^[\x21-\x7e]{6,500}$/.test(c))) throw new Fault('codes');
-    if (p.pre && list.some(c => !c.startsWith(p.pre))) throw new Fault('codes_other');
+    if (list.some(c => (cv_(c) || {}).step !== CV_STEPS[pid])) throw new Fault('codes_other');
     if (slots_(pid, all).length + list.length > 300) throw new Fault('codes_many');
     const gone = archive_(all), there = new Set(Object.keys(all).filter(k => k.startsWith('k:')).map(k => k.split(':')[2]));
     let n = 0;
@@ -504,17 +572,29 @@ function given_(o) { return o.k === 's' ? o.g || '' : o.w; }
 function product_(id) { return typeof id === 'string' && /^[a-z0-9-]{1,40}$/.test(id) ? get_('p:' + id) : null; }
 function products_(all) { return Object.keys(all).filter(k => k.startsWith('p:')).sort().map(k => read_(all[k])).map(p => Object.assign(p, {free: p.k === 'code' ? free_(p.id, all) : 0})); }
 
+const CV_STEPS = {'cv-normal': 1, 'cv-premium': 2, 'cv-best': 3};
+/** What a code of our CV maker says about itself: its step and the last day it can be started (both stand open in it, before the signature). null for any other code. */
+function cv_(c) {
+  if (!/^CV[1-9A-HJ-NP-Za-km-z]{103}$/.test(c)) return null;
+  let n = BigInt(0);
+  for (const x of c.slice(2)) n = n * BigInt(58) + BigInt('123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'.indexOf(x));
+  const h = n.toString(16).padStart(150, '0'), at = (i, k) => parseInt(h.slice(i * 2, (i + k) * 2), 16);
+  return h.length === 150 && at(0, 1) === 2 ? {step: at(9, 1), last: at(7, 2)} : null;
+}
+/** A CV code that can no longer be started within ten days is not sold any more. */
+function fresh_(c) { const v = cv_(c); return !v || v.last - Math.floor((now_() + 5.5 * HOUR) / DAY) >= 10; }
+
 /** Codes still in the list. One that an order already holds does not count, even if the run that took it was lost before it could strike it out. */
 function slots_(pid, all) {
   const taken = new Set(orders_(all).filter(o => o.x).map(o => o.x));
-  return Object.keys(all).filter(k => k.startsWith('k:' + pid + ':') && !taken.has(read_(all[k]))).sort();
+  return Object.keys(all).filter(k => k.startsWith('k:' + pid + ':') && !taken.has(read_(all[k])) && fresh_(read_(all[k]))).sort();
 }
-/** Less those that waiting buyers will need. */
-function free_(pid, all) { return slots_(pid, all).length - orders_(all).filter(o => o.st === 'wait' && given_(o) === pid).length; }
+/** Waiting orders are not taken off: a dozen false ones would close the sale. Should the last code be paid for twice, the second order waits until the owner has put in new ones. */
+function free_(pid, all) { return slots_(pid, all).length; }
 
 /** One warning each time a list runs low; filling it up arms the warning again. */
 function low_(p) {
-  if (p.free >= LOW || p.low || MailApp.getRemainingDailyQuota() < 1) return;
+  if (p.free >= LOW || p.low || MailApp.getRemainingDailyQuota() <= KEEP) return;
   try {
     MailApp.sendEmail({to: Session.getEffectiveUser().getEmail(), subject: 'কোড ফুরিয়ে আসছে: ' + p.id, body: p.id + '-এর তালিকায় আর ' + Math.max(0, p.free) + 'টা কোড আছে। শেষ হলে এই জিনিসটা আর কেনা যাবে না। নিজের পাতায় "জিনিস" খুলে নতুন কোড বসান।'});
   } catch (e) {
@@ -525,16 +605,18 @@ function low_(p) {
   put_('p:' + p.id, now);
 }
 
-/** A reference number that already bought something, also in the years that went into the sheets. */
-function used_(r, orders, all) { return orders.some(o => o.r === r && (o.st === 'paid' || o.st === 'back')) || archive_(all).has(r); }
+/** A number that stood at any time on an order that was paid: it buys nothing more, also in the years that went into the sheets. On unpaid orders it only warns the owner, or a thief could lock out the true payer. */
+function used_(r, orders, all) { return orders.some(o => (o.st === 'paid' || o.st === 'back') && (o.r === r || (o.rs || []).includes(r))) || archive_(all).has(r); }
 function archive_(all) { return new Set([].concat(...Object.keys(all).filter(k => k.startsWith('u:')).map(k => read_(all[k])))); }
 
 function rate_() {
   const m = Math.floor(now_() / MIN), h = Math.floor(now_() / HOUR), r = get_('rate') || {};
   const x = {m, n: r.m === m ? r.n + 1 : 1, h, k: r.h === h ? r.k + 1 : 1};
-  if (x.n > 12 || x.k > 100) throw new Fault('full');
+  if (x.n > 20 || x.k > 200) return false;
   put_('rate', x);
+  return true;
 }
+function size_(all) { return Object.keys(all).reduce((n, k) => n + k.length + all[k].length, 0); }
 
 // ---- mail. Every mail is plain text with our own subject; what a buyer typed never gets into a header.
 
@@ -543,10 +625,11 @@ function post_(o) {
   const done = () => { delete o.m; save_(o); };
   if (!o.c.includes('@')) return done();  // a phone number: the owner sends the address by hand
   const s = get_('s') || {}, l = o.l, M = MAIL[o.m], p = product_(given_(o));
-  if (!M || MailApp.getRemainingDailyQuota() < 1) return;
+  if (!M || MailApp.getRemainingDailyQuota() < (o.m === 'none' ? KEEP + 1 : 1)) return;
   const lines = [M[l][1].replace('{a}', rupees_(o.a)).replace('{id}', o.id)];
   if (p) lines.push(p.t[l] || p.t.en);
-  if (o.m === 'paid' && o.x) lines.push(MAIL.code[l] + ' ' + o.x + (p && p.u ? '\n' + p.u : ''));
+  if (o.m === 'paid' && o.cl) lines.push(MAIL.cv[l] + ' ' + CV_LANG[o.cl]);
+  if (o.m === 'paid' && o.x) lines.push(MAIL.code[l] + ' ' + o.x + (p && p.u ? '\n' + link_(p, o) : ''));
   if (o.m === 'paid' && !p) lines.push(MAIL.shop[l]);
   else if (o.m !== 'back' && s.url) lines.push(MAIL.page[l] + (o.m === 'paid' ? ' ' + MAIL.until[l] + ' ' + day_(o.u) : '') + '\n' + s.url + '?o=' + seal_(o));
   lines.push(MAIL.help[l] + ' ' + [s.email, s.phone].filter(Boolean).join(', '), s.shop || '');
@@ -558,23 +641,28 @@ function post_(o) {
   done();
 }
 
-/** To the owner: an order waits. At most one mail in ten minutes and 15 a day, and never the last 20 that buyers may need. */
-function notice_(more) {
-  const d = Math.floor(now_() / DAY), x = get_('note') || {};
-  const n = {d, k: x.d === d ? x.k : 0, t: x.t || 0, open: (x.open || 0) + more};
-  if (n.open && now_() - n.t >= 10 * MIN && n.k < 15 && MailApp.getRemainingDailyQuota() > 20) {
+/** To the owner: an order waits. At most one mail in ten minutes and 15 a day, and none of those that are kept for paid orders. full: buyers are being turned away. */
+function notice_(more, full) {
+  const d = Math.floor(now_() / DAY), x = get_('note') || {}, f = x.f || 0;
+  if (full && now_() - f < 2 * HOUR) return;
+  const n = {d, k: x.d === d ? x.k : 0, t: x.t || 0, f, open: (x.open || 0) + more};
+  if ((full || n.open && now_() - n.t >= 10 * MIN) && n.k < (full ? 20 : 15) && MailApp.getRemainingDailyQuota() > KEEP) {
+    const m = full ? ['অর্ডারের ভিড়: ক্রেতারা আটকে যাচ্ছেন', 'একসঙ্গে অনেক অর্ডার এসেছে, ভুয়ো হতে পারে। এখন নতুন ক্রেতা অর্ডার পাঠাতে পারছেন না। নিজের পাতায় আগে যাঁদের টাকা ব্যাংকে এসেছে তাঁদেরটা চাপুন, তারপর "বাকি সব সরিয়ে দিন"।']
+      : ['নতুন অর্ডার: টাকা মিলিয়ে দেখুন', 'নতুন অর্ডার: ' + n.open + 'টা। নিজের ব্যাংক বা UPI অ্যাপে টাকা দেখুন, তারপর নিজের অর্ডারের পাতা খুলুন।'];
     try {
-      MailApp.sendEmail({to: Session.getEffectiveUser().getEmail(), subject: 'নতুন অর্ডার: টাকা মিলিয়ে দেখুন', body: 'নতুন অর্ডার: ' + n.open + 'টা। নিজের ব্যাংক বা UPI অ্যাপে টাকা দেখুন, তারপর নিজের অর্ডারের পাতা খুলুন।\n\nএই মেলে কোনো বোতাম বা লিংক নেই। পাতাটা ফোনের হোম স্ক্রিন থেকে খুলুন।'});
-      Object.assign(n, {open: 0, t: now_(), k: n.k + 1});
+      MailApp.sendEmail({to: Session.getEffectiveUser().getEmail(), subject: m[0], body: m[1] + '\n\nএই মেলে কোনো বোতাম বা লিংক নেই। পাতাটা ফোনের হোম স্ক্রিন থেকে খুলুন।'});
+      Object.assign(n, {k: n.k + 1}, full ? {f: now_()} : {open: 0, t: now_()});
     } catch (e) { /* the clock tries again */ }
   }
   put_('note', n);
 }
 
+const CV_LANG = {en: 'English', hi: 'हिन्दी', bn: 'বাংলা'};
 const MAIL = {
   paid: {en: ['Payment received. Order', 'Thank you. Your payment of Rs {a} has arrived. Order {id}.'], hi: ['पेमेंट मिल गया। ऑर्डर', 'धन्यवाद। आपके Rs {a} मिल गए। ऑर्डर {id}।'], bn: ['টাকা পেয়েছি। অর্ডার', 'ধন্যবাদ। আপনার Rs {a} পেয়েছি। অর্ডার {id}।']},
   none: {en: ['Payment not found yet. Order', 'We looked for your payment of Rs {a} for order {id} and did not find it. Please check the 12-digit UPI number on your order page and send it again. If you did not order anything, ignore this mail.'], hi: ['पेमेंट अभी नहीं मिला। ऑर्डर', 'ऑर्डर {id} के Rs {a} हमें नहीं मिले। अपने ऑर्डर के पेज पर 12 अंकों का UPI नंबर जाँचकर फिर भेजें। अगर आपने ऑर्डर नहीं किया, तो इस मेल को छोड़ दें।'], bn: ['টাকা এখনও পাইনি। অর্ডার', 'অর্ডার {id}-এর Rs {a} আমরা পাইনি। অর্ডারের পাতায় ১২ সংখ্যার UPI নম্বরটা মিলিয়ে আবার পাঠান। আপনি কিছু অর্ডার না করে থাকলে এই মেলটা বাদ দিন।']},
   back: {en: ['Money returned. Order', 'We have sent back Rs {a} for order {id}. Your bank may need some days to show it. The download is closed.'], hi: ['पैसे लौटाए गए। ऑर्डर', 'ऑर्डर {id} के Rs {a} हमने लौटा दिए हैं। बैंक में दिखने में कुछ दिन लग सकते हैं। डाउनलोड अब बंद है।'], bn: ['টাকা ফেরত দেওয়া হয়েছে। অর্ডার', 'অর্ডার {id}-এর Rs {a} ফেরত পাঠানো হয়েছে। ব্যাংকে দেখাতে কয়েক দিন লাগতে পারে। ডাউনলোড এখন বন্ধ।']},
+  cv: {en: 'Language of your CV:', hi: 'आपके CV की भाषा:', bn: 'আপনার সিভির ভাষা:'},
   code: {en: 'Your code:', hi: 'आपका कोड:', bn: 'আপনার কোড:'},
   page: {en: 'Your order page. Keep this address to yourself.', hi: 'आपके ऑर्डर का पेज। यह पता किसी को न दें।', bn: 'আপনার অর্ডারের পাতা। ঠিকানাটা কাউকে দেবেন না।'},
   until: {en: 'Open until', hi: 'इस तारीख तक खुला:', bn: 'খোলা থাকবে:'},
@@ -624,7 +712,7 @@ function books_(orders, all) {
   const old = orders.filter(o => o.tp && !o.m && closed.has(day_(o.tp).slice(0, 7)) && (!o.tb || closed.has(day_(o.tb).slice(0, 7))));
   if (!old.length) return;
   const gone = archive_(all);
-  const add = [].concat(...old.map(o => [o.r].concat(o.x ? 'c' + hash_(o.x).slice(0, 16) : []))).filter(x => !gone.has(x));
+  const add = [].concat(...old.map(o => [o.r].concat(o.rs || [], o.x ? 'c' + hash_(o.x).slice(0, 16) : []))).filter(x => !gone.has(x));
   for (let i = 0; i < add.length; i += 400) put_('u:' + now_() + ':' + i, add.slice(i, i + 400));
   for (const o of old) {
     if (o.x) Object.keys(all).filter(k => k.startsWith('k:') && read_(all[k]) === o.x).forEach(k => props_().deleteProperty(k));
@@ -665,18 +753,26 @@ function sheet_(id, name, csv) {
     return '';  // the clock tries again in an hour
   }
 }
-/** A copy a day, seven in a ring. The seal key is not in it. */
-function backup_() {
-  const b = get_('backup') || {ids: {}}, d = day_(now_());
-  if (b.d === d) return;
-  const all = props_().getProperties(), w = String(new Date(now_()).getUTCDay());
-  for (const k of ['key', 'up', 'rate', 'backup', 'ticked', 'folder']) delete all[k];
-  try {
-    const id = write_(b.ids[w], 'pay-backup-' + w + '.json', JSON.stringify(all), false);
-    if (!id) return;
-    b.ids[w] = id;
-    put_('backup', {d, id, ids: b.ids});
-  } catch (e) { /* the next hour's run */ }
+/** A copy a day, seven in a ring. The seal is in it, or after a loss every buyer's link would be dead. all: write every copy anew, so that somebody who was forgotten is in none. Gives false if one could not be written. */
+function backup_(all) {
+  const b = get_('backup') || {ids: {}}, d = day_(now_()), today = String(new Date(now_()).getUTCDay());
+  if (b.d === d && !all) return true;
+  const what = props_().getProperties();
+  for (const k of ['up', 'rate', 'backup', 'ticked', 'folder', 'note']) delete what[k];
+  let ok = true;
+  for (const w of all ? [...new Set(Object.keys(b.ids).concat(today))] : [today]) {
+    try {
+      const id = write_(b.ids[w], 'pay-backup-' + w + '.json', JSON.stringify(what), false);
+      if (!id) { ok = false; continue; }
+      b.ids[w] = id;
+      if (w === today) Object.assign(b, {d, id});
+    } catch (e) {
+      ok = false;  // the next hour's run
+    }
+  }
+  if (!ok) b.d = '';
+  put_('backup', b);
+  return ok;
 }
 
 /** One request to Google. Redirects are never followed and no other address gets the key. */
@@ -737,6 +833,12 @@ function locked_(f) {
 }
 /** One line of plain text: no line breaks, control signs or invisible turning signs. */
 function text_(x, max) { return (typeof x === 'string' || typeof x === 'number' ? String(x) : '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff]+/g, ' ').trim().slice(0, max); }
+/** A name is letters only, and short: no digits, signs or sentences that could look like a message from the tool. */
+function name_(x) { return text_(x, 200).replace(/[^\p{L}\p{M}\u200c\u200d .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 30).trim(); }
+/** Twelve digits, or ''. */
+function ref_(x) { const r = digits_(text_(x, 40)).replace(/[\s-]/g, ''); return /^\d{12}$/.test(r) && !/^(\d)\1+$/.test(r) ? r : ''; }
+/** Where the code is used. {lang} in the address becomes the language that the buyer chose. */
+function link_(p, o) { return (p.u || '').replace('{lang}', o.cl || 'en'); }
 /** Bengali and Hindi digits are as good as Latin ones. */
 function digits_(x) { return x.replace(/[\u0966-\u096f\u09e6-\u09ef]/g, c => String((c.charCodeAt(0) - 0x66) & 15)); }
 function paise_(x) {
@@ -826,10 +928,10 @@ var W={
  when:['When','कब मिलेगा','কখন'],
  whent:['A person checks each payment by hand, so it does not come at once. You get it within {h} hours after you send us the UPI number. The link or code stays on your order page for {d} days.','हर पेमेंट हम खुद देखते हैं, इसलिए यह तुरंत नहीं मिलता। UPI नंबर भेजने के {h} घंटे के भीतर मिलेगा। लिंक या कोड ऑर्डर के पेज पर {d} दिन रहेगा।','প্রতিটা পেমেন্ট আমরা নিজেরা দেখি, তাই সঙ্গে সঙ্গে আসে না। UPI নম্বর পাঠানোর {h} ঘণ্টার মধ্যে পাবেন। লিংক বা কোড অর্ডারের পাতায় {d} দিন থাকবে।'],
  refund:['Money back','पैसे वापस','টাকা ফেরত'],
- refundt:['Write to us within {r} days and you get the full amount back to your UPI account.','{r} दिन के भीतर लिखें, पूरी रकम आपके UPI खाते में लौटेगी।','{r} দিনের মধ্যে লিখুন, পুরো টাকা আপনার UPI অ্যাকাউন্টে ফেরত যাবে।'],
+ refundt:['Write to us within {r} days and you get the full amount back, to the same UPI account that paid.','{r} दिन के भीतर लिखें, पूरी रकम उसी UPI खाते में लौटेगी जिससे पैसे आए थे।','{r} দিনের মধ্যে লিখুন, পুরো টাকা ফেরত যাবে, যে UPI অ্যাকাউন্ট থেকে এসেছিল সেখানেই।'],
  seller:['Seller','विक्रेता','বিক্রেতা'],care:['Complaints','शिकायत','অভিযোগ'],
  safe:['We never ask for your PIN, OTP, card number or CVV, and never send a "request to approve". You enter your PIN only inside your own UPI app, only to pay.','हम कभी PIN, OTP, कार्ड नंबर या CVV नहीं माँगते, और "request approve करें" भी नहीं भेजते। PIN सिर्फ़ अपने UPI ऐप में, सिर्फ़ पैसे देने के लिए डालें।','আমরা কখনও PIN, OTP, কার্ড নম্বর বা CVV চাই না, "request approve করুন"-ও পাঠাই না। PIN দেবেন শুধু নিজের UPI অ্যাপে, শুধু টাকা দেওয়ার সময়।'],
- data:['We keep your email or phone, your name if you give it, and the UPI number, only for this order. They leave our order list about five months after the sale. The accounts keep only the order, the amount and the UPI number. Write to us to have your details deleted.','हम आपका ईमेल या फ़ोन, नाम (अगर दें) और UPI नंबर सिर्फ़ इस ऑर्डर के लिए रखते हैं। बिक्री के लगभग पाँच महीने बाद ये हमारी ऑर्डर सूची से हट जाते हैं। हिसाब में सिर्फ़ ऑर्डर, रकम और UPI नंबर रहता है। अपनी जानकारी हटवाने के लिए हमें लिखें।','আপনার ইমেল বা ফোন, নাম (দিলে) আর UPI নম্বর রাখি শুধু এই অর্ডারের জন্য। বিক্রির প্রায় পাঁচ মাস পরে এগুলো আমাদের অর্ডারের তালিকা থেকে মুছে যায়। হিসাবে থাকে শুধু অর্ডার, টাকা আর UPI নম্বর। নিজের তথ্য মোছাতে চাইলে আমাদের লিখুন।'],
+ data:['We keep your email or phone, your name if you give it, and the UPI number, only for this order. An order that nobody paid leaves our list after 30 days, a paid one about five months after the sale. The accounts keep only the order, the amount and the UPI number. Safety copies of the list are gone up to 30 days later. Want your details deleted sooner? Write to us with the order number and we delete them.','हम आपका ईमेल या फ़ोन, नाम (अगर दें) और UPI नंबर सिर्फ़ इस ऑर्डर के लिए रखते हैं। जिस ऑर्डर के पैसे नहीं आए, वह 30 दिन बाद हमारी सूची से हट जाता है; जिसके आए, वह बिक्री के लगभग पाँच महीने बाद। हिसाब में सिर्फ़ ऑर्डर, रकम और UPI नंबर रहता है। सूची की सुरक्षा-कॉपी उसके बाद 30 दिन के भीतर मिट जाती है। जानकारी पहले हटवानी है? ऑर्डर नंबर के साथ हमें लिखें, हम हटा देंगे।','আপনার ইমেল বা ফোন, নাম (দিলে) আর UPI নম্বর রাখি শুধু এই অর্ডারের জন্য। যে অর্ডারের টাকা আসেনি, সেটা ৩০ দিন পরে তালিকা থেকে মুছে যায়; টাকা এলে বিক্রির প্রায় পাঁচ মাস পরে। হিসাবে থাকে শুধু অর্ডার, টাকা আর UPI নম্বর। তালিকার সুরক্ষা-কপি তার পরে ৩০ দিনের মধ্যে মুছে যায়। আগে মোছাতে চান? অর্ডার নম্বর দিয়ে আমাদের লিখুন, মুছে দেব।'],
  datah:['Your details','आपकी जानकारी','আপনার তথ্য'],
  go:['Continue to pay','आगे बढ़ें और पैसे दें','এগিয়ে গিয়ে টাকা দিন'],back:['Back','वापस','ফিরে যান'],
  order:['Order','ऑर्डर','অর্ডার'],shoporder:['Shop order','दुकान का ऑर्डर','দোকানের অর্ডার'],
@@ -845,13 +947,13 @@ var W={
  send:['I have paid. Send the number','पैसे दे दिए। नंबर भेजें','টাকা দিয়েছি। নম্বর পাঠান'],
  waiting:['We are checking your payment','हम आपका पेमेंट देख रहे हैं','আপনার পেমেন্ট মিলিয়ে দেখা হচ্ছে'],
  waitingt:['We look for it in our bank by hand, within {h} hours. Do not pay again. You may close this page; the address stays yours.','हम अपने बैंक में खुद देखते हैं, {h} घंटे के भीतर। दोबारा पैसे न दें। पेज बंद कर सकते हैं; यह पता आपका रहेगा।','আমরা ব্যাংকে নিজেরা দেখি, {h} ঘণ্টার মধ্যে। আবার টাকা দেবেন না। পাতা বন্ধ করতে পারেন, ঠিকানাটা আপনারই থাকবে।'],
- yourref:['UPI number you sent','आपका भेजा UPI नंबर','আপনার পাঠানো UPI নম্বর'],fix:['Correct the number','नंबर ठीक करें','নম্বর ঠিক করুন'],
+ yourref:['UPI number you sent','आपका भेजा UPI नंबर','আপনার পাঠানো UPI নম্বর'],fix:['Correct what I sent','भेजी हुई जानकारी ठीक करें','যা পাঠিয়েছি তা ঠিক করুন'],again:['Send the number again','नंबर फिर भेजें','নম্বরটা আবার পাঠান'],notyet:['Not paid yet? Pay here','अभी पैसे नहीं दिए? यहाँ दें','এখনও টাকা দেননি? এখানে দিন'],cv:['Language of your CV','आपके CV की भाषा','আপনার সিভির ভাষা'],cvh:['This one makes your CV in one language. Choose it here.','इसमें CV एक ही भाषा में बनता है। भाषा यहाँ चुनें।','এতে সিভি হয় একটা ভাষায়। ভাষাটা এখানে বেছে নিন।'],pick:['Choose','चुनें','বেছে নিন'],b_cvlang:['Choose the language of your CV.','अपने CV की भाषा चुनें।','আপনার সিভির ভাষা বেছে নিন।'],
  look:['Look again','फिर देखें','আবার দেখুন'],copyaddr:['Copy the address of my order','मेरे ऑर्डर का पता कॉपी करें','আমার অর্ডারের ঠিকানা কপি করুন'],copied:['Copied','कॉपी हो गया','কপি হয়েছে'],
  paid:['Payment received. Thank you.','पेमेंट मिल गया। धन्यवाद।','টাকা পেয়েছি। ধন্যবাদ।'],download:['Download','डाउनलोड करें','ডাউনলোড করুন'],
  yourcode:['Your code','आपका कोड','আপনার কোড'],copycode:['Copy the code','कोड कॉपी करें','কোড কপি করুন'],openit:['Open it with the code','कोड से खोलें','কোড দিয়ে খুলুন'],
  until:['Here until','यहाँ रहेगा:','এখানে থাকবে:'],ended:['The days are over. Write to us if you need it again.','समय पूरा हो गया। फिर चाहिए तो हमें लिखें।','সময় শেষ। আবার লাগলে আমাদের লিখুন।'],
  shopsends:['Your file comes from the shop by email.','आपकी फ़ाइल दुकान से ईमेल में आएगी।','আপনার ফাইল দোকান থেকে ইমেলে আসবে।'],
- none:['We have not found this payment yet','यह पेमेंट अभी नहीं मिला','টাকাটা এখনও পাইনি'],nonet:['Look at the 12-digit number in your UPI app and send it again. If the app says "failed", nothing was taken; a "pending" payment may need some hours.','UPI ऐप में 12 अंकों का नंबर देखें और फिर भेजें। ऐप में "failed" है तो पैसे नहीं कटे; "pending" में कुछ घंटे लग सकते हैं।','UPI অ্যাপে ১২ সংখ্যার নম্বরটা দেখে আবার পাঠান। অ্যাপে "failed" থাকলে টাকা কাটেনি; "pending" থাকলে কয়েক ঘণ্টা লাগতে পারে।'],
+ none:['We have not found this payment yet','यह पेमेंट अभी नहीं मिला','টাকাটা এখনও পাইনি'],nonet:['Already paid? Do not pay again. Look at the 12-digit number in your UPI app and send it again below. If the app says "failed", nothing was taken; a "pending" payment may need some hours.','पैसे दे चुके हैं? दोबारा न दें। UPI ऐप में 12 अंकों का नंबर देखें और नीचे फिर भेजें। ऐप में "failed" है तो पैसे नहीं कटे; "pending" में कुछ घंटे लग सकते हैं।','টাকা দিয়ে ফেলেছেন? আবার দেবেন না। UPI অ্যাপে ১২ সংখ্যার নম্বরটা দেখে নিচে আবার পাঠান। অ্যাপে "failed" থাকলে টাকা কাটেনি; "pending" থাকলে কয়েক ঘণ্টা লাগতে পারে।'],
  backed:['Your money was sent back','आपके पैसे लौटा दिए गए','আপনার টাকা ফেরত পাঠানো হয়েছে'],backedt:['Your bank may need some days to show it. The download is closed.','बैंक में दिखने में कुछ दिन लग सकते हैं। डाउनलोड बंद है।','ব্যাংকে দেখাতে কয়েক দিন লাগতে পারে। ডাউনলোড বন্ধ।'],
  old:['This QR is over a day old, so we do not show it any more. Have you paid? Then send the number below. If not, start again.','यह QR एक दिन से पुराना है, इसलिए अब नहीं दिखता। पैसे दे दिए? तो नीचे नंबर भेजें। नहीं, तो फिर से शुरू करें।','QR-টা এক দিনের বেশি পুরনো, তাই আর দেখানো হচ্ছে না। টাকা দিয়েছেন? নিচে নম্বরটা পাঠান। না দিয়ে থাকলে আবার শুরু করুন।'],
  restart:['Start again','फिर से शुरू करें','আবার শুরু করুন'],
@@ -879,6 +981,7 @@ function add(p){for(var i=1;i<arguments.length;i++)if(arguments[i])p.appendChild
 function box(cls){return add.apply(null,[el('div',null,'box '+(cls||''))].concat([].slice.call(arguments,1)))}
 function money(p){return '₹'+Math.floor(p/100)+(p%100?'.'+('0'+p%100).slice(-2):'')}
 function tr(x){return x?x[['en','hi','bn'][L]]||x.en||'':''}
+function lang(k){return W.langname[['en','hi','bn'].indexOf(k)]}
 function date(t){return new Date(t).toLocaleDateString(['en-IN','hi-IN','bn-IN'][L],{day:'numeric',month:'long',year:'numeric'})}
 function btn(t,cls,f){var b=el('button',t,cls);b.type='button';b.onclick=function(){f(b)};return b}
 function no(c,b){if(b){b.disabled=false;if(b.dataset.t)b.textContent=b.dataset.t}var old=document.getElementById('bad');if(old)old.remove();var m=el('p',w('b_'+c),'bad');m.id='bad';m.setAttribute('role','alert');if(b&&b.parentNode)b.parentNode.insertBefore(m,b);else app.prepend(m)}
@@ -915,29 +1018,31 @@ function begun(o){O=o;fixing=false;try{google.script.history.replace(null,{o:o.t
 function head(){var b=box('yellow',el('p',w('order')+' '+O.id));if(O.what)add(b,el('p',w('shoporder')+' #'+O.what));if(O.title)add(b,el('b',tr(O.title)));add(b,el('p',money(O.a),'big'));return b}
 function help(){var c=[O.contact.email,O.contact.phone].filter(Boolean).join(', ');return c?box('small',el('b',w('help')+': '+c)):null}
 function claim(again){
- var r=field('ref','refh','text',draft.r||'',{inputmode:'numeric',autocomplete:'off',maxlength:20}),c=field('contact','contacth','text',draft.c!==undefined?draft.c:O.c||'',{autocomplete:'email',maxlength:120}),n=field('name','nameh','text',draft.m||'',{autocomplete:'name',maxlength:60});
+ var r=field('ref','refh','text',draft.r!==undefined?draft.r:again?O.r:'',{inputmode:'numeric',autocomplete:'off',maxlength:20}),c=field('contact','contacth','text',draft.c!==undefined?draft.c:O.c||'',{autocomplete:'email',maxlength:120}),n=field('name','nameh','text',draft.m||'',{autocomplete:'name',maxlength:30}),v,l;
  r.input.oninput=function(){draft.r=r.input.value};c.input.oninput=function(){draft.c=c.input.value};n.input.oninput=function(){draft.m=n.input.value};
- var b=box('',el('h3',again?w('fix'):w('s2')),r,c,n);b.appendChild(btn(w('send'),'',function(x){call('payClaim',[O.token,r.input.value,c.input.value,n.input.value,['en','hi','bn'][L]],function(o){draft.r='';begun(o);polls=0;poll()},x)}));return b}
+ if(O.ask){v=el('select');l=add(el('label',w('cv')),el('span',w('cvh')),v);[''].concat(['en','hi','bn']).forEach(function(k,i){v.appendChild(el('option',i?W.langname[i-1]:w('pick'))).value=k});v.value=draft.v||O.cl||'';v.onchange=function(){draft.v=v.value}}
+ var b=box('',el('h3',w(again?'fix':O.st=='none'?'again':'s2')),l,r,c,n);b.appendChild(btn(w('send'),'',function(x){call('payClaim',[O.token,r.input.value,c.input.value,n.input.value,['en','hi','bn'][L],v?v.value:''],function(o){draft.r=undefined;begun(o);polls=0;poll()},x)}));return b}
 function code(upi){var m=qr(upi),z=8,q=4,c=el('canvas'),s=(m.length+2*q)*z;c.width=c.height=s;c.style.cssText='display:block;width:min(100%,280px);height:auto;margin:0 auto 10px;image-rendering:pixelated';c.setAttribute('role','img');c.setAttribute('aria-label','UPI QR');var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,s,s);g.fillStyle='#000';m.forEach(function(r,y){r.forEach(function(d,x){if(d)g.fillRect((x+q)*z,(y+q)*z,z,z)})});return c}
 function order(){
  add(app,head());
- if(O.st=='new'||O.st=='none'){
-  if(O.st=='none')add(app,box('',el('h3',w('none')),el('p',w('nonet')),el('p',w('yourref')+': '+O.r)));
-  if(O.upi){var b=box('',el('h3',w('s1'))),phone=/Android|iPhone|iPad/i.test(navigator.userAgent);
+ var none=O.st=='none';
+ if(none||O.st=='new'){
+  if(none)add(app,box('',el('h3',w('none')),el('p',w('nonet')),el('p',w('yourref')+': '+O.r)),claim());
+  if(O.upi){var b=box('',el('h3',w(none?'notyet':'s1'))),phone=/Android|iPhone|iPad/i.test(navigator.userAgent);
    if(phone){var a=el('a',w('open'),'go');a.href=O.upi;a.target='_top';add(b,a)}else add(b,el('p',w('scan')));
    var c=code(O.upi);add(b,c,el('p',w('check',{n:O.pn,a:money(O.a)})),el('p','UPI ID: '+O.vpa,'small'));
    add(b,btn(w('save'),'two',function(){var a=el('a');a.href=c.toDataURL('image/png');a.download='upi-'+O.id+'.png';document.body.appendChild(a);a.click();a.remove()}));
    if(phone)add(b,el('p',w('samephone'),'small'));add(app,b)}
   else if(O.old)add(app,box('',el('p',w('old')),btn(w('restart'),'two',function(){try{google.script.history.replace(null,O.kind=='s'?{shop:'1'}:{pay:'1'},'')}catch(e){}if(O.kind=='s')Q.shop='1';O=null;show(list)})));
-  add(app,claim(),safe(),help());
+  add(app,none?null:claim(),safe(),help());
  }else if(O.st=='wait'){
-  add(app,box('blue',el('h3',w('waiting')),el('p',w('waitingt',{h:O.hours})),el('p',w('yourref')+': '+O.r),el('p',O.c)));
+  add(app,box('blue',el('h3',w('waiting')),el('p',w('waitingt',{h:O.hours})),el('p',w('yourref')+': '+O.r),el('p',O.c),O.cl?el('p',w('cv')+': '+lang(O.cl)):null));
   if(fixing)add(app,claim(true));else add(app,btn(w('look'),'',function(b){call('payLook',[O.token],begun,b)}),btn(w('fix'),'two',function(){fixing=true;draw()}));
   add(app,addr(),help());
  }else if(O.st=='paid'){
   var p=box('blue',el('h3',w('paid')));
   if(O.ended)add(p,el('p',w('ended')));
-  else{if(O.code){add(p,el('p',w('yourcode')),el('p',O.code,'box'),btn(w('copycode'),'',function(b){copy(O.code,b)}));if(/^https:\/\//.test(O.url||'')){var a=el('a',w('openit'),'go');a.href=O.url;a.target='_blank';a.rel='noopener noreferrer';add(p,a)}}
+  else{if(O.cl)add(p,el('p',w('cv')+': '+lang(O.cl)));if(O.code){add(p,el('p',w('yourcode')),el('p',O.code,'box'),btn(w('copycode'),'',function(b){copy(O.code,b)}));if(/^https:\/\//.test(O.url||'')){var a=el('a',w('openit'),'go');a.href=O.url;a.target='_blank';a.rel='noopener noreferrer';add(p,a)}}
    else if(O.file)add(p,el('p',O.file.name+' ('+(O.file.size<1e6?Math.ceil(O.file.size/1000)+' KB':(O.file.size/1e6).toFixed(1)+' MB')+')'),btn(w('download'),'',load));
    else add(p,el('p',w('shopsends')));
    if(O.code||O.file)add(p,el('p',w('until')+' '+date(O.until)))}
@@ -972,10 +1077,10 @@ input,textarea,select{display:block;width:100%;min-height:48px;margin-top:4px;pa
 .bad{background:#fff;border:3px solid #a3211b;color:#a3211b;border-radius:12px;padding:10px 12px;font-weight:700}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.tabs button{padding:8px 2px;font-size:15px;margin:0}
-.num{font-size:27px;letter-spacing:.5px}summary{cursor:pointer;font-weight:700;padding:6px 0}[hidden]{display:none!important}
+.said{border-left:5px solid #bfe0ff;padding-left:10px;margin:0 0 12px}.said p{margin:0 0 4px}summary{cursor:pointer;font-weight:700;padding:6px 0}[hidden]{display:none!important}
 table{width:100%;border-collapse:collapse;background:#fff;font-size:15px}th,td{border:1px solid #1f2e6b;padding:6px 4px;text-align:right}th:first-child,td:first-child{text-align:left;white-space:nowrap}
 </style></head><body><header><div id="top"></div></header><main id="app" aria-live="polite"></main><script>
-var B={closed:'দোকান বন্ধ',settings:'সেটিং পুরো হয়নি',trial_first:'আগে ১ টাকার পরীক্ষাটা শেষ করুন',vpa:'UPI ID ঠিক নয়। নাম@ব্যাংক এই রকম হবে',email:'ইমেল ঠিক নয়',phone:'ফোন নম্বর ঠিক নয়',url:'ঠিকানা ঠিক নয়। https:// দিয়ে শুরু, পাতার ঠিকানা /exec দিয়ে শেষ',number:'সংখ্যাটা ঠিক নয়',id:'ছোট নাম শুধু a-z, 0-9 আর - দিয়ে',amount:'দাম ১ থেকে ১,০০,০০০ টাকার মধ্যে দিন',english:'ইংরেজি নাম আর বিবরণ লাগবে',no_file:'আগে ফাইল তুলুন',no_codes:'এই জিনিসের কোড শেষ। "জিনিস"-এ নতুন কোড বসিয়ে আবার চাপুন। অর্ডারটা যেমন ছিল তেমনই আছে',no_product:'জিনিসটা নেই',no_order:'অর্ডারটা নেই',was_back:'এই অর্ডারের টাকা ফেরত দেওয়া হয়েছে',used:'থামুন! এই UPI নম্বরে আগে একটা অর্ডার দেওয়া হয়ে গেছে',differs:'থামুন! Shopify-এর মোট আর ক্রেতার দেওয়া টাকা মেলে না। Shopify-তে আবার দেখুন',shop_twice:'এই Shopify অর্ডারের টাকা আগেই এসেছে বলে চাপা হয়েছে',not_paid:'এই অর্ডারের টাকা আসেনি',codes:'কোডে ভুল অক্ষর আছে। এক লাইনে একটা কোড',codes_other:'এই কোডগুলো অন্য ধাপের! শুরুটা মিলছে না। কিছুই বসানো হয়নি',codes_many:'এক তালিকায় ৩০০টার বেশি নয়',file_size:'ফাইল ৬০ MB-র কম হতে হবে',later:'হয়নি। কিছু বদলায়নি, বা একবারই হয়েছে। পাতা নতুন করে খুলে দেখুন'};
+var B={closed:'দোকান বন্ধ',settings:'সেটিং পুরো হয়নি',trial_first:'আগে ১ টাকার পরীক্ষাটা শেষ করুন',vpa:'UPI ID ঠিক নয়। নাম@ব্যাংক এই রকম হবে',email:'ইমেল ঠিক নয়',phone:'ফোন নম্বর ঠিক নয়',url:'ঠিকানা ঠিক নয়। https:// দিয়ে শুরু, পাতার ঠিকানা /exec দিয়ে শেষ',number:'সংখ্যাটা ঠিক নয়',id:'ছোট নাম শুধু a-z, 0-9 আর - দিয়ে',amount:'দাম ১ থেকে ১,০০,০০০ টাকার মধ্যে দিন',english:'ইংরেজি নাম আর বিবরণ লাগবে',no_file:'আগে ফাইল তুলুন',no_codes:'এই জিনিসের কোড শেষ। "জিনিস"-এ নতুন কোড বসিয়ে আবার চাপুন। অর্ডারটা যেমন ছিল তেমনই আছে',no_product:'জিনিসটা নেই',no_order:'অর্ডারটা নেই',was_back:'এই অর্ডারের টাকা ফেরত দেওয়া হয়েছে',used:'থামুন! এই UPI নম্বরে আগে একটা অর্ডার দেওয়া হয়ে গেছে',differs:'থামুন! Shopify-এর মোট আর ক্রেতার দেওয়া টাকা মেলে না। Shopify-তে আবার দেখুন',shop_twice:'এই Shopify অর্ডারের টাকা আগেই এসেছে বলে চাপা হয়েছে',not_paid:'এই অর্ডারের টাকা আসেনি',codes:'কোডে ভুল অক্ষর আছে। এক লাইনে একটা কোড',codes_other:'থামুন! এর মধ্যে অন্য ধাপের কোড আছে, বা এগুলো সিভির কোড নয়। কিছুই বসানো হয়নি',bank:'ব্যাংক বা UPI অ্যাপে এই টাকার ১২ সংখ্যার নম্বরটা লিখুন',bank_differs:'থামুন! ব্যাংকের নম্বর আর ক্রেতার নম্বর মেলে না। কিছু পাঠানো হয়নি। এটা অন্য কারও টাকা হতে পারে',cvlang:'সিভির ভাষা বাছুন',copy:'এই ফাইলটা আমাদের কপি নয়। কিছু বদলায়নি',codes_many:'এক তালিকায় ৩০০টার বেশি নয়',file_size:'ফাইল ৬০ MB-র কম হতে হবে',later:'হয়নি। কিছু বদলায়নি, বা একবারই হয়েছে। পাতা নতুন করে খুলে দেখুন'};
 var S,tab='o',app=document.getElementById('app'),top_=document.getElementById('top');
 function el(tag,text,cls){var e=document.createElement(tag);if(text!==undefined&&text!==null)e.textContent=text;if(cls)e.className=cls;return e}
 function add(p){for(var i=1;i<arguments.length;i++)if(arguments[i])p.appendChild(arguments[i]);return p}
@@ -995,27 +1100,33 @@ function draw(){top_.textContent='';app.textContent='';var n=S.orders.filter(fun
  add(top_,el('h1','আমার অর্ডার'),el('b',S.pause?'থামানো':{live:'চালু',trial:'পরীক্ষা চলছে',closed:'বন্ধ'}[S.mode]||'start চালান'));
  var t=el('div',null,'tabs');[['o','অর্ডার'+(n?' ('+n+')':'')],['h','হিসাব'],['p','জিনিস'],['s','সেটিং']].forEach(function(x){var b=btn(x[1],tab==x[0]?'':'two',function(){tab=x[0];draw()});if(tab==x[0])b.setAttribute('aria-current','page');t.appendChild(b)});app.appendChild(t);
  S.products.forEach(function(p){if(p.k=='code'&&p.on&&p.free<S.low)add(app,el('p',(p.t.bn||p.t.en)+': আর '+Math.max(0,p.free)+'টা কোড আছে। "জিনিস"-এ নতুন কোড বসান।','bad'))});
- if(S.full>400000)add(app,el('p','জায়গা প্রায় ভরে গেছে। আমাকে জানান।','bad'));
- if(S.mails<20)add(app,el('p','আজ আর মাত্র '+S.mails+'টা মেল যাবে। বাকিগুলো কাল নিজে থেকে যাবে।','bad'));
+ if(S.full>S.most)add(app,el('p','জায়গা ভরে গেছে, নতুন অর্ডার নেওয়া যাচ্ছে না। ভুয়ো অর্ডার থাকলে সরান, নইলে আমাকে জানান।','bad'));
+ if(S.mails<=S.keep)add(app,el('p','আজ আর '+S.mails+'টা মেল যাবে। এগুলো টাকা-দেওয়া ক্রেতাদের জন্য রাখা। বাকি মেল কাল নিজে থেকে যাবে।','bad'));
  ({o:orders,h:sums,p:goods,s:settings})[tab]()}
+var LN={en:'ইংরেজি',hi:'হিন্দি',bn:'বাংলা'};
+// What a buyer typed always stands behind these words, so that it cannot pass for a message of this page.
+function who(o){var d=el('div',null,'said');add(d,el('p','ক্রেতা নিজে এটা লিখেছেন, এটা প্রমাণ নয়:','small'),o.c?el('p',(o.c.indexOf('@')>0?'ইমেল: ':'ফোন: ')+o.c):el('p','ইমেল, ফোন, নাম মুছে দেওয়া হয়েছে'),o.n?el('p','নাম: '+o.n):null);if(o.co&&o.co.length)add(d,el('p','ইমেল বা ফোন বদলেছেন। আগে ছিল: '+o.co.join(', ')+'। জিনিস যাবে নতুনটায়।','bad'));return d}
+function arrive(o){var b=el('div'),bank=field('ব্যাংকে দেখা ১২ সংখ্যার নম্বর','নিজের ব্যাংক বা UPI অ্যাপ খুলে লিখুন। ক্রেতা যেটা দিয়েছেন তার শেষ চারটে: '+o.r.slice(-4),'',{inputmode:'numeric',autocomplete:'off',maxlength:20}),total,give,cv;
+ if(o.k=='s'){add(b,el('p','টাকার অঙ্কটা ক্রেতা নিজে লিখেছেন। Shopify-তে অর্ডার #'+o.w+' খুলে মোটটা দেখুন।'));total=field('Shopify-তে মোট কত টাকা?','',null,{inputmode:'decimal'});give=el('select');give.appendChild(el('option','এখান থেকে কিছু না, ফাইল Shopify দেবে')).value='';S.products.forEach(function(p){give.appendChild(el('option',(p.t.bn||p.t.en)+(p.k=='code'?' (কোড)':''))).value=p.id});var l=add(el('label','সঙ্গে কী যাবে?'),give),vl;cv=el('select');['','en','hi','bn'].forEach(function(k){cv.appendChild(el('option',k?LN[k]:'বেছে নিন')).value=k});vl=add(el('label','সিভির ভাষা?'),el('span','Shopify অর্ডারে যা লেখা। না থাকলে ক্রেতাকে জিজ্ঞেস করুন।'),cv);function ask(){var p=prod(give.value);vl.hidden=!(p&&p.ask)}give.onchange=ask;ask();add(b,total,l,vl)}
+ add(b,bank,btn(money(o.a)+' এসেছে','',function(x){call('ownConfirm',[o.id,bank.input.value,total?total.input.value:'',give?give.value:'',cv?cv.value:''],function(){load(o.k=='s'?'হয়েছে। এবার Shopify-তে অর্ডার #'+o.w+' খুলে "Mark as paid" চাপুন।':'হয়েছে। ক্রেতা জিনিসটা পেয়ে গেছেন।')},x)}));return b}
+function clear(t,h){return twice(t,'নিশ্চিত? আবার চাপুন','two',function(x){call('ownClear',[h],function(r){load(r.n+'টা সরানো হয়েছে। কাউকে মেল যায়নি।')},x)})}
 function orders(){var wait=S.orders.filter(function(o){return o.st=='wait'}),rest=S.orders.filter(function(o){return o.st!='wait'});
  add(app,btn('নতুন করে দেখুন','two',function(){load()}));
  if(!wait.length)add(app,el('h2','কোনো অর্ডার অপেক্ষা করছে না'));
- else add(app,box('blue',el('b','আগে নিজের ব্যাংক বা UPI অ্যাপে মেলান: টাকা আর ১২ সংখ্যার নম্বর, দুটোই। ক্রেতার ছবি বা কথা প্রমাণ নয়।'),el('p','টাকার পাশে নোটে অর্ডার নম্বর দেখা গেলে সেটাও মেলান।')));
- wait.forEach(function(o){var b=box('',el('p',money(o.a),'big'),el('p','UPI নম্বর'),el('p',o.r.replace(/(\d{4})(?=\d)/g,'$1 '),'big num'),el('p','অর্ডার '+o.id+' · '+label(o)),el('p',(o.n?o.n+' · ':'')+o.c+' · '+time(o.tc),'small'));
-  if(o.twice)add(b,el('p','সাবধান: এই একই UPI নম্বর আরও একটা অর্ডারে দেওয়া হয়েছে। নোটে যে অর্ডার নম্বর আছে, শুধু সেটাই মানুন।','bad'));
-  if(o.rs&&o.rs.length)add(b,el('p','আগে দিয়েছিলেন: '+o.rs.join(', '),'small'));
-  var total,give;
-  if(o.k=='s'){add(b,el('p','টাকার অঙ্কটা ক্রেতা নিজে লিখেছেন। Shopify-তে অর্ডার #'+o.w+' খুলে মোটটা দেখুন।'));total=field('Shopify-তে মোট কত টাকা?','',null,{inputmode:'decimal'});give=el('select');give.appendChild(el('option','এখান থেকে কিছু না, ফাইল Shopify দেবে')).value='';S.products.forEach(function(p){give.appendChild(el('option',(p.t.bn||p.t.en)+(p.k=='code'?' (কোড)':''))).value=p.id});var l=el('label','সঙ্গে কী যাবে?');l.appendChild(give);add(b,total,l)}
-  add(b,btn(money(o.a)+' এসেছে','',function(x){call('ownConfirm',[o.id,total?total.input.value:'',give?give.value:''],function(){load(o.k=='s'?'হয়েছে। এবার Shopify-তে অর্ডার #'+o.w+' খুলে "Mark as paid" চাপুন।':'হয়েছে। ক্রেতা জিনিসটা পেয়ে গেছেন।')},x)}),btn('পাওয়া যায়নি','two',function(x){call('ownMissing',[o.id],function(){load()},x)}));app.appendChild(b)});
- if(wait.some(function(o){return S.now-o.tc>3*864e5}))add(app,twice('৩ দিনের পুরনো সবগুলো "পাওয়া যায়নি" করুন','নিশ্চিত? আবার চাপুন','two',function(x){call('ownMissingOld',[],function(r){load(r.n+'টা সরানো হয়েছে।')},x)}));
+ else add(app,box('blue',el('b','আগে নিজের ব্যাংক বা UPI অ্যাপ খুলুন। ঠিক এই টাকা এসেছে কি না দেখুন, আর ১২ সংখ্যার নম্বরটা সেখান থেকে লিখুন।'),el('p','টাকার পাশে নোটে অর্ডার নম্বর দেখা গেলে সেটাও মেলান। ক্রেতার ছবি, নাম বা কথা প্রমাণ নয়।')));
+ if(wait.length>9){var f=el('details',null,'box');add(f,el('summary','ভুয়ো অর্ডারের ভিড়?'),el('p','আগে যাঁদের টাকা ব্যাংকে এসেছে, তাঁদেরগুলো চাপুন। তারপর বাকি সব সরান। কাউকে মেল যায় না। আসল ক্রেতা বাদ পড়লে নিজের পাতা থেকে নম্বরটা আবার পাঠাতে পারবেন।'),clear('বাকি সব সরিয়ে দিন',0),clear('শুধু ৩ দিনের পুরনোগুলো সরান',72));app.appendChild(f)}
+ wait.forEach(function(o){var b=box('',el('p',money(o.a),'big'),el('p','অর্ডার '+o.id+' · '+label(o)+' · '+time(o.tc)),o.cl?el('p','সিভির ভাষা: '+LN[o.cl]):null);
+  if(o.twice)add(b,el('p','সাবধান: এই UPI নম্বর আরও একটা অর্ডারে দেওয়া হয়েছে। নোটে যে অর্ডার নম্বর আছে, শুধু সেটাই মানুন।','bad'));
+  if(o.rs&&o.rs.length)add(b,el('p','সাবধান: ক্রেতা UPI নম্বর বদলেছেন। আগেরটার শেষ চারটে: '+o.rs.map(function(r){return r.slice(-4)}).join(', '),'bad'));
+  add(b,who(o),arrive(o),btn('পাওয়া যায়নি','two',function(x){call('ownMissing',[o.id],function(){load()},x)}));app.appendChild(b)});
  if(rest.length)add(app,el('h2','আগের অর্ডার'));
- rest.forEach(function(o){var d=el('details',null,'box small');add(d,el('summary',money(o.a)+' · '+{paid:'টাকা এসেছে',none:'পাওয়া যায়নি',back:'ফেরত'}[o.st]+' · '+o.id+' · '+label(o)),el('p','UPI '+o.r+' · '+(o.n?o.n+' · ':'')+o.c),el('p',time(o.tp||o.tc)+(o.d?' · নামিয়েছেন '+o.d+' বার':'')+(o.m?' · মেল এখনও যায়নি, নিজে থেকে যাবে':'')));
+ rest.forEach(function(o){var d=el('details',null,'box small');add(d,el('summary',money(o.a)+' · '+{paid:'টাকা এসেছে',none:'পাওয়া যায়নি',back:'ফেরত'}[o.st]+' · '+o.id+' · '+label(o)),el('p','UPI '+o.r+(o.cl?' · সিভির ভাষা: '+LN[o.cl]:'')),who(o),el('p',time(o.tp||o.tc)+(o.d?' · নামিয়েছেন '+o.d+' বার':'')+(o.m?' · মেল এখনও যায়নি, নিজে থেকে যাবে':'')));
   if(o.link)add(d,btn('ক্রেতার পাতার ঠিকানা কপি','two',function(x){copy(o.link,x)}));
-  if(o.st=='paid'){add(d,btn('আরও কয়েক দিন খুলে দিন, মেল আবার পাঠান','two',function(x){call('ownExtend',[o.id],function(){load('আবার খোলা হয়েছে।')},x)}),el('p','টাকা ফেরত: আগে নিজের ব্যাংক বা UPI অ্যাপ থেকে '+money(o.a)+' পাঠান, তারপর এখানে চাপুন। এই বোতাম টাকা পাঠায় না।'));
+  if(o.st=='paid'){add(d,btn('আরও কয়েক দিন খুলে দিন, মেল আবার পাঠান','two',function(x){call('ownExtend',[o.id],function(){load('আবার খোলা হয়েছে।')},x)}),el('p','টাকা ফেরত: আগে নিজের ব্যাংক বা UPI অ্যাপ থেকে '+money(o.a)+' পাঠান, তারপর এখানে চাপুন। এই বোতাম টাকা পাঠায় না।'),el('p','শুধু যে অ্যাকাউন্ট থেকে টাকা এসেছিল, সেখানেই ফেরত দিন। ক্রেতা অন্য UPI ID বা নম্বর দিলে সেখানে পাঠাবেন না।','bad'));
    if(o.code)add(d,el('p','কোডটা ক্রেতার কাছে চলে গেছে, সেটা ফেরানো যায় না।'));
    add(d,twice('টাকা ফেরত পাঠিয়ে দিয়েছি','সত্যিই পাঠিয়েছেন? আবার চাপুন','two',function(x){call('ownRefund',[o.id],function(){load('লেখা হয়েছে। ডাউনলোড বন্ধ।')},x)}))}
-  if(o.st=='none')add(d,el('p','পরে টাকা পেলে:'),o.k=='s'?el('p','ক্রেতাকে নম্বরটা আবার পাঠাতে বলুন।'):btn(money(o.a)+' এসেছে','two',function(x){call('ownConfirm',[o.id,'',''],function(){load('হয়েছে।')},x)}));
+  if(o.st=='none')add(d,el('p','পরে টাকা পেলে:'),arrive(o));
+  if(o.c||o.st=='none')add(d,twice('ক্রেতা চাইলে: তাঁর তথ্য মুছুন',o.st=='none'?'পুরো অর্ডার মুছে যাবে। আবার চাপুন':'ইমেল, ফোন, নাম মুছে যাবে। আবার চাপুন','two',function(x){call('ownForget',[o.id],function(r){load('মুছে দেওয়া হয়েছে।'+(r.copies?'':' Drive-এর কপি থেকে এখনও মোছেনি, এক ঘণ্টায় নিজে থেকে হবে।')+' Gmail-এর "Sent"-এও '+o.id+' খুঁজে মেলটা মুছুন।')},x)}));
   app.appendChild(d)})}
 function sums(){function table(h,x){var t=el('table'),r=add(el('tr'),el('th',h),el('th','বিক্রি'),el('th','এসেছে'),el('th','ফেরত'),el('th','থাকল'));t.appendChild(r);x.forEach(function(d){add(t,add(el('tr'),el('td',d.k),el('td',d.n),el('td',money(d.in)),el('td',money(d.back)),el('td',money(d.in-d.back))))});return t}
  if(!S.sums.months.length)return add(app,el('h2','এখনও কোনো টাকা আসেনি'));
@@ -1024,13 +1135,14 @@ function sums(){function table(h,x){var t=el('table'),r=add(el('tr'),el('th',h),
  add(app,btn('এখনই লিখুন','two',function(x){call('ownBook',[],function(){load('লেখা হয়েছে।')},x)}))}
 function goods(){S.products.forEach(function(p){var d=el('details',null,'box');add(d,el('summary',(p.t.bn||p.t.en)+' · '+money(p.a)+' · '+(p.on?'বিক্রি চলছে':'লুকানো')+(p.k=='code'?' · কোড '+p.free+'টা':'')));form(d,p);app.appendChild(d)});
  var n=el('details',null,'box yellow');add(n,el('summary','নতুন জিনিস'));form(n,{t:{},d:{},k:'file'});app.appendChild(n)}
+function tick(t,v){var i=el('input'),l=el('label');i.type='checkbox';i.checked=!!v;i.style.cssText='width:26px;min-height:26px;display:inline-block;vertical-align:middle;margin:0 8px 0 0';add(l,i,document.createTextNode(t));l.input=i;return l}
 function form(d,p){var old=!!p.id,id=field('ছোট নাম','ইংরেজি ছোট হাতের, যেমন cv-normal। পরে বদলায় না।',p.id,{maxlength:31,autocapitalize:'off'}),k=el('select'),kl=el('label','কী দেওয়া হবে?');[['file','ফাইল'],['code','তালিকা থেকে একটা কোড']].forEach(function(x){k.appendChild(el('option',x[1])).value=x[0]});k.value=p.k;kl.appendChild(k);
  if(old)id.input.readOnly=k.disabled=true;
  var a=field('দাম, টাকায়','',p.a?(p.a/100).toString():'',{inputmode:'decimal'}),f={};add(d,id,kl,a);
  [['bn','বাংলা'],['hi','হিন্দি'],['en','ইংরেজি']].forEach(function(l){f['t'+l[0]]=field('নাম, '+l[1],'',p.t[l[0]],{maxlength:90});f['d'+l[0]]=field('কী পাবেন, '+l[1],'',p.d[l[0]],{maxlength:500,rows:3},'textarea');add(d,f['t'+l[0]],f['d'+l[0]])});
- var u=field('কোড কোথায় বসাবে (ঠিকানা)','শুধু কোডের জিনিসে। https:// দিয়ে শুরু।',p.u),pre=field('কোডের শুরুর অক্ষর','ফাঁকা রাখা যায়। দিলে অন্য ধাপের কোড ভুল করে এই তালিকায় বসবে না।',p.pre,{maxlength:20}),on=el('input'),ol=el('label');on.type='checkbox';on.checked=!!p.on;on.style.cssText='width:26px;min-height:26px;display:inline-block;vertical-align:middle;margin:0 8px 0 0';add(ol,on,document.createTextNode('বিক্রির তালিকায় দেখাও'));
- function kind(){u.hidden=pre.hidden=k.value!='code'}k.onchange=kind;kind();add(d,u,pre,ol);
- add(d,btn('সেভ','',function(x){call('ownProduct',[{id:id.input.value,k:k.value,a:a.input.value,t:{bn:f.tbn.input.value,hi:f.thi.input.value,en:f.ten.input.value},d:{bn:f.dbn.input.value,hi:f.dhi.input.value,en:f.den.input.value},u:u.input.value,pre:pre.input.value,on:on.checked}],function(){load('সেভ হয়েছে।'+(!old&&k.value=='file'?' এবার জিনিসটা আবার খুলে ফাইল তুলুন।':''))},x)}));
+ var u=field('কোড কোথায় বসাবে (ঠিকানা)','শুধু কোডের জিনিসে। https:// দিয়ে শুরু। ঠিকানায় {lang} লিখলে সেখানে ক্রেতার বাছা ভাষা বসবে (en, hi, bn)।',p.u),ask=tick('সিভির ভাষা জিজ্ঞেস করো (নর্মাল সিভির জন্য)',p.ask),on=tick('বিক্রির তালিকায় দেখাও',p.on);
+ function kind(){u.hidden=ask.hidden=k.value!='code'}k.onchange=kind;kind();add(d,u,ask,on);
+ add(d,btn('সেভ','',function(x){call('ownProduct',[{id:id.input.value,k:k.value,a:a.input.value,t:{bn:f.tbn.input.value,hi:f.thi.input.value,en:f.ten.input.value},d:{bn:f.dbn.input.value,hi:f.dhi.input.value,en:f.den.input.value},u:u.input.value,ask:ask.input.checked,on:on.input.checked}],function(){load('সেভ হয়েছে।'+(!old&&k.value=='file'?' এবার জিনিসটা আবার খুলে ফাইল তুলুন।':''))},x)}));
  if(old&&p.k=='code'){var c=field('নতুন কোড','এক লাইনে একটা। শুধু "'+(p.t.bn||p.t.en)+'"-এর কোড।','',{rows:5,spellcheck:'false'},'textarea');add(d,c,btn('কোডগুলো বসান','two',function(x){call('ownCodes',[p.id,c.input.value],function(r){load(r.n+'টা কোড বসেছে।'+(r.left?' '+r.left+'টা আগে থেকেই ছিল, বাদ গেছে।':''))},x)}))}
  if(old&&p.k=='file'){add(d,el('p',p.f?'ফাইল: '+p.f.name+' ('+Math.ceil(p.f.size/1000)+' KB)':'এখনও ফাইল নেই।'));var i=el('input');i.type='file';i.setAttribute('aria-label','ফাইল');add(d,i,btn('ফাইল তুলুন','two',function(x){var file=i.files[0];if(!file)return say('আগে ফাইল বাছুন',x);call('ownFileStart',[p.id,file.name,file.size,file.type],function(r){(function next(pos){x.disabled=true;x.textContent='উঠছে '+Math.round(100*pos/file.size)+'%';var rd=new FileReader();rd.onload=function(){call('ownFilePiece',[rd.result.slice(rd.result.indexOf(',')+1)],function(q){q.done?load('ফাইল উঠেছে।'):next(q.pos)},x)};rd.readAsDataURL(file.slice(pos,pos+r.piece))})(0)},x)}))}}
 function settings(){var s=S.s,names={vpa:'UPI ID',pn:'অ্যাকাউন্টের নাম',shop:'দোকানের নাম',legal:'আপনার আইনি নাম',address:'ঠিকানা',email:'ইমেল',care:'অভিযোগ দেখবেন কে',url:'পাতার ঠিকানা'};
@@ -1042,6 +1154,7 @@ function settings(){var s=S.s,names={vpa:'UPI ID',pn:'অ্যাকাউন�
  if(S.pause)add(m,btn('আবার অর্ডার নিন','',function(x){call('ownPause',[false],function(){load()},x)}));else if(S.mode!='closed')add(m,btn('এখনই থামান','two',function(x){call('ownPause',[true],function(){load('নতুন অর্ডার বন্ধ। পুরনো ক্রেতারা নিজের জিনিস পাবেন।')},x)}));
  if(S.mode!='closed')add(m,twice('দোকান বন্ধ করুন','বন্ধ করব? আবার চাপুন','two',function(x){call('ownMode',['closed'],function(){load()},x)}));add(app,m);
  var F={vpa:field('ব্যবসার UPI ID','নিজের ব্যবসার QR-এর ID। QR-এর ভেতরের পুরো লেখাটাও (upi://pay...) বসানো যায়। বদলালে আবার ১ টাকার পরীক্ষা লাগবে।',s.vpa,{autocapitalize:'off',spellcheck:'false'}),pn:field('অ্যাকাউন্টের নাম','UPI অ্যাপে ক্রেতা যে নাম দেখবে, ঠিক সেটা।',s.pn),shop:field('দোকানের নাম','',s.shop),legal:field('আপনার আইনি নাম','ক্রেতা দেখবে।',s.legal),address:field('ঠিকানা','ক্রেতা দেখবে।',s.address),email:field('ইমেল','ক্রেতা দেখবে, এখানেই লিখবে।',s.email,{autocapitalize:'off'}),phone:field('ফোন','না দিলেও চলে। দিলে ক্রেতা দেখবে।',s.phone),care:field('অভিযোগ দেখবেন কে','নাম। ক্রেতা দেখবে।',s.care),hours:field('কত ঘণ্টার মধ্যে টাকা মিলিয়ে দেখবেন','ক্রেতাকে এই কথাটাই দেওয়া হয়।',s.hours,{inputmode:'numeric'}),days:field('লিংক কত দিন খোলা থাকবে','',s.days,{inputmode:'numeric'}),refund:field('কত দিনে টাকা ফেরত চাইতে পারবে','',s.refund,{inputmode:'numeric'}),url:field('এই পাতার ঠিকানা','নিজে থেকেই বসে। /exec দিয়ে শেষ।',s.url)};
- var b=box('');for(var k in F)b.appendChild(F[k]);b.appendChild(btn('সেভ','',function(x){var o={};for(var k in F)o[k]=F[k].input.value;call('ownSettings',[o],function(){load('সেভ হয়েছে।')},x)}));add(app,b)}
+ var b=box('');for(var k in F)b.appendChild(F[k]);b.appendChild(btn('সেভ','',function(x){var o={};for(var k in F)o[k]=F[k].input.value;call('ownSettings',[o],function(){load('সেভ হয়েছে।')},x)}));add(app,b);
+ var z=el('details',null,'box'),i=el('input');i.type='file';i.style.marginBottom='12px';i.setAttribute('aria-label','কপির ফাইল');add(z,el('summary','সব হারালে: কপি থেকে ফেরান'),el('p','Drive-এর "Shop payments (private)" ফোল্ডার থেকে সবচেয়ে নতুন pay-backup ফাইলটা ফোনে নামান, এখানে দিন। যা আছে তা বদলায় না। একদম নতুন দোকানে সেটিং-ও ফেরে, আর দোকান বন্ধ থাকে।'),i,twice('ফেরান','নিশ্চিত? আবার চাপুন','two',function(x){var f=i.files[0];if(!f)return say('আগে ফাইল বাছুন',x);f.text().then(function(t){call('ownRestore',[t],function(r){load(r.n+'টা জিনিস ফিরেছে। সেটিং মিলিয়ে দেখুন।')},x)})}));add(app,z)}
 app.textContent='একটু দাঁড়ান…';load();
 </script></body></html>`;

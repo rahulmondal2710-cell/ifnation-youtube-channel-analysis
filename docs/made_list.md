@@ -16,6 +16,7 @@ This file is public: no files for sale, no private data, no endings of stories, 
 | Spreadsheet: small shop | stock, sales, who still owes, simple bill | none | Hindi, English | passed the check |
 | Video template pack for storytellers | name strips, reminder, opening, end screen, thumbnail layouts | owl, lantern, river boat, alpona, opening book, village at night | Bengali, Hindi, English wording, one artwork | made, being checked |
 | Design pack, Indian decoration | 24 motifs, 8 patterns, 8 borders, 4 alpana, in 4 colourings | elephant, peacocks, fish, parrot, lotus, paisley, boat, drum | no text | being finished |
+| Fill-in prompts for AI chats | 30 home jobs in 6 groups (letters, cooking, study, hard talks, home plans, phone); fill the boxes, copy, paste into one's own AI chat; works without internet | no characters; plain page with a list | English, Hindi, Bengali | files ready, 2027-01-02; its English name must change, a seller of the same kind of thing uses it |
 | Resume set for a first job | three resumes, filled samples, messages, guide | invented people | English, guide also in Hindi | made |
 | Voice pack for story videos | ready spoken lines: openings, turns, endings | no person shown | English and Hindi recordings; Bengali script only | on hold |
 | Shop look | kept privately until the mark search is done | not listed here | all | direction chosen, official mark search open |
@@ -90,6 +91,9 @@ Known here only from the thumbnails in `docs/shorts_thumbs/` (81 long videos in 
 
 ## Print shop bundle
 - 2027-01-02, print kit pack 01: 12 visiting cards (tailor, electrician, sweets, mobile repair, parlour, kirana, dental, coaching, taxi, photo, furniture, nursery), Hindi/English/Bengali; PSD, SVG, PDF; not on sale.
+- 2027-01-02, print kit pack 02: 16 papers, bill and letterhead for 8 trades (cloth, hardware and paint, electrician, mobile repair, furniture, tailor, printing shop, goods transport); main pictures: unrolled cloth, paint brush, cable and plug, phone and chip, try square and joined boards, tape and scissors, press rollers and colour dots, road and truck at a godown; Hindi/English/Bengali; PSD, SVG, PDF; not on sale.
+- 2027-01-02, print kit pack 03: 14 school and class papers, 6 banners, 4 standees, 4 two-sided pamphlets (play school, primary, high school, coaching, computer, spoken English, drawing and music, summer, home tuition, sewing); main pictures: gate, school bag, book piles as stairs, compass, keyboard, speech bubbles, toy blocks, window with subjects, brush that becomes a flute, kite, bus with days, desk lamp, screen windows, thread and pattern pieces; Hindi/English/Bengali; PSD, SVG, PDF; not on sale.
+- Used up in the print kit: reel, needle and thread over a stitched foot (pack 02 tailor, pack 03 sewing) and a brush whose stroke carries words (pack 02 hardware, pack 03 drawing). Not a third time.
 
 ## Not seen
 The channels themselves, the private series plans, Facebook and Instagram posts, and files on the owner's computer. The other branches on this computer add no product or video; `claude/eager-meitner-tijhpz` only adds Facebook and Instagram chores and agents.
