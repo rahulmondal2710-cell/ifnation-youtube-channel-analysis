@@ -23,4 +23,5 @@ const fish=fs.readFileSync(path.join(R,'build.mjs'),'utf8').match(/const FISH = 
   <div class="p" style="width:330px;left:375px;bottom:30px"><img src="${shot}"></div>`,'shopify-hero-phone.jpg');
  await draw(1400,1200,`<div style="position:absolute;inset:0;background:#1f2e6b"></div>
   <div class="p" style="width:520px;left:440px;top:82px;border-color:#0a1233"><img src="${shot}"></div>`,'shopify-website.jpg');
+ await draw(900,900,`<div class="g" style="height:60px"></div>${bk('storybook-cover-en.jpg','width:590px;left:155px;bottom:44px')}`,'shopify-storybook.jpg');
  await br.close()})();
