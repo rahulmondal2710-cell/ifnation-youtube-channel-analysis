@@ -24,16 +24,21 @@ One word for each thing, in every Hindi text of the shop. Kept by `hindi-expert`
 | AI की मदद से बना | कृत्रिम बुद्धिमत्ता | The short form is known |
 | निजता | गोपनीयता | One word everywhere; a reader must say if प्राइवेसी is clearer |
 | टूल | उपकरण, औज़ार | Open: a reader must say if it suggests hand tools |
+| बैकग्राउंड | पृष्ठभूमि | What designers and print shops say |
+| छापना, छपाई (at a print shop) | मुद्रण | Right in the print pack; at home it stays प्रिंट करना |
+| CMYK नंबर | स्याही के अंक | अंक also means marks |
+| विज़िटिंग कार्ड, ब्लीड, लेयर, फ़ॉन्ट, ग्रुप | परत, समूह | The words on screen and in the shop |
+| चित्र (picture layer); preview.jpg by name | चित्र for both | Otherwise the buyer cannot tell which is meant |
 
 ## Spelling
 
-- हिन्दी, बांग्ला, अंग्रेज़ी, हफ़्ता, कागज़, तारीख, खरीदना, आखिर.
+- हिन्दी, बांग्ला, अंग्रेज़ी, फ़ेशियल, ब्लाउज़, लेडीज़, मेहंदी, गांधी, जाँच, हफ़्ता, कागज़, तारीख, खरीदना, आखिर.
 - Dot under ज़ and फ़ where it belongs; none under क, ख, ग (कानून, खरीदना, गलती).
 - Digits 0 to 9, ₹1,999, and । at the end of a sentence.
 
 ## Grammar
 
-- चैट, फ़ाइल, पर्ची, डायरी, वेबसाइट: feminine. वीडियो, पेज, चार्ट, टूल, प्रॉम्प्ट: masculine.
+- चैट, फ़ाइल, पर्ची, डायरी, वेबसाइट, लेयर: feminine; PDF too, as a file (open: a reader must say). वीडियो, पेज, चार्ट, टूल, प्रॉम्प्ट: masculine.
 - किसी से पढ़वाना, not किसी को पढ़वाना.
 - वीडियो में कहानी, not वीडियो पर.
 - Always आप; no orders or sales pressure, and no promise that the English text does not make.
